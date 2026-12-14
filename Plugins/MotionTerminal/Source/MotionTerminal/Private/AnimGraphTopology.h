@@ -21,6 +21,11 @@ namespace MotionTerminal
 	    binding layout has to be found twice. */
 	void GetNodePropertyBindings(const UAnimGraphNode_Base& Node, TMap<FString, FString>& OutBindings);
 
+	/** The rig a Control Rig anim node runs: its anim node struct's ControlRigAssetReference exported as text.
+	    False for a node without that member; logs an error (failing any test) if the plain Control Rig node
+	    lacks it, since that means the engine layout moved and the baseline would silently lose the rig. */
+	bool GetNodeControlRigReference(const UAnimGraphNode_Base& Node, FString& OutRig);
+
 	/** Canonical topology of an AnimBlueprint's AnimGraph as JSON: graphs -> nodes
 	    (class/title/asset/transition edges) -> nested sub-graphs. Node arrays are sorted
 	    by their serialized form, so output is deterministic and diff-stable. */

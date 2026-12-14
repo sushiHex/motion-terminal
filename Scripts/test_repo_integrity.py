@@ -239,9 +239,10 @@ class TierCountClaims(unittest.TestCase):
         m = self._find(self.readme, r'pytest Scripts/ -q[^\n]*?(\d+) passed, (\d+) skipped', 'README pytest')
         claimed = int(m.group(1)) + int(m.group(2))
         # --collect-only never executes a test body, so this test cannot recurse into itself.
-        import subprocess, sys
-        out = subprocess.run([sys.executable, '-m', 'pytest', 'Scripts', '--collect-only', '-q'],
-                             cwd=_REPO, capture_output=True, text=True, timeout=300)
+        import sys
+        import quiet_subprocess
+        out = quiet_subprocess.run([sys.executable, '-m', 'pytest', 'Scripts', '--collect-only', '-q'],
+                                   cwd=_REPO, capture_output=True, text=True, timeout=300)
         c = re.search(r'(\d+) tests? collected', out.stdout)
         self.assertIsNotNone(c, 'could not read the collection count:\n' + out.stdout[-500:] + out.stderr[-500:])
         self.assertEqual(int(c.group(1)), claimed,

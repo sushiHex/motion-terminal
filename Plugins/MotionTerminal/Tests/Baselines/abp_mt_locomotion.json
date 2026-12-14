@@ -1,5 +1,5 @@
 {
-	"schemaVersion": 2,
+	"schemaVersion": 3,
 	"animBlueprint": "/Game/MT/ABP_MT_Locomotion.ABP_MT_Locomotion",
 	"targetSkeleton": "None",
 	"graphs": [
@@ -16,7 +16,8 @@
 					"bindings":
 					{
 						"Alpha": "FootIKAlpha"
-					}
+					},
+					"rig": "(BlueprintRigClass=\"/Script/ControlRig.ControlRigBlueprintGeneratedClass'/Game/MT/CR_MT_FootIK.CR_MT_FootIK_C'\")"
 				},
 				{
 					"class": "AnimGraphNode_Inertialization",

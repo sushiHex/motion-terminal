@@ -14,10 +14,12 @@ neighbour step, so "clean" is a number.
 """
 import json
 import os
-import subprocess
 import sys
 
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_subprocess  # noqa: E402
 
 W, H = 320, 180         # comparison resolution; enough for silhouettes and limbs, cheap for 450 frames
 STAND_K = 3.0           # a standing window lasts while motion energy stays under this x its baseline
@@ -25,10 +27,10 @@ STAND_K = 3.0           # a standing window lasts while motion energy stays unde
 
 def load(frames_dir):
     names = sorted(f for f in os.listdir(frames_dir) if f.startswith('frame_') and f.endswith('.png'))
-    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-framerate', '60', '-start_number',
-                          names[0][len('frame_'):-len('.png')], '-i', os.path.join(frames_dir, 'frame_%04d.png'),
-                          '-vf', 'scale=%d:%d,format=gray' % (W, H), '-f', 'rawvideo', '-'],
-                         capture_output=True, check=True).stdout
+    raw = quiet_subprocess.run(['ffmpeg', '-loglevel', 'error', '-framerate', '60', '-start_number',
+                                names[0][len('frame_'):-len('.png')], '-i', os.path.join(frames_dir, 'frame_%04d.png'),
+                                '-vf', 'scale=%d:%d,format=gray' % (W, H), '-f', 'rawvideo', '-'],
+                               capture_output=True, check=True).stdout
     return names, np.frombuffer(raw, np.uint8).reshape(-1, H, W).astype(np.float32)
 
 
@@ -87,9 +89,9 @@ def main(argv):
     overlay = argv[argv.index('--overlay') + 1] if '--overlay' in argv else None
     graph = (['-i', overlay, '-filter_complex', '[0:v]%s[v];[v][1:v]overlay=24:24' % scale] if overlay
              else ['-vf', scale])
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(fps), '-start_number', str(first),
-                    '-i', os.path.join(frames_dir, 'frame_%04d.png')] + graph + ['-frames:v', str(j - i + 1),
-                   '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', out], check=True)
+    quiet_subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(fps), '-start_number', str(first),
+                          '-i', os.path.join(frames_dir, 'frame_%04d.png')] + graph + ['-frames:v', str(j - i + 1),
+                         '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', out], check=True)
     print('LOOP_CUT ' + json.dumps(dict(report, out=out)))
     return 0
 

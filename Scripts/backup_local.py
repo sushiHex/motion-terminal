@@ -15,8 +15,10 @@ import argparse
 import datetime
 import json
 import os
-import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_subprocess  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -46,7 +48,8 @@ def main(argv=None):
     ap.add_argument("target")
     ap.add_argument("--dry-run", action="store_true", help="list what would be copied; copy nothing")
     args = ap.parse_args(argv)
-    head = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    head = quiet_subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True,
+                                text=True).stdout.strip()
     report = {"when": datetime.datetime.now().isoformat(timespec="seconds"), "repo": REPO, "head": head, "sources": []}
     failed = False
     for rel, why in SOURCES:
@@ -60,7 +63,7 @@ def main(argv=None):
         if not args.dry_run:
             cmd = ["robocopy", src, os.path.join(args.target, rel), "/E", "/R:1", "/W:1", "/NP", "/NFL", "/NDL",
                    "/XD"] + EXCLUDE_DIRS
-            rc = subprocess.run(cmd, capture_output=True, text=True).returncode
+            rc = quiet_subprocess.run(cmd, capture_output=True, text=True).returncode
             entry["robocopy_exit"] = rc
             failed |= rc >= 8  # robocopy: 0-7 are success variants, 8+ means some copy failed
         report["sources"].append(entry)

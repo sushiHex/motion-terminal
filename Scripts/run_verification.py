@@ -15,11 +15,13 @@ import argparse
 import calendar
 import json
 import os
-import subprocess
 import threading
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_subprocess  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 PROJECT = REPO / "MotionTerminal.uproject"
@@ -252,11 +254,11 @@ LOW_VRAM_WARN_MIB = 8192
 def _report_gpu_headroom():
     """Print per-GPU headroom; return the smallest free MiB seen, or None if unmeasurable."""
     try:
-        out = subprocess.run(
+        out = quiet_subprocess.run(
             ["nvidia-smi", "--query-gpu=memory.total,memory.used,memory.free",
              "--format=csv,noheader,nounits"],
             capture_output=True, text=True, timeout=15)
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, quiet_subprocess.SubprocessError):
         print("GPU: nvidia-smi unavailable - headroom unknown (advisory only, not a failure)")
         return None
     if out.returncode != 0 or not out.stdout.strip():
@@ -283,7 +285,7 @@ class _VramMinSampler:
     """Track the LOWEST free VRAM seen while the tier runs.
 
     WHY A SAMPLER AND NOT A SECOND READING. The first version of this took
-    its second sample immediately after `subprocess.run` returned - which is after the editor process
+    its second sample immediately after the run returned - which is after the editor process
     has exited and released everything it held. It therefore measured an idle GPU, always came back
     high, and could never lower the minimum: the "sample again afterwards" half was a check that could
     not observe the thing its own comment said it existed to catch ("the pressure that breaks it is
@@ -307,10 +309,10 @@ class _VramMinSampler:
 
     def _poll_once(self):
         try:
-            out = subprocess.run(
+            out = quiet_subprocess.run(
                 ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
                 capture_output=True, text=True, timeout=15)
-        except (OSError, subprocess.SubprocessError):
+        except (OSError, quiet_subprocess.SubprocessError):
             return
         if out.returncode != 0:
             return
@@ -417,6 +419,8 @@ def main() -> int:
     parser.add_argument("--tier", choices=sorted(TIER_PREFIXES), default="default")
     parser.add_argument("--prefix", default=None,
                         help="Override the test filter (Automation RunTests argument).")
+    parser.add_argument("--windowed", action="store_true",
+                        help="A real-RHI tier with the editor's windows on screen (default: -RenderOffScreen).")
     args = parser.parse_args()
 
     prefix = args.prefix or TIER_PREFIXES[args.tier]
@@ -435,14 +439,21 @@ def main() -> int:
     if args.tier == "default":
         cmd.append("-NullRHI")
     else:
+        # A real RHI opens the editor's windows (UnrealEditor-Cmd without -run= is the whole editor) and its PIE
+        # window: -RenderOffScreen renders on the GPU all the same, with no OS window at all (the engine's null
+        # platform application, WindowsPlatformApplicationMisc.cpp CreateApplication). -NullRHI opens none, and
+        # the engine's own agent mode adds -RenderOffScreen only without it (AgentMode.cpp). --windowed keeps the
+        # windows, to compare a row against an on-screen run.
+        if not args.windowed:
+            cmd.append("-RenderOffScreen")
         vram_before = _report_gpu_headroom()
 
-    print("RUN:", subprocess.list2cmdline(cmd))
+    print("RUN:", quiet_subprocess.list2cmdline(cmd))
     # Watch headroom WHILE the tier runs. See _VramMinSampler for why sampling afterwards cannot
-    # work: by the time subprocess.run returns, the editor has exited and given its VRAM back.
+    # work: by the time the run returns, the editor has exited and given its VRAM back.
     sampler = _VramMinSampler().start() if args.tier != "default" else None
     try:
-        subprocess.run(cmd, check=False)  # exit code intentionally ignored (see module docstring)
+        quiet_subprocess.run(cmd, check=False)  # exit code intentionally ignored (see module docstring)
     finally:
         vram_min = sampler.stop() if sampler is not None else None
     vram_series = sampler.series if sampler is not None else []

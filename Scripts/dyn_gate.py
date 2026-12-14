@@ -22,7 +22,8 @@ Checks, each proven red by test_dyn_gate.py:
   legs       - both sides' paired leg-clearance margin no worse than the baseline (CLEAR_TOL_CM).
   penetration - every pawn whose cloth simulates measured on every frame once it simulates, and its cloth never deeper
                inside the body than the cloth's own collision thickness (dyn_contact; absolute: no baseline makes cloth
-               inside a thigh acceptable).
+               inside a thigh acceptable). Pinned vertices are not cloth; the detail names each render section's depth
+               and the first measured frame's (the start-up transient) beside the maximum.
   behaviour  - each part's run trail, stop swing, run twist RMS and stop twist peak within BEHAVIOUR_TOL_DEG of the
                baseline (no twist in both runs is equal): an intended change
                needs a new baseline, written with a reason (dyn_run.py --rebaseline "<why>").
@@ -57,6 +58,23 @@ LEG_SIDES = ('l', 'r')
 def digest(obj):
     """Content hash of a JSON value (pie_dynamics_drive.py keeps the same definition: it cannot import this)."""
     return digest_bytes(json.dumps(obj, sort_keys=True).encode())
+
+
+ARM_ONLY_COLLIDER_KEYS = ('body_shapes', 'body_fit', 'body_segments', 'body_missing', 'body_empty')  # #120
+
+
+def solver_colliders(colliders):
+    """The part of a profile's colliders the dynamics rig is built from: colliders without what only the free arms
+    read (#120: ARM_ONLY_COLLIDER_KEYS, and a fitted segment's 'trunk' from a fit of the first #120 build). The build
+    manifest and both identity comparisons digest this, so arm-only data never makes a dynamics build stale, and a
+    profile without it digests as it always did."""
+    if not isinstance(colliders, dict):
+        return colliders
+    out = {k: v for k, v in colliders.items() if k not in ARM_ONLY_COLLIDER_KEYS}
+    if isinstance(out.get('fitted'), dict):
+        out['fitted'] = {k: ({a: b for a, b in v.items() if a != 'trunk'} if isinstance(v, dict) else v)
+                         for k, v in out['fitted'].items()}
+    return out
 
 
 def digest_bytes(data):
@@ -117,6 +135,40 @@ def measure(result):
             'cost_ms': cost.get(COST_KEY) if ok else None}
 
 
+def build_problems(build, hero, abp, profile):
+    """Why the dynamics build in the editor (its manifest, dynamics_graph.write_manifest) is not the shipped product
+    of the sources and profile on disk now, as strings; [] when it is. What the identity rows of check() test, for a
+    caller with no drive record (the mocap review): sources unedited since the build, this hero and this ABP, this
+    profile's parts and colliders, colliders on, no experiment override, and the chains' spawn roots recorded."""
+    build = build or {}
+    out = []
+    if not build.get('scripts'):
+        out.append('no source digests in the manifest')
+    stale = sorted(n for n, d in (build.get('scripts') or {}).items() if d != source_digest(n))
+    extras = 'extras:%s' % hero
+    if extras not in (build.get('scripts') or {}) and source_digest(extras):
+        stale.append(extras + ' (added since the build)')
+    if stale:
+        out.append('edited since the build: %s' % stale)
+    if build.get('hero') != hero or (build.get('abp') or '') != abp.split('.')[0]:
+        out.append('built for %s / %s, not %s / %s' % (build.get('hero'), build.get('abp'), hero, abp.split('.')[0]))
+    if build.get('parts') != digest(profile['secondary']['parts']) or build.get('colliders') != digest(
+            solver_colliders(profile['colliders'])) or build.get('chains') != digest(profile.get('chains')):
+        out.append("the profile's parts, colliders or chains changed since the build")
+    if build.get('with_colliders') is not True or any(build.get(k) is not None for k in EXPERIMENT_KEYS):
+        out.append('an experiment build (with_colliders %s, overrides %s)'
+                   % (build.get('with_colliders'), {k: build.get(k) for k in EXPERIMENT_KEYS}))
+    if not isinstance(build.get('spawn_roots'), dict):
+        out.append('no spawn roots recorded (built before they were)')
+    import dyn_behaviours
+    import dyn_dense
+    # which chains the dense solver must carry, their limit setters and its colliders: from the profile on disk and
+    # the shipped behaviour library (an experiment's behaviours are refused above)
+    expected = dyn_dense.expected_record(profile.get('colliders'), dyn_behaviours.load())
+    out += dyn_dense.record_problems(build.get('dense'), build.get('solvers'), expected)
+    return out
+
+
 def check(result, baseline, record=None):
     """[(check, subject, ok, detail)] for every check; the run passes only when every ok is True. `record` is the raw
     driver record (for setup and identity); without it those checks fail as NOT VERIFIED."""
@@ -160,11 +212,12 @@ def check(result, baseline, record=None):
             rhero, build.get('hero'), pp, build.get('abp'),
             ' (%s)' % build['hero_mismatch'] if 'hero_mismatch' in build else ''))
     row('identity', 'build', record is not None and build.get('parts') == digest(record.get('parts'))
-        and build.get('colliders') == digest(record.get('colliders'))
+        and build.get('colliders') == digest(solver_colliders(record.get('colliders')))
         and build.get('with_colliders') is True and all(k in build and build[k] is None for k in EXPERIMENT_KEYS),
         'NOT VERIFIED: no record' if record is None else
         'manifest parts %s / record %s, colliders %s / %s, with_colliders %s, overrides %s' % (
-            build.get('parts'), digest(record.get('parts')), build.get('colliders'), digest(record.get('colliders')),
+            build.get('parts'), digest(record.get('parts')), build.get('colliders'),
+            digest(solver_colliders(record.get('colliders'))),
             build.get('with_colliders'), {k: build.get(k, 'ABSENT') for k in EXPERIMENT_KEYS}))
     for i, p in enumerate(pawns):
         ev = p.get('event_frames', {})
@@ -177,8 +230,11 @@ def check(result, baseline, record=None):
     # Absolute, not against the baseline: cloth inside the body is a defect at any baseline (dyn_contact)
     cloth = ((record or {}).get('events') or {}).get('cloth') or []
     expected = [str(i) for i, c in enumerate(cloth) if c.get('arm') == 'on']
-    ok, detail = dyn_contact.verdict(dyn_contact.summary((record or {}).get('frames') or []), expected,
-                                     dyn_contact.thickness(cloth))
+    pen = dyn_contact.summary((record or {}).get('frames') or [])
+    ok, detail = dyn_contact.verdict(pen, expected, dyn_contact.thickness(cloth))
+    warm = ['pawn %s first measured frame %s: %.2f cm' % (k, s['warmup']['f'], s['warmup']['max_cm'])
+            for k, s in sorted(pen.items()) if s.get('warmup')]
+    detail += '; ' + ', '.join(warm) if warm else ''
     row('penetration', 'cloth', record is not None and ok, 'NOT VERIFIED: no record' if record is None else detail)
     pair = pairs[0]
     ctrl = pair.get('control_bone_delta', {})

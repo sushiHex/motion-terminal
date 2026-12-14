@@ -57,12 +57,15 @@ $ python Scripts/run_verification.py --tier pie   # PIE runtime assertions
 $ python -m pytest Scripts/ -q                    # host-side tooling
 ```
 
-Five pytest tests skip on a clean clone by design, because their inputs are not in the repository:
+Twelve pytest tests skip on a clean clone by design, because their inputs are not in the repository:
 - **Three `TheCommittedStamps` tests** in `Scripts/test_fixture_freshness.py`: no stamped artifacts are committed,
   and there is no rendered `captures/` folder.
 - **`test_khaimera_ground_truth_matches_the_spike_rig`:** it needs intake facts from the licensed Khaimera pack.
 - **`test_the_repository_passes_the_gate`:** the optional project-local term list is absent. The gate's generic
   rules still run and must pass.
+- **Seven Blender tests** in `Scripts/test_mocap_fbx.py`: they run headless Blender 5.2 (set `MT_BLENDER` or put
+  `blender` on PATH), and one of them also needs the raw CMU take under `Saved/MocapRaw/cmu/subject07/`. A skip is
+  reported as not run, never as a pass.
 
 `Scripts/clean_checkout_check.py` clones any commit into a fresh directory, builds it, and runs the host suite and
 both tiers there. It does not perform step 2, which is a precondition rather than a `localOnly` dependency. So the
@@ -101,10 +104,29 @@ python Scripts/wait_for_editor.py         # blocks until the editor's MCP server
 
 - **The launch flag:** `editor_session.py` starts the editor with `-unattended`, so no native modal can block
   automation, and passes the MCP port on the command line.
+- **No window:** it also passes `-RenderOffScreen`, so the editor renders with no OS window and never takes the
+  keyboard focus; `start --visible` keeps its windows (minimised, not activated). Every process the scripts start goes
+  through `Scripts/quiet_subprocess.py`, so none opens a console window either. A long session script started from
+  outside the repo: [background-launch.md](background-launch.md).
 - **Why not port 8000:** Windows can reserve a port block that covers the engine's default 8000 (WinNAT's dynamic
   exclusions). See `Scripts/unreal_mcp.py`.
 - **For an MCP client:** `.mcp.json` registers the editor's HTTP endpoint `127.0.0.1:8090` as `unreal-mcp`. It fails
   harmlessly until the editor is running.
+
+**Preflight.** A scripted session should open with one host-side check (no editor, no Unreal) so a missing
+precondition fails in seconds instead of minutes into the session:
+
+```
+python Scripts/mt.py preflight [--clip <batch> <revision> [<stage>]]
+```
+
+It prints one `PREFLIGHT <name> ok|FAIL <detail>` line per check, each failure naming its fix, then `PREFLIGHT PASS`
+or `PREFLIGHT FAIL` (exit code 0 only for PASS). The checks: a clean working tree (untracked files count), no
+`UnrealEditor.exe` process, `Config/DefaultEngine.ini` unmodified, no `HeroProfiles/*.json` carrying a leftover
+strap-cloth build marker (`enabled_before_build`), every `/Game/...` package that a tracked `Content/` asset refers
+to present on disk (a missing one means the template content from Setup step 2 was not added or was deleted), and for each `--clip` that every mocap stage before `<stage>`
+(the stage the session starts at) is fresh, judged as `mt.py mocap --stage` judges it. Blender is required only when
+the session will run `convert` or an earlier stage (`MT_BLENDER`, or `blender` on `PATH`).
 
 ## Operations
 
@@ -125,7 +147,10 @@ python Scripts/mt.py editor stop
 
 Each line runs one script in `Scripts/`, and that script's header is its full reference. Onboarding is a list of
 stages with a record file per hero. A failed run says which stage stopped and why, and `--resume` continues from
-it. Run `intake` from PowerShell, because Git Bash rewrites `/Game/...` arguments into Windows paths.
+it. Run `intake` from PowerShell, because Git Bash rewrites `/Game/...` arguments into Windows paths. Re-running
+`intake` on a hero that already has a profile never silently changes which parts it simulates: if the new profile
+would add or remove one, the run names each part with its reason, leaves the profile as it was and exits 1;
+`--accept-parts` writes it.
 
 ## The Template's contract
 
@@ -177,7 +202,7 @@ stride. That gate has its own test, and the test has a proven-OFF run.
 | Tool | Entry points | What it's for |
 |---|---|---|
 | **AnimGraphTools** | `Ping`, `ReadAnimGraph`, `SnapshotBaseline`, `DiffAnimGraph`, `DescribeAnimGraph` | Serialize an AnimGraph to canonical JSON, snapshot a baseline and diff a rig's graph against it. `DescribeAnimGraph` reads a graph three ways (editor nodes, links, compiled class) to accept a build. |
-| **AnimGraphBuildTools** | `BuildAnimBlueprint`, `SaveAnimBlueprint` | Build an AnimGraph from a declarative spec; saved only once its description matches. |
+| **AnimGraphBuildTools** | `BuildAnimBlueprint`, `SaveAnimBlueprint`, `SetAnimNodeProperty` | Build an AnimGraph from a declarative spec, or set one property on an existing node (how the Template was pointed at `CR_MT_FootIK`); saved only once its description matches. |
 | **AnimAssetTools** | `DescribeSkeleton`, `BuildBlendSpace`, `DescribeBlendSpace`, `SaveBuiltAsset` | A skeleton's bone tree with retargeting modes, and blend spaces: what editor scripting cannot reach. |
 | **EditorSessionTools** | `StatSampleBegin`, `StatSampleRead`, `StatSampleEnd`, `GetLogFile` | Stat-group timings over a window of frames, and the editor log, for host-side drivers. |
 | **AnimDebugTools** | `GetAnimDebugState`, `GetNodeWeights`, `GetNodeWeightsByGuid`, `DetachNodeWeightDebug`, `SetAnimVariable`, `GetAnimVariable` | Live introspection of a running AnimInstance, GUID-keyed back to authored nodes. |
@@ -205,13 +230,16 @@ The MIT grant does **not** cover the following, because none of it is this proje
 
 - **Unreal Engine and its stock content.** The mannequin skeletons, meshes and the `MF_` / `MM_` animation sets are
   Epic's, under the Unreal Engine EULA. This repository references them; it does not redistribute or modify them,
-  except for the two assets below.
+  except for the three assets below.
 - **`Content/MT/SM_MT_Rifle`.** A scaled copy of the engine's basic cube, standing in where the licensed rifle is
   not installed. It remains subject to the Unreal Engine EULA.
 - **The mannequin skeleton data inside `Content/Spike/IK_Manny`.**
   - An IK Rig asset stores a copy of its skeleton's bone names, hierarchy and reference pose. In `IK_Manny` that copy
     is Manny's 89-bone skeleton from Epic's template content, and it remains Epic's under the Unreal Engine EULA.
   - The rig setup authored on top of it (chains, goals, solvers) is this project's.
+- **`Content/MT/CR_MT_FootIK`.** A copy of Epic's `CR_Mannequin_FootIK` from the Third Person template, made by
+  `Scripts/foot_ik_rig.py`. The copied graph and its skeleton data remain Epic's under the Unreal Engine EULA; the
+  step added to it (each foot turned to the traced ground normal) is this project's.
 - **Images and renders** under `research/fixtures/` that depict Epic content (the UE mannequins,
   Paragon characters, a MetaHuman body). They are shown under Epic's terms for that content.
 - **Rig-derived measurement data:** `HeroProfiles/`, `Plugins/MotionTerminal/Tests/ScaleBaselines/` and

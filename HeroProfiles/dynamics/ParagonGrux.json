@@ -1,0 +1,9 @@
+{
+ "solver_settings": {
+  "values": {
+   "Settings.NumConstraintSubIterations": 16,
+   "Settings.PositionThresholdForReset": 20000.0
+  },
+  "why": "The default position reset (a particle 225 cm from the component origin) fired on every mocap frame where the root-motion body was more than 2.25 m from its start: his belt was the unsimulated bake for 40 percent of a walk (witness curve MT_DynPosReset), so strips sat inside the legs (-18.9 cm) and looked rigid; the threshold is 200 m. His belt strips hang to the calves and the legs swing through them at a run (a calf capsule moves 13 cm or more between 60 Hz steps), so three constraint passes leave the strip ends up to 5 cm inside a calf on a few frames; more passes resolve the collision before the readback."
+ }
+}

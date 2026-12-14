@@ -15,12 +15,12 @@ patterns (and any --log PATTERN), which is where caption numbers come from.
 """
 import json
 import os
-import subprocess
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import editor_ops  # noqa: E402
+import quiet_subprocess  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace('\\', '/')
 BEATS, ROSTER, ARMY = '/Game/MT/BeatsDE/Lvl_MT_BeatsDE', '/Game/MT/Showcase/Lvl_MT_Roster', '/Game/MT/Army/Lvl_MT_Army'
@@ -91,8 +91,8 @@ def shoot(shot, out_dir, extra_patterns=()):
     result = {'shot': shot, 'render': done, 'ok': ok, 'frames': len(frames), 'want': end - start,
               'minutes': round((time.time() - began) / 60.0, 1), 'out_dir': out_dir}
     if ok:
-        cc = subprocess.run([sys.executable, REPO + '/Scripts/capture_check.py', out_dir, '--min-frames',
-                             str(end - start), '--min-motion', '0.5'], capture_output=True, text=True)
+        cc = quiet_subprocess.run([sys.executable, REPO + '/Scripts/capture_check.py', out_dir, '--min-frames',
+                                   str(end - start), '--min-motion', '0.5'], capture_output=True, text=True)
         result['capture_check'] = {'exit': cc.returncode, 'out': (cc.stdout + cc.stderr).strip()[-600:]}
     log.new_lines()
     logs = {pat: [log.message(line) for line in log.lines if pat in line][-60:]

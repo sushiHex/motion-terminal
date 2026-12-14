@@ -529,8 +529,16 @@ difference let one overlap's allowance pay for another; "nothing found" read as 
   less the depth the same vertex had skinned before the cloth, same frame, same body (the art's own overlap is
   allowed at that vertex only). Behind a face is inside only nearer the limb's axis than the face: an open blade read
   12 cm "inside", and past a skin section's open end a point 20 cm out read 20 cm inside a calf. The search passes any
-  limb's half-thickness (20 cm), so no limb that close is clear of the body. Witness per frame: the vertex, its
-  section, the body bone, raw and allowed depth, the point and the closest surface point.
+  limb's half-thickness (20 cm), so no limb that close is clear of the body. A vertex the simulation cannot move (the largest painted max distance of its
+  source particles, times the component's cloth max-distance scale, under 0.1 cm: the engine's own kinematic threshold,
+  `ChaosClothingSimulationCloth.cpp`, with a particle painted under it pinned at any scale) is the skin, and is counted
+  as `pinned`, not tested. Tallied per cloth render section (`"sections"`: section, clothing asset, tested, pinned,
+  clear, over_tol, max_cm, max_raw_cm, worst); the top-level counts are the sums and the depths the maximum over
+  sections. Witness per frame: the vertex, its section and asset, the body bone, raw and allowed depth, the vertex's
+  reach, how far the cloth moved it from its skinned position, its cloth weight, the point and the closest surface
+  point. `dyn_contact.summary` keeps each section's maximum, frames over tolerance and worst frame, and the first
+  measured frame on its own (`warmup`: the first call switches on the cloth task wait, so it is a start-up transient,
+  reported beside the headline, not removed from it). A frame that tested nothing but pinned vertices fails.
 - **The gate** (`dyn_gate` 'penetration', absolute): every simulating pawn measured on every frame once its cloth
   simulates, never deeper than the cloth's own collision thickness (Chaos keeps particles that far off the colliders).
 - **What it found on Aurora:** 6.3 cm into the right thigh, 3 cm standing. Two causes. (1) The cloth colliders: the

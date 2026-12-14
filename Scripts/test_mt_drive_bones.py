@@ -64,3 +64,18 @@ def test_a_same_named_socket_on_another_bone_is_refused(monkeypatch):
     mesh = _Mesh({'foot_r': _socket('Foot_R', 'ball_r', (5.0, 0.0, 0.0))}, '/Game/C')
     with pytest.raises(RuntimeError, match='sits on ball_r'):
         mt.bone_transform(mesh, 'foot_r')
+
+
+def test_quat_angle_is_well_conditioned_near_zero(monkeypatch):
+    import math
+    mt = _module(monkeypatch)
+
+    def q(deg):
+        h = math.radians(deg) / 2.0
+        n = math.sqrt(14.0)
+        s = math.sin(h) / n
+        return types.SimpleNamespace(x=s, y=2 * s, z=3 * s, w=math.cos(h))
+    for d in (1e-5, 0.3, 40.0, 170.0):
+        assert mt.quat_angle_deg(q(50.0 + d), q(50.0)) == pytest.approx(d, abs=1e-9 * max(1.0, d))
+    assert mt.quat_angle_deg(q(20.0), types.SimpleNamespace(x=-q(20.0).x, y=-q(20.0).y, z=-q(20.0).z, w=-q(20.0).w)) \
+        == pytest.approx(0.0, abs=1e-6)

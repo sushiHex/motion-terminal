@@ -1,5 +1,5 @@
 {
-	"schemaVersion": 2,
+	"schemaVersion": 3,
 	"animBlueprint": "/Game/MT/Khaimera/ABP_MT_KhaimeraDynamics.ABP_MT_KhaimeraDynamics",
 	"targetSkeleton": "/Game/ParagonKhaimera/Characters/Heroes/Khaimera/Meshes/Khaimera_Skeleton.Khaimera_Skeleton",
 	"graphs": [
@@ -16,11 +16,13 @@
 				},
 				{
 					"class": "AnimGraphNode_ControlRig",
-					"title": "Control Rig"
+					"title": "Control Rig",
+					"rig": "(BlueprintRigClass=\"/Script/ControlRig.ControlRigBlueprintGeneratedClass'/Game/MT/Khaimera/CR_MT_KhaimeraDynamics.CR_MT_KhaimeraDynamics_C'\")"
 				},
 				{
 					"class": "AnimGraphNode_ControlRig",
-					"title": "Control Rig"
+					"title": "Control Rig",
+					"rig": "(BlueprintRigClass=\"/Script/ControlRig.ControlRigBlueprintGeneratedClass'/Game/MT/Khaimera/CR_MT_KhaimeraLegReach.CR_MT_KhaimeraLegReach_C'\")"
 				},
 				{
 					"class": "AnimGraphNode_CopyBone",

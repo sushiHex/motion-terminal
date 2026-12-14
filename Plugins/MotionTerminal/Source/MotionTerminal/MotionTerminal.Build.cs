@@ -35,8 +35,18 @@ public class MotionTerminal : ModuleRules
 			"ChaosCloth",                       // UChaosClothConfig, UChaosClothingInteractor
 			"ClothingSystemRuntimeCommon",      // UClothingAssetCommon::ClothConfigs
 			"ClothingSystemRuntimeInterface",   // UClothingSimulationInteractor
+			"Chaos",                            // FCollectionPropertyConstFacade: the running cloth's config, read back
 			"RenderCore",                       // ENQUEUE_RENDER_COMMAND: the heat colours rewritten in place
 			"RHI",                              // LockBuffer / UnlockBuffer
+
+			// Strap cloth on a project-owned duplicate (HeroStrapCloth.cpp): a section split through the mesh
+			// description, a clothing asset made from it and bound to it.
+			"MeshDescription",
+			"StaticMeshDescription",            // MeshAttribute::PolygonGroup::ImportedMaterialSlotName
+			"SkeletalMeshDescription",          // FSkeletalMeshAttributes: skin weights, polygon group slot names
+			"AnimationCore",                    // UE::AnimationCore::FBoneWeight(s): the strap's rebind
+			"ClothingSystemEditorInterface",    // the clothing asset factories
+			"SkeletalMeshEditor",               // FSkeletalMeshClothingSystemUtilities::AssignClothingToSection
 		});
 	}
 }

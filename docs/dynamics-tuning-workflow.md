@@ -50,7 +50,9 @@ Every dynamics script takes `--hero <Rig>` (a `HeroProfiles/<Rig>.json`); no her
 
 Then, all from PowerShell with the editor up:
 
-1. `python Scripts/hero_intake.py /Game/Paragon<Hero>`: the profile (roles, parts, colliders, held props).
+1. `python Scripts/hero_intake.py /Game/Paragon<Hero>`: the profile (roles, parts, colliders, held props). On a hero
+   that already has one, a run that would add or remove a simulated part is refused (the parts and reasons printed,
+   exit 1); `--accept-parts` writes it.
 2. `python Scripts/hero_onboard.py --hero <Rig>`: IK rig, retargeter, the template's clips baked onto the hero, a
    forward blendspace and child ABP, the in-place set, the test pawn, the reaction physics asset; read back into
    `onboard_<Rig>.json` (PASS, or the gaps by name). `--check` audits a hero onboarded by hand.

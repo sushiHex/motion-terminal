@@ -87,15 +87,15 @@ def test_content_file_takes_game_asset_paths_only():
 
 
 def test_require_gitignored_fails_closed(monkeypatch):
-    monkeypatch.setattr(ap.subprocess, 'call', lambda *a, **k: 1)
+    monkeypatch.setattr(ap.quiet_subprocess, 'call', lambda *a, **k: 1)
     with pytest.raises(RuntimeError, match='not git-ignored'):
         ap.require_gitignored('/Game/MT/X/A')
-    monkeypatch.setattr(ap.subprocess, 'call', lambda *a, **k: 0)
+    monkeypatch.setattr(ap.quiet_subprocess, 'call', lambda *a, **k: 0)
     ap.require_gitignored('/Game/MT/X/A')
 
     def missing(*a, **k):
         raise OSError('no git')
-    monkeypatch.setattr(ap.subprocess, 'call', missing)
+    monkeypatch.setattr(ap.quiet_subprocess, 'call', missing)
     with pytest.raises(RuntimeError, match='could not run'):
         ap.require_gitignored('/Game/MT/X/A')
 

@@ -16,6 +16,7 @@
   "/Script/AnimGraph.AnimGraphNode_LayeredBoneBlend": [
    "BasePose",
    "BlendPoses[]",
+   "BlendWeights[]",
    "CurveBlendOption",
    "LayerSetup",
    "LayerSetup[]",

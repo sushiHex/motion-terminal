@@ -72,16 +72,52 @@ class AcclaimError(ValueError):
 
 
 # ------------------------------------------------------------------------------------------------ small linear algebra
+# Written out by hand: each entry is sum() over the same three products in the same order as
+# sum(a[i][k] * b[k][j] for k in range(3)), so the result is bit for bit the generator form's (sum's float path,
+# compensated since Python 3.12, sees the same items), at a fraction of the cost; the retarget's arm stage spends
+# most of its time here.
 def mat_mul(a, b):
-    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+    a0, a1, a2 = a[0], a[1], a[2]
+    b0, b1, b2 = b[0], b[1], b[2]
+    return ((sum((a0[0] * b0[0], a0[1] * b1[0], a0[2] * b2[0])), sum((a0[0] * b0[1], a0[1] * b1[1], a0[2] * b2[1])),
+             sum((a0[0] * b0[2], a0[1] * b1[2], a0[2] * b2[2]))),
+            (sum((a1[0] * b0[0], a1[1] * b1[0], a1[2] * b2[0])), sum((a1[0] * b0[1], a1[1] * b1[1], a1[2] * b2[1])),
+             sum((a1[0] * b0[2], a1[1] * b1[2], a1[2] * b2[2]))),
+            (sum((a2[0] * b0[0], a2[1] * b1[0], a2[2] * b2[0])), sum((a2[0] * b0[1], a2[1] * b1[1], a2[2] * b2[1])),
+             sum((a2[0] * b0[2], a2[1] * b1[2], a2[2] * b2[2]))))
 
 
 def mat_vec(m, v):
-    return tuple(sum(m[i][k] * v[k] for k in range(3)) for i in range(3))
+    m0, m1, m2 = m[0], m[1], m[2]
+    v0, v1, v2 = v[0], v[1], v[2]
+    return (sum((m0[0] * v0, m0[1] * v1, m0[2] * v2)), sum((m1[0] * v0, m1[1] * v1, m1[2] * v2)),
+            sum((m2[0] * v0, m2[1] * v1, m2[2] * v2)))
 
 
 def transpose(m):
-    return tuple(tuple(m[j][i] for j in range(3)) for i in range(3))
+    m0, m1, m2 = m[0], m[1], m[2]
+    return ((m0[0], m1[0], m2[0]), (m0[1], m1[1], m2[1]), (m0[2], m1[2], m2[2]))
+
+
+def rot_angle_deg(r):
+    """The angle (deg) of a 3x3 rotation, atan2(sin, cos) off the skew part and the trace. acos of the trace is
+    ill-conditioned near 0: a trace error of 1.7e-8 (float32 world poses) reads as 0.01 deg; the skew part carries the
+    small angle linearly, so the same rounding reads ~1e-6 deg."""
+    s = math.sqrt((r[2][1] - r[1][2]) ** 2 + (r[0][2] - r[2][0]) ** 2 + (r[1][0] - r[0][1]) ** 2) / 2.0
+    return math.degrees(math.atan2(s, (r[0][0] + r[1][1] + r[2][2] - 1.0) / 2.0))
+
+
+def quat_between_deg(a, b):
+    """The angle (deg) between two [w, x, y, z] rotations (any length, sign-free): 2 atan2(|v|, |w|) of conj(b) a.
+    acos of their dot product turns 1e-8 of rounding near 1 into 0.01 deg."""
+    na, nb = math.sqrt(sum(c * c for c in a)), math.sqrt(sum(c * c for c in b))
+    aw, ax, ay, az = (c / na for c in a)
+    bw, bx, by, bz = (b[0] / nb, -b[1] / nb, -b[2] / nb, -b[3] / nb)
+    w = bw * aw - bx * ax - by * ay - bz * az
+    x = bw * ax + bx * aw + by * az - bz * ay
+    y = bw * ay - bx * az + by * aw + bz * ax
+    z = bw * az + bx * ay - by * ax + bz * aw
+    return math.degrees(2.0 * math.atan2(math.sqrt(x * x + y * y + z * z), abs(w)))
 
 
 def _det(m):
@@ -148,8 +184,18 @@ def quat_from_matrix(m):
     return _normalise(q)
 
 
+ENGINE_IDENTITY_TOL = 1e-4      # the engine stores a key within this of the identity, per component, as the identity
+
+
+def snap_identity(q, tol=ENGINE_IDENTITY_TOL):
+    """q as the engine stores it: [+-1, 0, 0, 0] (sign kept) when |x|, |y|, |z| are all under tol, else q itself."""
+    if q is not None and max(abs(q[1]), abs(q[2]), abs(q[3])) < tol:
+        return [1.0 if q[0] >= 0 else -1.0, 0.0, 0.0, 0.0]
+    return q
+
+
 def _normalise(q):
-    n = math.sqrt(sum(c * c for c in q))
+    n = math.sqrt(sum([c * c for c in q]))
     if not math.isfinite(n) or n == 0:
         raise AcclaimError('non_finite', 'a quaternion of length %r' % n)
     return [c / n for c in q]

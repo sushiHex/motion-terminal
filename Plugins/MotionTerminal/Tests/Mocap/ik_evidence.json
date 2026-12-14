@@ -1,0 +1,204 @@
+{
+ "blend_without_scale": {
+  "note": "Blend to Source alone (goals at the source scale): thigh 58-63 deg off the source, slide up to 9.6 cm (Aurora) and 12.7 cm (Grux)"
+ },
+ "cmu07_07_01": {
+  "ik_off": {
+   "ParagonAurora": {
+    "l:ball:205-245": 4.19,
+    "l:ball:70-118": 5.726,
+    "l:heel:205-245": 4.66,
+    "l:heel:70-118": 5.722,
+    "r:ball:140-180": 4.295,
+    "r:ball:272-312": 3.918,
+    "r:ball:5-50": 4.921,
+    "r:heel:140-180": 4.814,
+    "r:heel:272-312": 4.507,
+    "r:heel:5-50": 4.838
+   },
+   "ParagonGrux": {
+    "l:ball:205-245": 2.83,
+    "l:ball:70-118": 2.624,
+    "l:heel:205-245": 3.202,
+    "l:heel:70-118": 2.926,
+    "r:ball:140-180": 2.934,
+    "r:ball:272-312": 4.321,
+    "r:ball:5-50": 3.517,
+    "r:heel:140-180": 4.149,
+    "r:heel:272-312": 5.189,
+    "r:heel:5-50": 3.667
+   },
+   "source": {
+    "l:ball:205-245": 0.949,
+    "l:ball:70-118": 1.475,
+    "l:heel:205-245": 1.153,
+    "l:heel:70-118": 1.622,
+    "r:ball:140-180": 1.329,
+    "r:ball:272-312": 1.252,
+    "r:ball:5-50": 1.598,
+    "r:heel:140-180": 1.908,
+    "r:heel:272-312": 1.784,
+    "r:heel:5-50": 1.752
+   }
+  },
+  "ik_on": {
+   "ParagonAurora": {
+    "l:ball:205-245": 0.344,
+    "l:ball:70-118": 0.956,
+    "l:heel:205-245": 0.677,
+    "l:heel:70-118": 0.979,
+    "r:ball:140-180": 1.035,
+    "r:ball:272-312": 1.369,
+    "r:ball:5-50": 2.386,
+    "r:heel:140-180": 1.88,
+    "r:heel:272-312": 1.756,
+    "r:heel:5-50": 2.521
+   },
+   "ParagonGrux": {
+    "l:ball:205-245": 0.468,
+    "l:ball:70-118": 0.679,
+    "l:heel:205-245": 0.476,
+    "l:heel:70-118": 0.638,
+    "r:ball:140-180": 1.636,
+    "r:ball:272-312": 2.73,
+    "r:ball:5-50": 3.543,
+    "r:heel:140-180": 2.881,
+    "r:heel:272-312": 3.495,
+    "r:heel:5-50": 3.916
+   },
+   "source": {
+    "l:ball:205-245": 0.949,
+    "l:ball:70-118": 1.475,
+    "l:heel:205-245": 1.153,
+    "l:heel:70-118": 1.622,
+    "r:ball:140-180": 1.329,
+    "r:ball:272-312": 1.252,
+    "r:ball:5-50": 1.598,
+    "r:heel:140-180": 1.908,
+    "r:heel:272-312": 1.784,
+    "r:heel:5-50": 1.752
+   }
+  },
+  "summary": {
+   "ik_off": {
+    "ParagonAurora": {
+     "max_cm": 5.726,
+     "windows": 10,
+     "within_2cm": 0
+    },
+    "ParagonGrux": {
+     "max_cm": 5.189,
+     "windows": 10,
+     "within_2cm": 0
+    },
+    "source": {
+     "max_cm": 1.908,
+     "windows": 10,
+     "within_2cm": 10
+    }
+   },
+   "ik_on": {
+    "ParagonAurora": {
+     "max_cm": 2.521,
+     "windows": 10,
+     "within_2cm": 8
+    },
+    "ParagonGrux": {
+     "max_cm": 3.916,
+     "windows": 10,
+     "within_2cm": 5
+    },
+    "source": {
+     "max_cm": 1.908,
+     "windows": 10,
+     "within_2cm": 10
+    }
+   }
+  }
+ },
+ "cmu93_93_03_ik_on": {
+  "slides": {
+   "ParagonAurora": {
+    "l:ball:145-212": 1.551,
+    "l:ball:3-48": 0.26,
+    "l:ball:302-440": 1.882,
+    "l:ball:80-90": 0.744,
+    "l:heel:145-212": 1.69,
+    "l:heel:3-48": 0.307,
+    "l:heel:302-440": 2.546,
+    "l:heel:80-90": 0.499,
+    "r:ball:102-132": 1.119,
+    "r:ball:218-240": 1.798,
+    "r:ball:276-292": 2.172,
+    "r:ball:3-72": 1.994,
+    "r:ball:384-440": 0.778,
+    "r:heel:102-132": 2.764,
+    "r:heel:218-240": 2.665,
+    "r:heel:276-292": 2.593,
+    "r:heel:3-72": 2.54,
+    "r:heel:384-440": 1.511
+   },
+   "ParagonGrux": {
+    "l:ball:145-212": 2.631,
+    "l:ball:3-48": 0.75,
+    "l:ball:302-440": 3.412,
+    "l:ball:80-90": 1.06,
+    "l:heel:145-212": 2.424,
+    "l:heel:3-48": 0.835,
+    "l:heel:302-440": 3.696,
+    "l:heel:80-90": 0.969,
+    "r:ball:102-132": 2.626,
+    "r:ball:218-240": 1.936,
+    "r:ball:276-292": 2.076,
+    "r:ball:3-72": 3.587,
+    "r:ball:384-440": 2.251,
+    "r:heel:102-132": 3.044,
+    "r:heel:218-240": 3.158,
+    "r:heel:276-292": 3.143,
+    "r:heel:3-72": 3.465,
+    "r:heel:384-440": 2.469
+   },
+   "source": {
+    "l:ball:145-212": 0.899,
+    "l:ball:3-48": 0.176,
+    "l:ball:302-440": 1.531,
+    "l:ball:80-90": 0.554,
+    "l:heel:145-212": 1.66,
+    "l:heel:3-48": 0.282,
+    "l:heel:302-440": 2.225,
+    "l:heel:80-90": 0.33,
+    "r:ball:102-132": 1.114,
+    "r:ball:218-240": 1.436,
+    "r:ball:276-292": 1.052,
+    "r:ball:3-72": 1.54,
+    "r:ball:384-440": 1.151,
+    "r:heel:102-132": 2.262,
+    "r:heel:218-240": 2.41,
+    "r:heel:276-292": 1.833,
+    "r:heel:3-72": 1.458,
+    "r:heel:384-440": 0.698
+   }
+  },
+  "summary": {
+   "ParagonAurora": {
+    "max_cm": 2.764,
+    "windows": 18,
+    "within_2cm": 12
+   },
+   "ParagonGrux": {
+    "max_cm": 3.696,
+    "windows": 18,
+    "within_2cm": 5
+   },
+   "source": {
+    "max_cm": 2.41,
+    "windows": 18,
+    "within_2cm": 15
+   }
+  }
+ },
+ "design": "mocap-only target IK rig per body (legs thigh->foot with a foot goal and a Limb solver, toes as their own FK chain); Run IK Rig with Blend to Source (goal x, y from the source ankle) then Scale Goals (x, y times the pelvis-height ratio, the Pelvis Motion op's)",
+ "engine": "UE 5.9",
+ "measured": "2026-11-18",
+ "schema": 1
+}

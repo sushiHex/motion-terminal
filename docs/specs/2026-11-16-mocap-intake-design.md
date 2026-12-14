@@ -230,6 +230,86 @@ before building, and a pose that cannot be read back refuses the build.
 start-to-end direction on the target must match the source's within the band in `thresholds.json`. This checks
 alignment directly, which neither the vary check nor a raw-versus-clean comparison can.
 
+**Arm swing (armed bodies).** After the contact pivot, `mocap_retarget.arm_swing` plays the source's arm motion
+around the hero's carry pose: carry attitude turn, then one alpha per arm (the smaller of the travel and lift bounds),
+then the push-out for clearance. The lift bound is an angle (round 5): the most the elevation, seen from the
+shoulder in the chest frame, of the hand or of a held prop's far end (an axe head, a sword tip) rises above its
+carry, against the source hand's own elevation rise x 1.1. No body ratio enters it. The far end is measured because
+the elbow and wrist pitch tilt a long prop by its whole length: on Grux's 07_01 walk they added 28 deg to the axe
+head and 4 to the hand. Alpha alone could only lower that head by moving the shoulder, so an arm whose held
+prop's far end sits above its hand at the carry also gets a distal share e. Its elbow and wrist play at alpha x e,
+where e is the largest step at which the far end lifts no further than max(its hand's lift, its own lift from the
+shoulder swing alone) x 1.1. An arm whose prop hangs below the hand keeps e = 1, and the would-be e is recorded.
+The record keeps e and the elbow's and wrist's travel kept. The held prop's whip damping (`damp_whip`) runs by
+default before the push-out (round 5); `--no-damp-whip` turns it off. It damps every run of fast reversals longer
+than one (`WHIP_DAMP_RUN`: the run of nearly every authored prop track that reverses fast at all). The report row
+still measures against the authored maximum (`PROP_WHIP_LIMIT` 3). The push-out moves a held prop's point back
+out on the side of the obstacle where its carry holds it. It tries the near way only when that does not clear the
+frame. The near way had turned Aurora's sword backward out of her thigh. The push-out's corrections are spread
+over half the arm's own swing period, so a correction changes no faster than the swing it corrects. The window is
+halved only where that spread cannot hold every frame. A frame that no turn within 45 deg clears (issue #80:
+Grux's axe head in his calf) instead lowers the arm's alpha there. The dip goes to the largest probed alpha that
+clears the frame. If none does, it goes to the alpha that leaves the frame least deep, and only when that is less
+deep than undipped against every obstacle. It goes below the lift floor (0.68) only on a frame that no alpha from the floor
+up clears and a lower probe does, and the log flags a stretch under the floor longer than one swing. The push-out
+keeps a turn only when no obstacle ends deeper; on Grux's Charleston, frame 119, the old rule had swung the axe out of
+his leg into his face. The shipped pose is checked
+again after the re-run, and a dip that made any frame deeper is dropped. A frame still not clear stays recorded as
+not clearable, and the run prints its deepest hit and obstacle per arm. An arm with no usable swing period (one
+swing, or under 10 cm of travel) spreads with the round-4 window ladder. That dip is
+eased over the same window, so it never steps. The whip and the push-out then run again on the dipped arm. The code comments in `mocap_retarget.py` carry
+the measured numbers.
+
+**Held prop finish (round 25).** After the push-out, `mocap_retarget.finish_held_props` finishes each held prop on
+the arm as it ships, by turning the hand alone (the wrist takes it; `model.finish`, outermost in `ArmSwing._local`,
+a rule the motion check takes back out). Two parts, each with its proven-OFF switch (`--no-swing-retime`,
+`--no-floor-clear` on `mocap_retarget_run.py` and `mt.py mocap`):
+
+- *Swing re-time.* A half swing of the prop's tip (between reversals of the tip's travel on the hand's turn, low-passed
+  at 4 Hz) that is whole, at least 0.5 s long, travels 20 cm or more and dips 0.1 or more below its lower hump is
+  re-timed: the tip's whole chest-relative speed is made one hump (unimodal regression, eased 40 ms, only on the stretch
+  it changes), and the hand plays the same turns at the new times. Bounded (0.05 s, 5 deg); kept only where the
+  tip's dip, evaluated forward, falls, and the weapon jerk band, the push-out's allowances and the whip run all read
+  as before (else the shift is scaled back 0.75, 0.5, 0.25, then the half swing is left). Because none of the bounds
+  `arm_score` compares can change, the own-axis comparison chooses the same run with or without it.
+- *Floor clearance.* carry.json `floor_clear_cm` (Aurora 9): each frame whose held prop's surface comes nearer the floor
+  turns the hand about itself in the prop's vertical plane, eased over 0.25 s each way, at most 10 deg, guarded as the
+  re-time; the run reads the bake's floor clearance back and fails a planned lift that did not land. An unmet clearance
+  (a guard refused it) is recorded and logged, never silent.
+
+Where nothing qualifies, `model.finish` stays None and the arm is the push-out's bit for bit. Measured (research
+note `research/weapon-swing-finish-r25.md`): the walk's right back swings qualify on both bodies; no 93_03 half swing
+does (its dips are all in half swings of 0.43 s or less), nor any whole half swing of Grux's left axe (0.056).
+
+**Joint rules (round 8).** Three rules sit on top of carry x delta^alpha in `ArmSwing._local`, and the motion
+check takes each turn back out (`joint_turns`, `_rules_out`), so the source's motion is still banded under them.
+The elbow is a hinge. The forearm stays in the plane the carry bends it in. Its flexion there never goes below 0.
+Below a knee it eases onto straight smoothly. The knee is as wide as the arm's deepest pass through straight, at most
+the carry's own bend and at least 5 deg. A 5 deg knee stopped Aurora's fast Charleston elbow harder than the run's
+jerk gate allows. The performer's elbow turns about one axis, but the retarget copies that
+turn about the target forearm's own axes. On the 07_01 walk that took Aurora's forearm 24 deg out of her hinge
+plane at each backswing end. It also took it 9.6 deg past straight, because her carry elbow is only 7.5 deg off
+straight. The upper arm's twist about its own axis plays at its share,
+sin(source elbow flexion) / sin(target flexion), at most 1. That way a twist moves the hand only as far as it moved
+the source hand. Grux's walk carried the performer's 311 deg/s humerus twist at a near-straight elbow onto a
+46 deg carry elbow. The mirror case is the twist hand-off (round 9). Where the elbow as the hinge plays it is
+straighter than the source's, the twist moves the hand less than the source's did and mostly turns what is rigid on
+the upper arm: Aurora's shoulder pad hangs from `shouler_helper` under `upperarm_r`, and turned 32 deg at 253 deg/s
+at each backswing end. There the upper arm keeps sin(played flexion) / sin(source flexion) of its twist, at most 1.
+The rest turns the forearm back about the same axis, so the forearm, hand and weapon keep their component rotation
+exactly. On the stage's 07_01 input this takes the pad's twist from 38 to 3 deg (253 to 23 deg/s) and leaves the
+hand travel, the weapon jerk and the push-out as they were. The hand-off goes on last, its lever is raised to the
+elbow's own on each played frame, and it fades out as the upper arm's swing nears a half turn. The hand's own delta
+(round 19): near a straight elbow the CMU fit slides the humerus' twist into the wrist's roll and back (07_01 left:
+the humerus at 341-427 deg/s, the wrist the same back, the hand's own turn smooth), and a stage that plays the upper
+arm's twist at its share and the hand at alpha x e left the hand's counter-roll undoing a twist the arm no longer made
+(Grux's axe turned 135 -> 83 -> 133 deg/s inside one swing). Each hand now plays its delta off the carry with its
+upper arm's twist taken out, and its parent's played twist taken back out of it, so it turns with the swing, the
+elbow and its own delta, never with a twist; with every amount 1 and no rule on the twist it is the bake's hand. The
+carry aim (carry.json `aim_deg`) turns each held prop at the carry toward the body's forward
+about the chest's up. Separately, a whip span that ends within one reversal gap (0.6 s) of the take's end is carried
+to the end. Before this, its fade-out handed the end of the Charleston back to the undamped input.
+
 ## 8. Evaluate and review
 
 ### Decision states
@@ -248,7 +328,7 @@ A body's decision is its worst row; `waived` counts as accepted for sign-off onl
 ### Measurements
 
 Bands live in `thresholds.json`, committed before revision 1 is evaluated, with their digest in every row. They are
-provisional, owner-chosen bands, not tuned values.
+provisional, hand-chosen bands, not tuned values.
 
 - **Coverage.** Per labelled contact window, the share of its frames (through the time mapping) with a valid
   landmark sample. Below 1.0 the window's rows are `unmeasurable`.
@@ -386,7 +466,7 @@ motion: a `generation` manifest block (model, weights hash, both licences, train
 output hash), refused on any null licence, reproducibility `bitwise | within_eps | nondeterministic`, adherence
 against declared assertions, not a learned judge. Blender action layers to mute one cleanup op; never read back.
 
-## 13. Open questions for the project owner
+## 13. Open questions
 
 1. **Licence.** Confirm CMU and sign its record. Public display and derivatives only, or commercial too?
 2. **Frame rate.** Who confirms the AMC rate from a CMU page? Is 30 fps the bake's target rate?

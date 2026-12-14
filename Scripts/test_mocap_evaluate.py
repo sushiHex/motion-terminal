@@ -123,7 +123,7 @@ def one(rows, *a, **k):
 
 
 def record(source=None, aurora=None, grux=None, reviews=None, waivers=None, revision=1, labels=None,
-           bodies=None, declared=(FIRST, LAST)):
+           bodies=None, declared=(FIRST, LAST), bands=None, slide_scale=None):
     """One clip's record; every fixture's evidence is moved to `revision`, as a real revision's would be."""
     source = source if source is not None else make_take(role='source', body='source')
     if bodies is None:
@@ -131,7 +131,8 @@ def record(source=None, aurora=None, grux=None, reviews=None, waivers=None, revi
                   'grux': grux if grux is not None else make_take(body='grux')}
     if reviews is None:
         reviews = {'aurora': REVIEW_PASS, 'grux': REVIEW_PASS}
-    return me.evaluate_clip(rescope(source, revision), rescope(bodies, revision), labels or LABELS, BANDS,
+    return me.evaluate_clip(rescope(source, revision), rescope(bodies, revision), labels or LABELS, bands or BANDS,
+                            slide_scale=slide_scale,
                             reviews=rescope(reviews, revision), waivers=waivers, required_bodies=BODIES,
                             batch='B001', revision=revision, invocation_id='inv-%d' % revision,
                             declared_source_frames=list(declared) if declared is not None else None)
@@ -443,6 +444,38 @@ def test_a_source_slide_blocks_sign_off_even_when_every_body_passes():
     rec = record(source=make_take(role='source', body='source', slide=('l', 'heel', (1, 61), 5.0)))
     assert rec['decisions'] == {'source': me.REJECTED, 'aurora': me.ACCEPTED, 'grux': me.ACCEPTED}
     assert rec['sign_off']['signed_off'] is False and 'source:decision:rejected' in rec['sign_off']['blocked_by']
+
+
+def _two_cm_bands():
+    bands = copy.deepcopy(BANDS)
+    bands['bands']['slide_cm'] = [0.0, 2.0]
+    return bands
+
+
+def test_the_slide_band_scales_with_the_body_and_never_the_source():
+    slid = ('l', 'heel', (1, 61), 2.4)
+    unscaled = record(aurora=make_take(body='aurora', slide=slid), bands=_two_cm_bands())
+    assert unscaled['decisions']['aurora'] == me.REJECTED and unscaled['slide_scale'] == {}
+    rec = record(aurora=make_take(body='aurora', slide=slid), bands=_two_cm_bands(), slide_scale={'aurora': 1.3})
+    assert rec['decisions']['aurora'] == me.ACCEPTED and rec['slide_scale'] == {'aurora': 1.3}
+    r = one([x for x in rec['rows'] if x['body'] == 'aurora'], 'slide', 'l', 'heel', (1, 61))
+    assert r['band'] == pytest.approx([0.0, 2.6]) and r['state'] == me.ACCEPTED
+    assert r['band_digest'] != rec['bands']['digest']
+    grux = one([x for x in rec['rows'] if x['body'] == 'grux'], 'slide', 'l', 'heel', (1, 61))
+    assert grux['band'] == [0.0, 2.0]             # no ratio, no scaling
+    parity = one([x for x in rec['rows'] if x['body'] == 'aurora'], 'sampler_parity')
+    assert parity['band'] == BANDS['bands']['sampler_parity_cm']
+    src = record(source=make_take(role='source', body='source', slide=slid), bands=_two_cm_bands(),
+                 slide_scale={'aurora': 1.3, 'grux': 1.3})
+    assert src['decisions']['source'] == me.REJECTED
+
+
+@pytest.mark.parametrize('scale', [{'aurora': 0}, {'aurora': -1}, {'aurora': float('nan')},
+                                   {'aurora': float('inf')}, {'aurora': 'x'}, {'nobody': 1.3},
+                                   {'source': 1.3}])
+def test_a_bad_slide_ratio_is_refused(scale):
+    with pytest.raises(me.EvaluationError, match='slide_scale'):
+        record(bands=_two_cm_bands(), slide_scale=scale)
 
 
 def test_missing_review_is_unmeasurable_and_blocks():

@@ -504,13 +504,15 @@ def test_allow_external_referencers_deletes_and_names_them_in_the_stage_record(t
 def test_the_cli_passes_allow_external_referencers(monkeypatch):
     got = {}
 
-    def run(rig, first, check, resume=False, allow_external_referencers=False):
-        got.update(allow=allow_external_referencers)
+    def run(rig, first, check, resume=False, allow_external_referencers=False, only=False):
+        got.update(allow=allow_external_referencers, only=only, first=first)
         return {'status': 'PASS'}
     monkeypatch.setattr(ho, 'run', run)
     monkeypatch.setattr(ho.dyn_hero, 'hero_arg', lambda argv: ('RigX', argv))
     ho.main(['--allow-external-referencers'])
-    assert got == {'allow': True}
+    assert got == {'allow': True, 'only': False, 'first': 'preflight'}
+    ho.main(['--stage', 'physics', '--only'])
+    assert got == {'allow': False, 'only': True, 'first': 'physics'}
 
 
 def test_verify_checks_files_and_dirtiness_after_every_read_and_notes_abp_warnings(tmp_path, monkeypatch):
@@ -622,3 +624,16 @@ def test_the_reaction_readers_take_the_stage_record_file_and_the_older_flat_one(
     failed = {'physics': {'status': 'failed', 'key': 'k', 'error': 'x'}}
     assert hit_reaction_core.onboard_physics(failed) == ({}, {})
     assert hit_reaction_core.onboard_physics({}) == ({}, {})
+
+
+def test_only_runs_the_named_stage_and_no_later_one(monkeypatch, tmp_path):
+    # a cloth body refit rebuilds physics; verify reads the template's stock animations, absent in a checkout without
+    # them, and must not run after it (round 13: --stage physics went on into verify and failed)
+    seen = {}
+    monkeypatch.setattr(ho.dyn_hero, 'resolve', lambda rig: dict(_h(), onboard_record=str(tmp_path / 'rec.json')))
+    monkeypatch.setattr(ho, 'onboard', lambda ctx, stages, start=None, resume=False: seen.update(
+        names=[s.name for s in stages], start=start) or {})
+    ho.run('RigX', 'physics', only=True)
+    assert seen == {'names': list(ho.STAGE_NAMES[:ho.STAGE_NAMES.index('physics') + 1]), 'start': 'physics'}
+    ho.run('RigX', 'physics')
+    assert seen['names'] == list(ho.STAGE_NAMES)

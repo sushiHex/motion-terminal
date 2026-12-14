@@ -44,7 +44,7 @@ def lineup_heroes(release):
 def lineup(release, out_dir):
     """(video name, poster name) of the heroes' run strips side by side in out_dir, or None with fewer than two. The
     strips share the drive's clock (hit_reaction_release.run_strip): the shortest sets the length."""
-    import subprocess
+    import quiet_subprocess
     rigs = lineup_heroes(release)
     if len(rigs) < 2:
         return None
@@ -56,10 +56,10 @@ def lineup(release, out_dir):
     for s in srcs:
         args += ['-i', s]
     graph = ''.join('[%d:v]' % i for i in range(len(srcs))) + 'hstack=inputs=%d:shortest=1%s[v]' % (len(srcs), scale)
-    subprocess.run(args + ['-filter_complex', graph, '-map', '[v]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
-                           '-crf', '16', video], check=True)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '1.0', '-i', video, '-frames:v', '1', '-q:v', '3',
-                    still], check=True)
+    quiet_subprocess.run(args + ['-filter_complex', graph, '-map', '[v]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+                                 '-crf', '16', video], check=True)
+    quiet_subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '1.0', '-i', video, '-frames:v', '1',
+                          '-q:v', '3', still], check=True)
     return os.path.basename(video), os.path.basename(still)
 
 

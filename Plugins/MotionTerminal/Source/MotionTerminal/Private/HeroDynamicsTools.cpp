@@ -2,6 +2,23 @@
 
 #include "ChaosCloth/ChaosClothConfig.h"
 #include "ChaosCloth/ChaosClothingSimulationInteractor.h"
+#include "ChaosCloth/ChaosClothingSimulation.h"
+#include "ChaosCloth/ChaosClothingSimulationCloth.h"
+#include "ChaosCloth/ChaosClothingSimulationConfig.h"
+#include "ChaosCloth/ChaosClothingSimulationSkeletalMesh.h"   // the asset a running cloth is made from
+#include "ChaosCloth/ChaosClothingSimulationSolver.h"
+#include "Chaos/CollectionPropertyFacade.h"
+#include "Chaos/PBDAnimDriveConstraint.h"
+#include "Chaos/PBDAxialSpringConstraints.h"
+#include "Chaos/PBDBendingConstraints.h"
+#include "Chaos/PBDLongRangeConstraints.h"
+#include "Chaos/PBDSpringConstraints.h"
+#include "ClothingSimulationInstance.h"
+#include "SkeletalMeshTypes.h"                // FScopedSkeletalMeshPostEditChange
+#include "BoneWeights.h"                      // UE::AnimationCore::MaxRawBoneWeightFloat: SectionSkin's weight read
+#include "Rendering/SkeletalMeshLODModel.h"
+#include "Rendering/SkeletalMeshModel.h"
+#include "Utils/ClothingMeshUtils.h"
 #include "ClothingAsset.h"
 #include "ClothingSimulationInteractor.h"
 #include "ClothingSystemRuntimeTypes.h"
@@ -16,6 +33,12 @@
 #include "Rendering/RenderCommandPipes.h"
 #include "RenderingThread.h"
 #include "Rendering/ColorVertexBuffer.h"
+#include "Animation/MorphTarget.h"                    // FMorphTargetLODModel, FMorphTargetDelta
+#include "Components/ExternalMorphSet.h"              // FExternalMorphSet: SetVertexOffsets
+#include "RHIShaderPlatform.h"                        // GMaxRHIShaderPlatform
+#include "RenderResource.h"                           // BeginInitResource
+#include "Materials/Material.h"                       // UMaterial::GetUsageByFlag(MATUSAGE_MorphTargets)
+#include "HAL/IConsoleManager.h"                      // r.SkinCache.Mode, reported
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(HeroDynamicsTools)
 
@@ -181,19 +204,6 @@ namespace
 			}
 		}
 		return Best;
-	}
-
-	/** The section owning a LOD 0 render vertex. */
-	const FSkelMeshRenderSection* SectionOf(const FSkeletalMeshLODRenderData& LOD, uint32 Vertex)
-	{
-		for (const FSkelMeshRenderSection& Section : LOD.RenderSections)
-		{
-			if (Vertex >= Section.BaseVertexIndex && Vertex < Section.BaseVertexIndex + Section.NumVertices)
-			{
-				return &Section;
-			}
-		}
-		return nullptr;
 	}
 
 	/** Closest point to P on triangle ABC (Ericson, Real-Time Collision Detection 5.1.5). */
@@ -674,6 +684,89 @@ FString UHeroDynamicsTools::ApplyDisplacementHeat(USkeletalMeshComponent* Shown,
 	return ToJson(Obj);
 }
 
+void HeroDynamics::ClothReach(TConstArrayView<FMeshToMeshVertData> Map, int32 NumVerts, const FPointWeightMap* MaxDist,
+                              float Scale, TArray<float>& OutReach)
+{
+	if (NumVerts <= 0 || Map.Num() % NumVerts != 0)
+	{
+		OutReach.Init(FLT_MAX, FMath::Max(NumVerts, 0));
+		return;
+	}
+	OutReach.Init(0.f, NumVerts);
+	const int32 K = Map.Num() / NumVerts;
+	for (int32 v = 0; v < NumVerts; ++v)
+	{
+		for (int32 k = 0; k < K; ++k)
+		{
+			const FMeshToMeshVertData& M = Map[v * K + k];
+			if (M.SourceMeshVertIndices[3] >= 0xFFFF)
+			{
+				continue;                       // no simulation for this influence: the same test FinalPositions makes
+			}
+			if (!MaxDist)
+			{
+				OutReach[v] = FLT_MAX;
+				continue;
+			}
+			for (int32 c = 0; c < 3; ++c)
+			{
+				const int32 Particle = M.SourceMeshVertIndices[c];
+				if (MaxDist->Values.IsValidIndex(Particle))
+				{
+					// Chaos makes a particle kinematic on its painted value alone, before the component's scale
+					// applies (ChaosClothingSimulationCloth.cpp:296-300, ChaosClothingSimulation.cpp:627)
+					const float Painted = MaxDist->Values[Particle];
+					OutReach[v] = FMath::Max(OutReach[v], Painted < HeroDynamics::PinnedReachCm ? 0.f : Painted * Scale);
+				}
+			}
+		}
+	}
+}
+
+namespace
+{
+	/** One cloth section's per-vertex reach (HeroDynamics::ClothReach, from its clothing asset's painted max distance and
+	    the component's max-distance scale) and the asset's name. Built once per mesh, section and scale, as LimbTopology
+	    is: the painted map does not change while the editor runs the drive. */
+	struct FSectionReach
+	{
+		FString Asset;
+		TArray<float> Reach;
+	};
+
+	/** The returned reference is valid until the next call (a later entry can move the cache). */
+	const FSectionReach& SectionReach(USkeletalMeshComponent* Mesh, const FSkeletalMeshLODRenderData& LOD, int32 SectionIndex)
+	{
+		static TMap<FString, FSectionReach> Cache;
+		const float Scale = Mesh->GetClothMaxDistanceScale();
+		// the LOD render data's address, as LimbTopology keys it: a rebuilt mesh makes new render data, so a new entry
+		const FString Key = FString::Printf(TEXT("%s|%p|%u|%d|%.6f"), *Mesh->GetSkinnedAsset()->GetPathName(), &LOD,
+		                                    LOD.GetNumVertices(), SectionIndex, Scale);
+		if (const FSectionReach* Hit = Cache.Find(Key))
+		{
+			return *Hit;
+		}
+		const FSkelMeshRenderSection& Section = LOD.RenderSections[SectionIndex];
+		FSectionReach Out;
+		const FPointWeightMap* MaxDistance = nullptr;
+		if (USkeletalMesh* SkeletalMesh = Cast<USkeletalMesh>(Mesh->GetSkinnedAsset()))
+		{
+			// the same read GarmentPoints makes of what Chaos simulates, through the section's own asset and LOD
+			if (const UClothingAssetCommon* Asset = Cast<UClothingAssetCommon>(SkeletalMesh->GetSectionClothingAsset(0, SectionIndex)))
+			{
+				Out.Asset = Asset->GetName();
+				if (Asset->LodData.IsValidIndex(Section.ClothingData.AssetLodIndex))
+				{
+					MaxDistance = Asset->LodData[Section.ClothingData.AssetLodIndex].PhysicalMeshData
+						.FindWeightMap(EWeightMapTargetCommon::MaxDistance);
+				}
+			}
+		}
+		HeroDynamics::ClothReach(Section.ClothMappingDataLODs[0], (int32)Section.NumVertices, MaxDistance, Scale, Out.Reach);
+		return Cache.Add(Key, MoveTemp(Out));
+	}
+}
+
 FString UHeroDynamicsTools::MeasureClothPenetration(USkeletalMeshComponent* Mesh, const TArray<FName>& BodyBones,
                                                     const TArray<FName>& Aims, const TArray<FName>& ExcludeBones,
                                                     float TolCm)
@@ -715,42 +808,204 @@ FString UHeroDynamicsTools::MeasureClothPenetration(USkeletalMeshComponent* Mesh
 	// Per simulated vertex: how deep the cloth is inside the body, less how deep the same vertex already was, skinned
 	// before the cloth, against the same body this frame (an overlap the art already has at that vertex is its
 	// allowance, and only its own: one overlap never pays for another).
-	int32 Tested = 0, Clear = 0, Over = 0, Worst = INDEX_NONE, WorstTri = INDEX_NONE;
-	float MaxAdded = 0.f, MaxRaw = 0.f, WorstRaw = 0.f, WorstBase = 0.f;
-	FVector3f WorstClosest = FVector3f::ZeroVector;
-	for (int32 v = 0; v < Final.Num(); ++v)
+	// Tallied per cloth section, since one pooled maximum hid which garment it came from; a vertex the simulation cannot
+	// move (reach under the kinematic threshold) is the skin, and is counted as pinned, never tested.
+	struct FTally
 	{
-		if (Cloth[v] <= 0.f)
+		int32 Section = INDEX_NONE;
+		FString Asset;
+		int32 Tested = 0, Pinned = 0, Clear = 0, Over = 0, Worst = INDEX_NONE, WorstTri = INDEX_NONE;
+		float MaxAdded = 0.f, MaxRaw = 0.f, WorstRaw = 0.f, WorstBase = 0.f, WorstReach = 0.f;
+		FVector3f WorstClosest = FVector3f::ZeroVector;
+		// the deepest vertex as seen (raw, no allowance for the art's own overlap) and how many are past the tolerance
+		int32 OverRaw = 0, RawWorst = INDEX_NONE, RawWorstTri = INDEX_NONE;
+		float RawWorstBase = 0.f, RawWorstReach = 0.f;
+		FVector3f RawWorstClosest = FVector3f::ZeroVector;
+		// the held vertices (pinned, or drawn from their own skin): never tested above, but how deep they sit in the
+		// body as drawn is what says whether a garment's attach line is inside a limb (reported, gated nowhere)
+		int32 Held = 0, HeldInside = 0, HeldOver = 0, HeldWorst = INDEX_NONE, HeldWorstTri = INDEX_NONE;
+		float HeldMaxRaw = 0.f;
+		FVector3f HeldWorstClosest = FVector3f::ZeroVector;
+		void Hold(const FBodySurface& Body, const TArray<FVector3f>& Final, int32 v, float Tol)
+		{
+			++Held;
+			float Raw;
+			int32 Tri;
+			FVector3f Closest;
+			if (!Body.Depth(Final[v], Raw, Tri, Closest) || Raw <= 0.f)
+			{
+				return;
+			}
+			++HeldInside;
+			HeldOver += Raw > Tol ? 1 : 0;
+			if (Raw > HeldMaxRaw)
+			{
+				HeldMaxRaw = Raw;
+				HeldWorst = v;
+				HeldWorstTri = Tri;
+				HeldWorstClosest = Closest;
+			}
+		}
+	};
+	TArray<FTally> Tallies;
+	for (int32 s = 0; s < LOD.RenderSections.Num(); ++s)
+	{
+		const FSkelMeshRenderSection& Section = LOD.RenderSections[s];
+		if (!Section.HasClothingData() || Section.ClothMappingDataLODs.Num() == 0)
 		{
 			continue;
 		}
-		++Tested;
-		float Raw, Base;
-		int32 Tri, BaseTri;
-		FVector3f Closest, BaseClosest;
-		if (!Body.Depth(Final[v], Raw, Tri, Closest) || Raw <= 0.f)
+		const FSectionReach& Reach = SectionReach(Mesh, LOD, s);
+		FTally& T = Tallies.AddDefaulted_GetRef();
+		T.Section = s;
+		T.Asset = Reach.Asset;
+		for (int32 i = 0; i < (int32)Section.NumVertices; ++i)
 		{
-			++Clear;                    // outside every limb's reach, or in front of the closest surface
-			continue;
+			const int32 v = Section.BaseVertexIndex + i;
+			if (!Final.IsValidIndex(v))
+			{
+				continue;
+			}
+			if (Cloth[v] <= 0.f)
+			{
+				T.Hold(Body, Final, v, TolCm);
+				continue;
+			}
+			if (Reach.Reach.IsValidIndex(i) && Reach.Reach[i] < HeroDynamics::PinnedReachCm)
+			{
+				++T.Pinned;
+				T.Hold(Body, Final, v, TolCm);
+				continue;
+			}
+			++T.Tested;
+			float Raw, Base;
+			int32 Tri, BaseTri;
+			FVector3f Closest, BaseClosest;
+			if (!Body.Depth(Final[v], Raw, Tri, Closest) || Raw <= 0.f)
+			{
+				++T.Clear;                  // outside every limb's reach, or in front of the closest surface
+				continue;
+			}
+			// the allowance only for a vertex that is inside: the same vertex skinned before the cloth, same body
+			const float Allowed = Body.Depth(Skinned[v], Base, BaseTri, BaseClosest) ? FMath::Max(0.f, Base) : 0.f;
+			const float Added = FMath::Max(0.f, Raw - Allowed);
+			T.Over += Added > TolCm ? 1 : 0;
+			T.OverRaw += Raw > TolCm ? 1 : 0;
+			if (Raw > T.MaxRaw)
+			{
+				T.MaxRaw = Raw;
+				T.RawWorst = v;
+				T.RawWorstTri = Tri;
+				T.RawWorstBase = Allowed;
+				T.RawWorstReach = Reach.Reach.IsValidIndex(i) ? Reach.Reach[i] : 0.f;
+				T.RawWorstClosest = Closest;
+			}
+			if (Added > T.MaxAdded)
+			{
+				T.MaxAdded = Added;
+				T.Worst = v;
+				T.WorstTri = Tri;
+				T.WorstRaw = Raw;
+				T.WorstBase = Allowed;
+				T.WorstReach = Reach.Reach.IsValidIndex(i) ? Reach.Reach[i] : 0.f;
+				T.WorstClosest = Closest;
+			}
 		}
-		// the allowance only for a vertex that is inside: the same vertex skinned before the cloth, same body
-		const float Allowed = Body.Depth(Skinned[v], Base, BaseTri, BaseClosest) ? FMath::Max(0.f, Base) : 0.f;
-		const float Added = FMath::Max(0.f, Raw - Allowed);
-		MaxRaw = FMath::Max(MaxRaw, Raw);
-		Over += Added > TolCm ? 1 : 0;
-		if (Added > MaxAdded)
+	}
+	auto Vec = [](const FVector3f& P) {
+		return TArray<TSharedPtr<FJsonValue>>{MakeShared<FJsonValueNumber>(P.X), MakeShared<FJsonValueNumber>(P.Y),
+		                                      MakeShared<FJsonValueNumber>(P.Z)};
+	};
+	auto WorstJson = [&](const FTally& T) {
+		const TSharedRef<FJsonObject> W = MakeShared<FJsonObject>();
+		W->SetNumberField(TEXT("vertex"), T.Worst);
+		W->SetNumberField(TEXT("section"), T.Section);
+		W->SetStringField(TEXT("asset"), T.Asset);
+		W->SetStringField(TEXT("body_bone"), Topo->Bone[T.WorstTri].ToString());
+		W->SetNumberField(TEXT("raw_cm"), T.WorstRaw);
+		W->SetNumberField(TEXT("allowed_cm"), T.WorstBase);
+		W->SetNumberField(TEXT("reach_cm"), T.WorstReach);
+		W->SetNumberField(TEXT("moved_cm"), FVector3f::Distance(Final[T.Worst], Skinned[T.Worst]));
+		W->SetNumberField(TEXT("cloth_weight"), Cloth[T.Worst]);
+		W->SetArrayField(TEXT("point"), Vec(Final[T.Worst]));
+		W->SetArrayField(TEXT("closest"), Vec(T.WorstClosest));
+		return W;
+	};
+	auto WorstRawJson = [&](const FTally& T) {           // the deepest as seen, whatever the art's own overlap
+		const TSharedRef<FJsonObject> W = MakeShared<FJsonObject>();
+		W->SetNumberField(TEXT("vertex"), T.RawWorst);
+		W->SetNumberField(TEXT("section"), T.Section);
+		W->SetStringField(TEXT("asset"), T.Asset);
+		W->SetStringField(TEXT("body_bone"), Topo->Bone[T.RawWorstTri].ToString());
+		W->SetNumberField(TEXT("raw_cm"), T.MaxRaw);
+		W->SetNumberField(TEXT("allowed_cm"), T.RawWorstBase);
+		W->SetNumberField(TEXT("reach_cm"), T.RawWorstReach);
+		W->SetNumberField(TEXT("moved_cm"), FVector3f::Distance(Final[T.RawWorst], Skinned[T.RawWorst]));
+		W->SetArrayField(TEXT("point"), Vec(Final[T.RawWorst]));
+		W->SetArrayField(TEXT("closest"), Vec(T.RawWorstClosest));
+		return W;
+	};
+	// the top level: counts summed over the sections, depths the maximum, the worst record the deepest section's
+	int32 Tested = 0, Pinned = 0, Clear = 0, Over = 0, OverRaw = 0;
+	float MaxAdded = 0.f, MaxRaw = 0.f;
+	const FTally* WorstTally = nullptr;
+	const FTally* RawTally = nullptr;
+	TArray<TSharedPtr<FJsonValue>> Sections;
+	for (const FTally& T : Tallies)
+	{
+		Tested += T.Tested;
+		Pinned += T.Pinned;
+		Clear += T.Clear;
+		Over += T.Over;
+		OverRaw += T.OverRaw;
+		MaxAdded = FMath::Max(MaxAdded, T.MaxAdded);
+		MaxRaw = FMath::Max(MaxRaw, T.MaxRaw);
+		if (T.Worst != INDEX_NONE && (!WorstTally || T.MaxAdded > WorstTally->MaxAdded))
 		{
-			MaxAdded = Added;
-			Worst = v;
-			WorstTri = Tri;
-			WorstRaw = Raw;
-			WorstBase = Allowed;
-			WorstClosest = Closest;
+			WorstTally = &T;
 		}
+		if (T.RawWorst != INDEX_NONE && (!RawTally || T.MaxRaw > RawTally->MaxRaw))
+		{
+			RawTally = &T;
+		}
+		const TSharedRef<FJsonObject> S = MakeShared<FJsonObject>();
+		S->SetNumberField(TEXT("section"), T.Section);
+		S->SetStringField(TEXT("asset"), T.Asset);
+		S->SetNumberField(TEXT("tested"), T.Tested);
+		S->SetNumberField(TEXT("pinned"), T.Pinned);
+		S->SetNumberField(TEXT("clear"), T.Clear);
+		S->SetNumberField(TEXT("over_tol"), T.Over);
+		S->SetNumberField(TEXT("max_cm"), T.MaxAdded);
+		S->SetNumberField(TEXT("max_raw_cm"), T.MaxRaw);
+		S->SetNumberField(TEXT("over_tol_raw"), T.OverRaw);
+		if (T.Worst != INDEX_NONE)
+		{
+			S->SetObjectField(TEXT("worst"), WorstJson(T));
+		}
+		if (T.RawWorst != INDEX_NONE)
+		{
+			S->SetObjectField(TEXT("worst_raw"), WorstRawJson(T));
+		}
+		S->SetNumberField(TEXT("held"), T.Held);
+		S->SetNumberField(TEXT("held_inside"), T.HeldInside);
+		S->SetNumberField(TEXT("held_over_tol"), T.HeldOver);
+		S->SetNumberField(TEXT("held_max_raw_cm"), T.HeldMaxRaw);
+		if (T.HeldWorst != INDEX_NONE)
+		{
+			const TSharedRef<FJsonObject> W = MakeShared<FJsonObject>();
+			W->SetNumberField(TEXT("vertex"), T.HeldWorst);
+			W->SetStringField(TEXT("body_bone"), Topo->Bone[T.HeldWorstTri].ToString());
+			W->SetNumberField(TEXT("raw_cm"), T.HeldMaxRaw);
+			W->SetArrayField(TEXT("point"), Vec(Final[T.HeldWorst]));
+			W->SetArrayField(TEXT("closest"), Vec(T.HeldWorstClosest));
+			S->SetObjectField(TEXT("held_worst"), W);
+		}
+		Sections.Add(MakeShared<FJsonValueObject>(S));
 	}
 	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
 	Obj->SetBoolField(TEXT("ok"), true);
 	Obj->SetNumberField(TEXT("tested"), Tested);
+	Obj->SetNumberField(TEXT("pinned"), Pinned);
 	Obj->SetNumberField(TEXT("clear"), Clear);
 	Obj->SetNumberField(TEXT("body_triangles"), Topo->Tris.Num());
 	TArray<TSharedPtr<FJsonValue>> Radii;                 // each limb's radius this frame: what the admission reads
@@ -762,24 +1017,16 @@ FString UHeroDynamicsTools::MeasureClothPenetration(USkeletalMeshComponent* Mesh
 	Obj->SetNumberField(TEXT("over_tol"), Over);
 	Obj->SetNumberField(TEXT("max_cm"), MaxAdded);
 	Obj->SetNumberField(TEXT("max_raw_cm"), MaxRaw);
-	if (Worst != INDEX_NONE)
+	Obj->SetNumberField(TEXT("over_tol_raw"), OverRaw);
+	if (WorstTally)
 	{
-		const TSharedRef<FJsonObject> W = MakeShared<FJsonObject>();
-		const FSkelMeshRenderSection* Section = SectionOf(LOD, Worst);
-		auto Vec = [](const FVector3f& P) {
-			return TArray<TSharedPtr<FJsonValue>>{MakeShared<FJsonValueNumber>(P.X), MakeShared<FJsonValueNumber>(P.Y),
-			                                      MakeShared<FJsonValueNumber>(P.Z)};
-		};
-		W->SetNumberField(TEXT("vertex"), Worst);
-		W->SetNumberField(TEXT("section"), Section ? LOD.RenderSections.IndexOfByPredicate(
-			[Section](const FSkelMeshRenderSection& S) { return &S == Section; }) : -1);
-		W->SetStringField(TEXT("body_bone"), Topo->Bone[WorstTri].ToString());
-		W->SetNumberField(TEXT("raw_cm"), WorstRaw);
-		W->SetNumberField(TEXT("allowed_cm"), WorstBase);
-		W->SetArrayField(TEXT("point"), Vec(Final[Worst]));
-		W->SetArrayField(TEXT("closest"), Vec(WorstClosest));
-		Obj->SetObjectField(TEXT("worst"), W);
+		Obj->SetObjectField(TEXT("worst"), WorstJson(*WorstTally));
 	}
+	if (RawTally)
+	{
+		Obj->SetObjectField(TEXT("worst_raw"), WorstRawJson(*RawTally));
+	}
+	Obj->SetArrayField(TEXT("sections"), Sections);
 	return ToJson(Obj);
 }
 
@@ -896,6 +1143,13 @@ FString UHeroDynamicsTools::GarmentPoints(USkeletalMesh* SkeletalMesh)
 		const TSharedRef<FJsonObject> A = MakeShared<FJsonObject>();
 		A->SetStringField(TEXT("name"), Asset->GetName());
 		A->SetNumberField(TEXT("thickness_cm"), Config->CollisionThickness);
+		// the triangles, three particle indices each: the edges the solver's springs are built on
+		TArray<TSharedPtr<FJsonValue>> Tris;
+		for (const uint32 Index : Phys.Indices)
+		{
+			Tris.Add(MakeShared<FJsonValueNumber>(Index));
+		}
+		A->SetArrayField(TEXT("indices"), Tris);
 		A->SetStringField(TEXT("physics_asset"), Asset->PhysicsAsset ? Asset->PhysicsAsset->GetPathName() : FString());
 		A->SetArrayField(TEXT("xyz"), Xyz);
 		A->SetArrayField(TEXT("max_distance"), Max);
@@ -903,6 +1157,175 @@ FString UHeroDynamicsTools::GarmentPoints(USkeletalMesh* SkeletalMesh)
 	}
 	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
 	Obj->SetBoolField(TEXT("ok"), true);
+	Obj->SetArrayField(TEXT("assets"), Assets);
+	return ToJson(Obj);
+}
+
+FString UHeroDynamicsTools::SectionSkin(USkeletalMesh* SkeletalMesh, const TArray<FName>& Bones, float Dominance)
+{
+	FSkeletalMeshModel* const Model = SkeletalMesh ? SkeletalMesh->GetImportedModel() : nullptr;
+	if (!Model || Model->LODModels.Num() == 0)
+	{
+		return Fail(TEXT("no skeletal mesh with an imported LOD 0 (editor data)"));
+	}
+	const FSkeletalMeshLODModel& Lod = Model->LODModels[0];
+	const FReferenceSkeleton& Skeleton = SkeletalMesh->GetRefSkeleton();
+	const TArray<FSkeletalMaterial>& Materials = SkeletalMesh->GetMaterials();
+	const TSet<FName> Wanted(Bones);
+	const auto Round = [](float c) { return MakeShared<FJsonValueNumber>(FMath::RoundToFloat(c * 1000.f) / 1000.f); };
+
+	TArray<TSharedPtr<FJsonValue>> Sections;
+	for (int32 s = 0; s < Lod.Sections.Num(); ++s)
+	{
+		const FSkelMeshSection& Section = Lod.Sections[s];
+		const int32 NumVerts = Section.SoftVertices.Num();
+		// the weight share on Bones and the most weighted bone, per section vertex (the factory's own weight read)
+		TArray<float> Share;
+		TArray<FName> Top;
+		Share.Init(0.f, NumVerts);
+		Top.Init(NAME_None, NumVerts);
+		int32 Picked = 0;
+		for (int32 v = 0; v < NumVerts; ++v)
+		{
+			const FSoftSkinVertex& V = Section.SoftVertices[v];
+			float Sum = 0.f, Mine = 0.f, Best = 0.f;
+			for (int32 k = 0; k < MAX_TOTAL_INFLUENCES; ++k)
+			{
+				const float W = (float)V.InfluenceWeights[k] / UE::AnimationCore::MaxRawBoneWeightFloat;
+				if (W <= 0.f || !Section.BoneMap.IsValidIndex(V.InfluenceBones[k]))
+				{
+					continue;
+				}
+				const FName Bone = Skeleton.GetBoneName(Section.BoneMap[V.InfluenceBones[k]]);
+				Sum += W;
+				Mine += Wanted.Contains(Bone) ? W : 0.f;
+				if (W > Best)
+				{
+					Best = W;
+					Top[v] = Bone;
+				}
+			}
+			Share[v] = Sum > 0.f ? Mine / Sum : 0.f;
+			Picked += Share[v] >= Dominance ? 1 : 0;
+		}
+		// welded as the factory welds (within SMALL_NUMBER = 1e-8 cm, ClothingAssetFactory.cpp 369-382: below a float's
+		// spacing at body-sized coordinates, so equal positions), and its degenerate-triangle refusal on the welded mesh
+		TMap<FVector3f, int32> Weld;
+		TArray<int32> Remap;
+		Remap.SetNum(NumVerts);
+		for (int32 v = 0; v < NumVerts; ++v)
+		{
+			const FVector3f& P = Section.SoftVertices[v].Position;
+			const int32* Found = Weld.Find(P);
+			Remap[v] = Found ? *Found : Weld.Add(P, v);
+		}
+		int32 Degenerate = 0;
+		TArray<int32> Touching;
+		for (uint32 t = 0; t < Section.NumTriangles; ++t)
+		{
+			int32 L[3];
+			bool bTouches = false;
+			for (int32 c = 0; c < 3; ++c)
+			{
+				L[c] = (int32)Lod.IndexBuffer[Section.BaseIndex + t * 3 + c] - (int32)Section.BaseVertexIndex;
+				bTouches |= Share.IsValidIndex(L[c]) && Share[L[c]] >= Dominance;
+			}
+			if (!Share.IsValidIndex(L[0]) || !Share.IsValidIndex(L[1]) || !Share.IsValidIndex(L[2]))
+			{
+				continue;
+			}
+			const FVector3f A = Section.SoftVertices[Remap[L[0]]].Position;
+			const FVector3f B = Section.SoftVertices[Remap[L[1]]].Position;
+			const FVector3f C = Section.SoftVertices[Remap[L[2]]].Position;
+			Degenerate += FVector3f::CrossProduct(B - A, C - A).SizeSquared() <= SMALL_NUMBER ? 1 : 0;
+			if (bTouches)
+			{
+				Touching.Append(L, 3);
+			}
+		}
+		const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetNumberField(TEXT("section"), s);
+		O->SetNumberField(TEXT("material_index"), Section.MaterialIndex);
+		const FSkeletalMaterial* Mat = Materials.IsValidIndex(Section.MaterialIndex) ? &Materials[Section.MaterialIndex] : nullptr;
+		O->SetStringField(TEXT("material_slot"), Mat ? Mat->MaterialSlotName.ToString() : FString());
+		O->SetStringField(TEXT("material"), Mat && Mat->MaterialInterface ? Mat->MaterialInterface->GetPathName() : FString());
+		O->SetNumberField(TEXT("vertices"), NumVerts);
+		O->SetNumberField(TEXT("triangles"), Section.NumTriangles);
+		O->SetBoolField(TEXT("disabled"), Section.bDisabled);
+		const UClothingAssetBase* Cloth = Section.HasClothingData()
+			? SkeletalMesh->GetClothingAsset(Section.ClothingData.AssetGuid) : nullptr;
+		O->SetStringField(TEXT("cloth_asset"), Cloth ? Cloth->GetName() : (Section.HasClothingData() ? TEXT("?") : TEXT("")));
+		O->SetNumberField(TEXT("original_section"), Section.OriginalDataSectionIndex);
+		O->SetNumberField(TEXT("chunked_parent"), Section.ChunkedParentSectionIndex);
+		O->SetNumberField(TEXT("max_influences"), Section.MaxBoneInfluences);
+		O->SetNumberField(TEXT("unique_positions"), Weld.Num());
+		O->SetNumberField(TEXT("degenerate_triangles"), Degenerate);
+		O->SetNumberField(TEXT("picked"), Picked);
+		if (Picked > 0)
+		{
+			TArray<int32> Verts;
+			TMap<int32, int32> Seen;
+			for (const int32 v : Touching)
+			{
+				if (!Seen.Contains(v))
+				{
+					Seen.Add(v, Verts.Add(v));
+				}
+			}
+			TArray<TSharedPtr<FJsonValue>> VJ, Xyz, ShareJ, TopJ, TriJ;
+			for (const int32 v : Verts)
+			{
+				VJ.Add(MakeShared<FJsonValueNumber>(v));
+				const FVector3f& P = Section.SoftVertices[v].Position;
+				Xyz.Add(Round(P.X));
+				Xyz.Add(Round(P.Y));
+				Xyz.Add(Round(P.Z));
+				ShareJ.Add(Round(Share[v]));
+				TopJ.Add(MakeShared<FJsonValueString>(Top[v].ToString()));
+			}
+			for (const int32 v : Touching)
+			{
+				TriJ.Add(MakeShared<FJsonValueNumber>(v));
+			}
+			O->SetArrayField(TEXT("verts"), VJ);
+			O->SetArrayField(TEXT("xyz"), Xyz);
+			O->SetArrayField(TEXT("share"), ShareJ);
+			O->SetArrayField(TEXT("top_bone"), TopJ);
+			O->SetArrayField(TEXT("tris"), TriJ);
+		}
+		Sections.Add(MakeShared<FJsonValueObject>(O));
+	}
+
+	TArray<TSharedPtr<FJsonValue>> Assets;
+	for (UClothingAssetBase* Base : SkeletalMesh->GetMeshClothingAssets())
+	{
+		const UClothingAssetCommon* Asset = Cast<UClothingAssetCommon>(Base);
+		if (!Asset || Asset->LodData.Num() == 0)
+		{
+			continue;
+		}
+		const FClothPhysicalMeshData& Phys = Asset->LodData[0].PhysicalMeshData;
+		int32 OnBones = 0;
+		for (const FClothVertBoneData& B : Phys.BoneData)
+		{
+			float Sum = 0.f, Mine = 0.f;
+			for (int32 k = 0; k < B.NumInfluences && k < MAX_TOTAL_INFLUENCES; ++k)
+			{
+				Sum += B.BoneWeights[k];
+				Mine += Asset->UsedBoneNames.IsValidIndex(B.BoneIndices[k]) && Wanted.Contains(Asset->UsedBoneNames[B.BoneIndices[k]])
+					? B.BoneWeights[k] : 0.f;
+			}
+			OnBones += Sum > 0.f && Mine / Sum >= Dominance ? 1 : 0;
+		}
+		const TSharedRef<FJsonObject> A = MakeShared<FJsonObject>();
+		A->SetStringField(TEXT("name"), Asset->GetName());
+		A->SetNumberField(TEXT("particles"), Phys.Vertices.Num());
+		A->SetNumberField(TEXT("on_bones"), OnBones);
+		Assets.Add(MakeShared<FJsonValueObject>(A));
+	}
+	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
+	Obj->SetBoolField(TEXT("ok"), true);
+	Obj->SetArrayField(TEXT("sections"), Sections);
 	Obj->SetArrayField(TEXT("assets"), Assets);
 	return ToJson(Obj);
 }
@@ -943,5 +1366,841 @@ FString UHeroDynamicsTools::ClothConfigs(USkeletalMesh* SkeletalMesh)
 	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
 	Obj->SetBoolField(TEXT("ok"), true);
 	Obj->SetObjectField(TEXT("assets"), Assets);
+	return ToJson(Obj);
+}
+
+FString UHeroDynamicsTools::ClothSectionMotion(USkeletalMeshComponent* Mesh, float HemShare)
+{
+	if (!Mesh || !Mesh->GetSkinnedAsset() || !(HemShare > 0.f && HemShare <= 1.f))
+	{
+		return Fail(TEXT("needs a skeletal mesh and a hem share in (0, 1]"));
+	}
+	TArray<FVector3f> Final, Skinned;
+	TArray<float> Cloth;
+	FString Why;
+	if (!FinalPositions(Mesh, Final, Why, &Skinned, &Cloth))
+	{
+		return Fail(Why);
+	}
+	const FSkeletalMeshLODRenderData& LOD = Mesh->GetSkeletalMeshRenderData()->LODRenderData[0];
+	auto Vec = [](const FVector3f& P) {
+		return TArray<TSharedPtr<FJsonValue>>{MakeShared<FJsonValueNumber>(P.X), MakeShared<FJsonValueNumber>(P.Y),
+		                                      MakeShared<FJsonValueNumber>(P.Z)};
+	};
+	TArray<TSharedPtr<FJsonValue>> Sections;
+	for (int32 s = 0; s < LOD.RenderSections.Num(); ++s)
+	{
+		const FSkelMeshRenderSection& Section = LOD.RenderSections[s];
+		if (!Section.HasClothingData() || Section.ClothMappingDataLODs.Num() == 0)
+		{
+			continue;
+		}
+		const FSectionReach& Reach = SectionReach(Mesh, LOD, s);
+		// (reach, vertex) of every vertex the simulation moves; a pinned one is the skin (as MeasureClothPenetration)
+		TArray<TPair<float, int32>> Moving;
+		int32 Pinned = 0;
+		for (int32 i = 0; i < (int32)Section.NumVertices; ++i)
+		{
+			const int32 v = Section.BaseVertexIndex + i;
+			if (!Final.IsValidIndex(v) || Cloth[v] <= 0.f)
+			{
+				continue;
+			}
+			const float R = Reach.Reach.IsValidIndex(i) ? Reach.Reach[i] : 0.f;
+			if (R < HeroDynamics::PinnedReachCm)
+			{
+				++Pinned;
+				continue;
+			}
+			Moving.Emplace(R, v);
+		}
+		const TSharedRef<FJsonObject> S = MakeShared<FJsonObject>();
+		S->SetNumberField(TEXT("section"), s);
+		S->SetStringField(TEXT("asset"), Reach.Asset);
+		S->SetNumberField(TEXT("moving"), Moving.Num());
+		S->SetNumberField(TEXT("pinned"), Pinned);
+		if (Moving.Num() > 0)
+		{
+			FVector3f SumF = FVector3f::ZeroVector, SumS = FVector3f::ZeroVector;
+			for (const TPair<float, int32>& M : Moving)
+			{
+				SumF += Final[M.Value];
+				SumS += Skinned[M.Value];
+			}
+			S->SetArrayField(TEXT("mean_final"), Vec(SumF / (float)Moving.Num()));
+			S->SetArrayField(TEXT("mean_skinned"), Vec(SumS / (float)Moving.Num()));
+			// the hem: the largest reaches first, ties by vertex, so it is the same vertices every frame
+			Moving.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) {
+				return A.Key != B.Key ? A.Key > B.Key : A.Value < B.Value;
+			});
+			const int32 Hem = FMath::Clamp(FMath::CeilToInt(HemShare * (float)Moving.Num()), 1, Moving.Num());
+			FVector3f HemF = FVector3f::ZeroVector, HemS = FVector3f::ZeroVector;
+			for (int32 k = 0; k < Hem; ++k)
+			{
+				HemF += Final[Moving[k].Value];
+				HemS += Skinned[Moving[k].Value];
+			}
+			S->SetNumberField(TEXT("hem"), Hem);
+			S->SetNumberField(TEXT("hem_min_reach_cm"), Moving[Hem - 1].Key);
+			S->SetArrayField(TEXT("hem_final"), Vec(HemF / (float)Hem));
+			S->SetArrayField(TEXT("hem_skinned"), Vec(HemS / (float)Hem));
+			// the hem's two halves across the component's X (the body's left-right axis, the mesh facing +Y), split
+			// at the hem's skinned mean: two sides drawn in toward each other cancel in the whole hem's mean
+			const float MidX = HemS.X / (float)Hem;
+			FVector3f SideF[2] = {FVector3f::ZeroVector, FVector3f::ZeroVector};
+			FVector3f SideS[2] = {FVector3f::ZeroVector, FVector3f::ZeroVector};
+			int32 SideN[2] = {0, 0};
+			for (int32 k = 0; k < Hem; ++k)
+			{
+				const int32 v = Moving[k].Value;
+				const int32 Side = Skinned[v].X < MidX ? 0 : 1;
+				SideF[Side] += Final[v];
+				SideS[Side] += Skinned[v];
+				++SideN[Side];
+			}
+			TArray<TSharedPtr<FJsonValue>> Sides;
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				if (SideN[Side] == 0)
+				{
+					continue;
+				}
+				const TSharedRef<FJsonObject> H = MakeShared<FJsonObject>();
+				H->SetNumberField(TEXT("count"), SideN[Side]);
+				H->SetArrayField(TEXT("final"), Vec(SideF[Side] / (float)SideN[Side]));
+				H->SetArrayField(TEXT("skinned"), Vec(SideS[Side] / (float)SideN[Side]));
+				Sides.Add(MakeShared<FJsonValueObject>(H));
+			}
+			S->SetArrayField(TEXT("hem_sides"), Sides);
+		}
+		Sections.Add(MakeShared<FJsonValueObject>(S));
+	}
+	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
+	Obj->SetBoolField(TEXT("ok"), true);
+	Obj->SetArrayField(TEXT("sections"), Sections);
+	return ToJson(Obj);
+}
+
+FString UHeroDynamicsTools::ClothRuntimeState(USkeletalMeshComponent* Mesh, bool bParticles)
+{
+	USkeletalMesh* SkelMesh = Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr;
+	if (!SkelMesh)
+	{
+		return Fail(TEXT("no skeletal mesh"));
+	}
+	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
+	if (UClothingSimulationInteractor* Sim = Mesh->GetClothingSimulationInteractor())
+	{
+		// the simulation's own counts as of its last update (ClothingSimulationInteractor.h: Last* members)
+		const TSharedRef<FJsonObject> S = MakeShared<FJsonObject>();
+		S->SetNumberField(TEXT("cloths"), Sim->GetNumCloths());
+		S->SetNumberField(TEXT("kinematic"), Sim->GetNumKinematicParticles());
+		S->SetNumberField(TEXT("dynamic"), Sim->GetNumDynamicParticles());
+		S->SetNumberField(TEXT("iterations"), Sim->GetNumIterations());
+		S->SetNumberField(TEXT("substeps"), Sim->GetNumSubsteps());
+		Obj->SetObjectField(TEXT("sim"), S);
+	}
+	// The running solver's own values, read from its config and its last update: the interactor's Last* counts above
+	// are a snapshot from the simulation's last ResetStats (Initialize / RefreshClothConfig,
+	// ChaosClothingSimulation.cpp ResetStats), so they never show a setter that ran after it.
+PRAGMA_DISABLE_DEPRECATION_WARNINGS  // Chaos::FClothingSimulation is deprecated in 5.7 and still what the engine runs
+	for (FClothingSimulationInstance& Instance : Mesh->GetClothingSimulationInstances())
+	{
+		IClothingSimulationInterface* Base = Instance.GetClothingSimulation();
+		// the engine's own interactor makes this cast (ChaosClothingSimulationInteractor.cpp Sync)
+		Chaos::FClothingSimulationSolver* Solver = Base && Cast<UChaosClothingSimulationInteractor>(
+			Instance.GetClothingSimulationInteractor()) ? static_cast<Chaos::FClothingSimulation*>(Base)->GetSolver() : nullptr;
+		if (Solver)
+		{
+			const TSharedRef<FJsonObject> S = MakeShared<FJsonObject>();
+			S->SetNumberField(TEXT("config_iterations"), Solver->GetNumIterations());
+			S->SetNumberField(TEXT("config_max_iterations"), Solver->GetMaxNumIterations());
+			S->SetNumberField(TEXT("config_substeps"), Solver->GetNumSubsteps());
+			S->SetNumberField(TEXT("used_iterations"), Solver->GetNumUsedIterations());
+			S->SetNumberField(TEXT("used_substeps"), Solver->GetNumUsedSubsteps());
+			S->SetNumberField(TEXT("delta_time"), Solver->GetDeltaTime());
+			TArray<TSharedPtr<FJsonValue>> Cloths;
+			for (const Chaos::FClothingSimulationCloth* Cloth : Solver->GetCloths())
+			{
+				const Chaos::FClothingSimulationConfig* Config = Cloth ? Cloth->GetConfig() : nullptr;
+				if (!Config)
+				{
+					continue;
+				}
+				using FCloth = Chaos::FClothingSimulationCloth;
+				const Chaos::Softs::FCollectionPropertyConstFacade& P = Config->GetProperties(0);
+				const TSharedRef<FJsonObject> C = MakeShared<FJsonObject>();
+				// a key the config does not hold reads -1 / absent: a setter of it does nothing (SafeSet)
+				C->SetNumberField(TEXT("friction"), P.GetValue<float>(FCloth::FrictionCoefficientName, -1.f));
+				C->SetNumberField(TEXT("thickness"), P.GetValue<float>(FCloth::CollisionThicknessName, -1.f));
+				C->SetBoolField(TEXT("ccd"), P.GetValue<bool>(FCloth::UseCCDName, false));
+				C->SetBoolField(TEXT("has_tether_stiffness"),
+				                P.GetKeyIndex(Chaos::Softs::FPBDLongRangeConstraints::TetherStiffnessName.ToString()) != INDEX_NONE);
+				const FVector2f Tether = P.GetWeightedFloatValue(Chaos::Softs::FPBDLongRangeConstraints::TetherStiffnessName, -1.f);
+				const FVector2f TetherScale = P.GetWeightedFloatValue(Chaos::Softs::FPBDLongRangeConstraints::TetherScaleName, -1.f);
+				C->SetNumberField(TEXT("tether_stiffness_low"), Tether.X);
+				C->SetNumberField(TEXT("tether_stiffness_high"), Tether.Y);
+				C->SetNumberField(TEXT("tether_scale_low"), TetherScale.X);
+				C->SetNumberField(TEXT("tether_scale_high"), TetherScale.Y);
+				C->SetNumberField(TEXT("active_kinematic"), Cloth->GetNumActiveKinematicParticles());
+				C->SetNumberField(TEXT("active_dynamic"), Cloth->GetNumActiveDynamicParticles());
+				// which clothing asset this cloth runs (FClothingSimulation makes skeletal-mesh adapters only,
+				// ChaosClothingSimulation.cpp CreateActor), and the per-cloth values the interactor's setters write
+				// (ChaosClothingSimulationInteractor.cpp 55-210) as the cloth re-reads them each update
+				// (ChaosClothingSimulationCloth.cpp 1183-1225): what is in force, not what was asked
+				const Chaos::FClothingSimulationSkeletalMesh* Skel =
+					static_cast<const Chaos::FClothingSimulationSkeletalMesh*>(Cloth->GetMesh());
+				const UClothingAssetCommon* RunAsset = Skel ? Skel->GetAsset() : nullptr;
+				C->SetStringField(TEXT("asset"), RunAsset ? RunAsset->GetName() : FString());
+				C->SetNumberField(TEXT("damping"), P.GetValue<float>(FCloth::DampingCoefficientName, -1.f));
+				C->SetNumberField(TEXT("local_damping"), P.GetValue<float>(FCloth::LocalDampingCoefficientName, -1.f));
+				C->SetNumberField(TEXT("gravity_scale"), P.GetValue<float>(FCloth::GravityScaleName, -1.f));
+				C->SetBoolField(TEXT("gravity_override"), P.GetValue<bool>(FCloth::UseGravityOverrideName, false));
+				const FVector3f Linear = P.GetValue<FVector3f>(FCloth::LinearVelocityScaleName, FVector3f(-1.f));
+				C->SetArrayField(TEXT("linear_velocity_scale"), TArray<TSharedPtr<FJsonValue>>{
+					MakeShared<FJsonValueNumber>(Linear.X), MakeShared<FJsonValueNumber>(Linear.Y),
+					MakeShared<FJsonValueNumber>(Linear.Z)});
+				C->SetNumberField(TEXT("angular_velocity_scale"), P.GetValue<float>(FCloth::AngularVelocityScaleName, -1.f));
+				C->SetNumberField(TEXT("fictitious_angular_scale"),
+				                  P.GetValue<float>(FCloth::FictitiousAngularScaleName, -1.f));
+				// mass is intrinsic and not animatable (ChaosClothingSimulationConfig.cpp 79-81): set when the cloth is
+				// added (ChaosClothingSimulationCloth.cpp 303-332), reported, never settable here
+				C->SetNumberField(TEXT("mass_mode"), P.GetValue<int32>(FCloth::MassModeName, -1));
+				C->SetNumberField(TEXT("mass_value"), P.GetValue<float>(FCloth::MassValueName, -1.f));
+				C->SetBoolField(TEXT("point_based_wind"), P.GetValue<bool>(FCloth::UsePointBasedWindModelName, false));
+				// a weighted property only where the asset's config made it (ChaosClothingSimulationConfig.cpp 85-155):
+				// absent, its setter changes nothing
+				const auto Weighted = [&P, &C](const TCHAR* Field, const FName& Key)
+				{
+					if (P.GetKeyNameIndex(Key) != INDEX_NONE)
+					{
+						const FVector2f V = P.GetWeightedFloatValue(Key, -1.f);
+						C->SetArrayField(Field, TArray<TSharedPtr<FJsonValue>>{MakeShared<FJsonValueNumber>(V.X),
+						                                                         MakeShared<FJsonValueNumber>(V.Y)});
+					}
+				};
+				Weighted(TEXT("edge_stiffness"), Chaos::Softs::FPBDEdgeSpringConstraints::EdgeSpringStiffnessName);
+				Weighted(TEXT("bending_spring_stiffness"), Chaos::Softs::FPBDBendingSpringConstraints::BendingSpringStiffnessName);
+				Weighted(TEXT("bending_element_stiffness"), Chaos::Softs::FPBDBendingConstraints::BendingElementStiffnessName);
+				Weighted(TEXT("area_stiffness"), Chaos::Softs::FPBDAreaSpringConstraints::AreaSpringStiffnessName);
+				Weighted(TEXT("tether_stiffness"), Chaos::Softs::FPBDLongRangeConstraints::TetherStiffnessName);
+				Weighted(TEXT("tether_scale"), Chaos::Softs::FPBDLongRangeConstraints::TetherScaleName);
+				Weighted(TEXT("anim_drive_stiffness"), Chaos::Softs::FPBDAnimDriveConstraint::AnimDriveStiffnessName);
+				Weighted(TEXT("anim_drive_damping"), Chaos::Softs::FPBDAnimDriveConstraint::AnimDriveDampingName);
+				// the running asset's weight maps a weighted property reads (FClothingSimulationSkeletalMesh::
+				// GetWeightMaps hands the LOD 0 physical maps to the constraints when the cloth is made): an anim
+				// drive range with no painted map is uniform at its low end (PBDWeightMap.h 163-192), and a painted
+				// map under the authored [0, 1] drives at full where it is 1
+				if (RunAsset && RunAsset->LodData.Num() > 0)
+				{
+					const TSharedRef<FJsonObject> Maps = MakeShared<FJsonObject>();
+					const FClothPhysicalMeshData& RunPhys = RunAsset->LodData[0].PhysicalMeshData;
+					for (const TPair<const TCHAR*, EWeightMapTargetCommon> Target : {
+					         TPair<const TCHAR*, EWeightMapTargetCommon>(TEXT("anim_drive_stiffness"), EWeightMapTargetCommon::AnimDriveStiffness),
+					         TPair<const TCHAR*, EWeightMapTargetCommon>(TEXT("anim_drive_damping"), EWeightMapTargetCommon::AnimDriveDamping_DEPRECATED),
+					         TPair<const TCHAR*, EWeightMapTargetCommon>(TEXT("backstop_distance"), EWeightMapTargetCommon::BackstopDistance),
+					         TPair<const TCHAR*, EWeightMapTargetCommon>(TEXT("backstop_radius"), EWeightMapTargetCommon::BackstopRadius)})
+					{
+						Maps->SetObjectField(Target.Key, HeroDynamics::WeightMapStats(RunPhys.FindWeightMap(Target.Value),
+						                                                              RunPhys.Vertices.Num()));
+					}
+					C->SetObjectField(TEXT("weight_maps"), Maps);
+				}
+				Cloths.Add(MakeShared<FJsonValueObject>(C));
+			}
+			S->SetArrayField(TEXT("cloths"), Cloths);
+			Obj->SetObjectField(TEXT("solver"), S);
+		}
+	}
+PRAGMA_ENABLE_DEPRECATION_WARNINGS
+	const float Scale = Mesh->GetClothMaxDistanceScale();
+	Obj->SetNumberField(TEXT("max_distance_scale"), Scale);
+	Obj->SetNumberField(TEXT("predicted_lod"), Mesh->GetPredictedLODLevel());
+	const TArray<FTransform>& CS = Mesh->GetComponentSpaceTransforms();
+	const TArray<FMatrix44f>& RefInv = SkelMesh->GetRefBasesInvMatrix();
+	// the simulated particles, keyed by the asset's index on the mesh (FinalPositions reads the same map): only with
+	// particles asked for, and only while the cloth renders (reading it makes the mesh wait on its cloth task)
+	const TMap<int32, FClothSimulData>* SimData = bParticles && Mesh->ClothBlendWeight > 0.f
+		? &Mesh->GetCurrentClothingData_GameThread() : nullptr;
+	TArray<TSharedPtr<FJsonValue>> Assets;
+	const TArray<TObjectPtr<UClothingAssetBase>>& MeshAssets = SkelMesh->GetMeshClothingAssets();
+	for (int32 AssetIndex = 0; AssetIndex < MeshAssets.Num(); ++AssetIndex)
+	{
+		const UClothingAssetCommon* Asset = Cast<UClothingAssetCommon>(MeshAssets[AssetIndex]);
+		if (!Asset || Asset->LodData.Num() == 0)
+		{
+			continue;
+		}
+		const FClothPhysicalMeshData& Phys = Asset->LodData[0].PhysicalMeshData;
+		const FPointWeightMap* MaxDistance = Phys.FindWeightMap(EWeightMapTargetCommon::MaxDistance);
+		const TSharedRef<FJsonObject> A = MakeShared<FJsonObject>();
+		A->SetStringField(TEXT("name"), Asset->GetName());
+		A->SetStringField(TEXT("physics_asset"), Asset->PhysicsAsset ? Asset->PhysicsAsset->GetPathName() : FString());
+		A->SetNumberField(TEXT("physics_asset_bodies"), Asset->PhysicsAsset ? Asset->PhysicsAsset->SkeletalBodySetups.Num() : 0);
+		A->SetNumberField(TEXT("particles"), Phys.Vertices.Num());
+		auto CountTethers = [](const FClothTetherData& T) {
+			int32 N = 0;
+			for (const TArray<TTuple<int32, int32, float>>& Batch : T.Tethers)
+			{
+				N += Batch.Num();
+			}
+			return N;
+		};
+		A->SetNumberField(TEXT("tethers_euclidean"), CountTethers(Phys.EuclideanTethers));
+		A->SetNumberField(TEXT("tethers_geodesic"), CountTethers(Phys.GeodesicTethers));
+		const UChaosClothConfig* Config = nullptr;
+		for (const TPair<FName, TObjectPtr<UClothConfigBase>>& Pair : Asset->ClothConfigs)
+		{
+			Config = Config ? Config : Cast<UChaosClothConfig>(Pair.Value.Get());
+		}
+		if (Config)
+		{
+			const TSharedRef<FJsonObject> Au = MakeShared<FJsonObject>();
+			Au->SetNumberField(TEXT("tether_stiffness_low"), Config->TetherStiffness.Low);
+			Au->SetNumberField(TEXT("tether_stiffness_high"), Config->TetherStiffness.High);
+			Au->SetNumberField(TEXT("tether_scale_low"), Config->TetherScale.Low);
+			Au->SetNumberField(TEXT("tether_scale_high"), Config->TetherScale.High);
+			Au->SetBoolField(TEXT("geodesic"), Config->bUseGeodesicDistance);
+			Au->SetNumberField(TEXT("friction"), Config->FrictionCoefficient);
+			Au->SetBoolField(TEXT("ccd"), Config->bUseCCD);
+			Au->SetNumberField(TEXT("thickness"), Config->CollisionThickness);
+			Au->SetNumberField(TEXT("anim_drive_stiffness_low"), Config->AnimDriveStiffness.Low);
+			Au->SetNumberField(TEXT("anim_drive_stiffness_high"), Config->AnimDriveStiffness.High);
+			A->SetObjectField(TEXT("authored"), Au);
+		}
+		int32 Kinematic = 0;
+		TArray<TSharedPtr<FJsonValue>> Xyz, Max;
+		for (int32 i = 0; i < Phys.Vertices.Num(); ++i)
+		{
+			const float M = (MaxDistance && MaxDistance->Values.IsValidIndex(i) ? MaxDistance->Values[i] : 0.f) * Scale;
+			Kinematic += M < HeroDynamics::PinnedReachCm ? 1 : 0;
+			if (!bParticles)
+			{
+				continue;
+			}
+			// the particle's animated position: its physical-mesh vertex skinned by its own weights (RefToLocal =
+			// RefBasesInv x component-space bone, as USkinnedMeshComponent caches it)
+			FVector3f P = FVector3f::ZeroVector;
+			float W = 0.f;
+			if (Phys.BoneData.IsValidIndex(i))
+			{
+				const FClothVertBoneData& B = Phys.BoneData[i];
+				for (int32 k = 0; k < B.NumInfluences; ++k)
+				{
+					const int32 Used = B.BoneIndices[k];
+					const int32 Bone = Asset->UsedBoneIndices.IsValidIndex(Used) ? Asset->UsedBoneIndices[Used] : INDEX_NONE;
+					if (!CS.IsValidIndex(Bone) || !RefInv.IsValidIndex(Bone) || B.BoneWeights[k] <= 0.f)
+					{
+						continue;
+					}
+					const FMatrix44f RefToLocal = RefInv[Bone] * FMatrix44f(CS[Bone].ToMatrixWithScale());
+					P += RefToLocal.TransformPosition(Phys.Vertices[i]) * B.BoneWeights[k];
+					W += B.BoneWeights[k];
+				}
+			}
+			P = W > 0.f ? P / W : Phys.Vertices[i];
+			for (float c : {P.X, P.Y, P.Z})
+			{
+				Xyz.Add(MakeShared<FJsonValueNumber>(FMath::RoundToFloat(c * 100.f) / 100.f));
+			}
+			Max.Add(MakeShared<FJsonValueNumber>(FMath::RoundToFloat(M * 100.f) / 100.f));
+		}
+		A->SetNumberField(TEXT("kinematic"), Kinematic);
+		if (bParticles)
+		{
+			A->SetArrayField(TEXT("xyz"), Xyz);
+			A->SetArrayField(TEXT("max_distance"), Max);
+			// where the simulation has each particle this frame, component space (the same transform FinalPositions
+			// applies before the render mapping), in physical-mesh order like xyz; absent when there is no LOD 0
+			// simulation this frame
+			const FClothSimulData* Sim = SimData ? SimData->Find(AssetIndex) : nullptr;
+			if (Sim && Sim->LODIndex == 0 && Sim->Positions.Num() == Phys.Vertices.Num())
+			{
+				const FMatrix44f ClothToLocal(Sim->ComponentRelativeTransform.ToMatrixWithScale());
+				TArray<TSharedPtr<FJsonValue>> SimXyz;
+				for (const FVector3f& Q : Sim->Positions)
+				{
+					const FVector3f P = ClothToLocal.TransformPosition(Q);
+					for (float c : {P.X, P.Y, P.Z})
+					{
+						SimXyz.Add(MakeShared<FJsonValueNumber>(FMath::RoundToFloat(c * 100.f) / 100.f));
+					}
+				}
+				A->SetArrayField(TEXT("sim_xyz"), SimXyz);
+			}
+		}
+		Assets.Add(MakeShared<FJsonValueObject>(A));
+	}
+	Obj->SetBoolField(TEXT("ok"), true);
+	Obj->SetArrayField(TEXT("assets"), Assets);
+	return ToJson(Obj);
+}
+
+FString UHeroDynamicsTools::SetClothMaxDistances(USkeletalMesh* SkeletalMesh, const FString& AssetName,
+                                                 const TArray<int32>& Particles, const TArray<float>& Values)
+{
+	if (!SkeletalMesh)
+	{
+		return Fail(TEXT("no skeletal mesh"));
+	}
+	if (Particles.Num() == 0 || Particles.Num() != Values.Num())
+	{
+		return Fail(TEXT("needs one value per particle, at least one"));
+	}
+	UClothingAssetCommon* Asset = nullptr;
+	for (UClothingAssetBase* Base : SkeletalMesh->GetMeshClothingAssets())
+	{
+		UClothingAssetCommon* Common = Cast<UClothingAssetCommon>(Base);
+		Asset = !Asset && Common && Common->GetName() == AssetName ? Common : Asset;
+	}
+	if (!Asset || Asset->LodData.Num() == 0)
+	{
+		return Fail(FString::Printf(TEXT("no clothing asset %s with a LOD 0 on this mesh"), *AssetName));
+	}
+	FClothLODDataCommon& Lod = Asset->LodData[0];
+	FClothPhysicalMeshData& Phys = Lod.PhysicalMeshData;
+	FPointWeightMap* Map = Phys.FindWeightMap(EWeightMapTargetCommon::MaxDistance);
+	const int32 N = Phys.Vertices.Num();
+	if (!Map || Map->Values.Num() != N)
+	{
+		return Fail(FString::Printf(TEXT("%s has no max distance map over its %d particles"), *AssetName, N));
+	}
+	for (int32 k = 0; k < Particles.Num(); ++k)
+	{
+		if (!Map->Values.IsValidIndex(Particles[k]) || !FMath::IsFinite(Values[k]) || Values[k] < 0.f)
+		{
+			return Fail(FString::Printf(TEXT("particle %d / value %f: an index under %d and a finite value >= 0"),
+			                            Particles[k], Values[k], N));
+		}
+	}
+	auto CountKinematic = [&Phys]() {           // found again each time: Apply rebuilds the physical maps
+		int32 K = 0;
+		if (const FPointWeightMap* M = Phys.FindWeightMap(EWeightMapTargetCommon::MaxDistance))
+		{
+			for (float V : M->Values)
+			{
+				K += V < HeroDynamics::PinnedReachCm ? 1 : 0;
+			}
+		}
+		return K;
+	};
+	const int32 KinematicBefore = CountKinematic();
+	Asset->Modify();
+	SkeletalMesh->Modify();
+	// the editor's painting mask, when the asset has an enabled one: Apply pushes the masks over the physical maps
+	// (FClothLODDataCommon::PushWeightsToMesh clears them first), so a physical-only edit would be lost at the next
+	// Apply. An asset with no mask (an import) keeps its physical maps: pushing would clear them.
+	FPointWeightMap* Mask = nullptr;
+	for (FPointWeightMap& M : Lod.PointWeightMaps)
+	{
+		Mask = !Mask && M.bEnabled && M.CurrentTarget == (uint8)EWeightMapTargetCommon::MaxDistance && M.Values.Num() == N
+			? &M : Mask;
+	}
+	TArray<TSharedPtr<FJsonValue>> Changed;
+	for (int32 k = 0; k < Particles.Num(); ++k)
+	{
+		const TSharedRef<FJsonObject> C = MakeShared<FJsonObject>();
+		C->SetNumberField(TEXT("particle"), Particles[k]);
+		C->SetNumberField(TEXT("before"), Map->Values[Particles[k]]);
+		C->SetNumberField(TEXT("after"), Values[k]);
+		Changed.Add(MakeShared<FJsonValueObject>(C));
+		Map->Values[Particles[k]] = Values[k];
+		if (Mask)
+		{
+			Mask->Values[Particles[k]] = Values[k];
+		}
+	}
+	if (Mask)
+	{
+		Asset->ApplyParameterMasks(true);
+	}
+	else
+	{
+		// what ApplyParameterMasks(true) does after its push: the cached data that depends on the max distances, and
+		// which render vertices the simulation moves (a render vertex mapped only onto kinematic particles is fixed)
+		Asset->InvalidateFlaggedCachedData(EClothingCachedDataFlagsCommon::InverseMasses | EClothingCachedDataFlagsCommon::Tethers);
+		if (FSkeletalMeshModel* const Resource = SkeletalMesh->GetImportedModel())
+		{
+			FScopedSkeletalMeshPostEditChange ScopedPostEditChange(SkeletalMesh);
+			SkeletalMesh->PreEditChange(nullptr);
+			for (FSkeletalMeshLODModel& LodModel : Resource->LODModels)
+			{
+				for (FSkelMeshSection& Section : LodModel.Sections)
+				{
+					if (!Section.HasClothingData() ||
+					    Cast<UClothingAssetCommon>(SkeletalMesh->GetClothingAsset(Section.ClothingData.AssetGuid)) != Asset ||
+					    !Asset->LodData.IsValidIndex(Section.ClothingData.AssetLodIndex))
+					{
+						continue;
+					}
+					const FClothLODDataCommon& Datum = Asset->LodData[Section.ClothingData.AssetLodIndex];
+					const FPointWeightMap* const MaxDistances = Datum.PhysicalMeshData.FindWeightMap(EWeightMapTargetCommon::MaxDistance);
+					for (TArray<FMeshToMeshVertData>& Mapping : Section.ClothMappingDataLODs)
+					{
+						ClothingMeshUtils::ComputeVertexContributions(Mapping, MaxDistances, Datum.bSmoothTransition,
+						                                              Datum.bUseMultipleInfluences);
+					}
+				}
+			}
+			SkeletalMesh->InvalidateDeriveDataCacheGUID();
+		}
+	}
+	Asset->MarkPackageDirty();
+	SkeletalMesh->MarkPackageDirty();
+	auto CountTethers = [](const FClothTetherData& T) {
+		int32 Count = 0;
+		for (const TArray<TTuple<int32, int32, float>>& Batch : T.Tethers)
+		{
+			Count += Batch.Num();
+		}
+		return Count;
+	};
+	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
+	Obj->SetBoolField(TEXT("ok"), true);
+	Obj->SetStringField(TEXT("asset"), Asset->GetName());
+	Obj->SetStringField(TEXT("via"), Mask ? TEXT("mask") : TEXT("physical"));
+	Obj->SetArrayField(TEXT("changed"), Changed);
+	Obj->SetNumberField(TEXT("kinematic_before"), KinematicBefore);
+	Obj->SetNumberField(TEXT("kinematic_after"), CountKinematic());
+	Obj->SetNumberField(TEXT("tethers_geodesic"), CountTethers(Asset->LodData[0].PhysicalMeshData.GeodesicTethers));
+	Obj->SetNumberField(TEXT("tethers_euclidean"), CountTethers(Asset->LodData[0].PhysicalMeshData.EuclideanTethers));
+	return ToJson(Obj);
+}
+
+TSharedRef<FJsonObject> HeroDynamics::WeightMapStats(const FPointWeightMap* Map, int32 NumParticles)
+{
+	const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+	O->SetBoolField(TEXT("present"), Map != nullptr);
+	O->SetNumberField(TEXT("particles"), NumParticles);
+	const int32 N = Map ? Map->Values.Num() : 0;
+	O->SetNumberField(TEXT("values"), N);
+	int32 NonZero = 0;
+	float Lo = 0.f, Hi = 0.f;
+	for (int32 i = 0; i < N; ++i)
+	{
+		const float V = Map->Values[i];
+		NonZero += V > 0.f ? 1 : 0;
+		Lo = i == 0 ? V : FMath::Min(Lo, V);
+		Hi = i == 0 ? V : FMath::Max(Hi, V);
+	}
+	O->SetNumberField(TEXT("nonzero"), NonZero);
+	O->SetNumberField(TEXT("min"), Lo);
+	O->SetNumberField(TEXT("max"), Hi);
+	return O;
+}
+
+FString UHeroDynamicsTools::SetClothWeightMap(USkeletalMesh* SkeletalMesh, const FString& AssetName, const FString& Target,
+                                              const TArray<float>& Values, bool bReplace)
+{
+	if (!SkeletalMesh)
+	{
+		return Fail(TEXT("no skeletal mesh"));
+	}
+	if (!SkeletalMesh->GetPathName().StartsWith(TEXT("/Game/MT/")))
+	{
+		return Fail(FString::Printf(TEXT("refused: %s is not a project-owned mesh under /Game/MT/"), *SkeletalMesh->GetPathName()));
+	}
+	EWeightMapTargetCommon Which;
+	if (Target == TEXT("AnimDriveStiffness"))
+	{
+		Which = EWeightMapTargetCommon::AnimDriveStiffness;
+	}
+	else if (Target == TEXT("AnimDriveDamping"))
+	{
+		// the Chaos target of this value is named AnimDriveDamping (ChaosWeightMapTarget.h 20): the map name the anim
+		// drive's damping looks up (ChaosClothingSimulationConfig.cpp 154)
+		Which = EWeightMapTargetCommon::AnimDriveDamping_DEPRECATED;
+	}
+	else
+	{
+		return Fail(FString::Printf(TEXT("target %s: AnimDriveStiffness or AnimDriveDamping"), *Target));
+	}
+	UClothingAssetCommon* Asset = nullptr;
+	for (UClothingAssetBase* Base : SkeletalMesh->GetMeshClothingAssets())
+	{
+		UClothingAssetCommon* Common = Cast<UClothingAssetCommon>(Base);
+		Asset = !Asset && Common && Common->GetName() == AssetName ? Common : Asset;
+	}
+	if (!Asset || Asset->LodData.Num() == 0)
+	{
+		return Fail(FString::Printf(TEXT("no clothing asset %s with a LOD 0 on this mesh"), *AssetName));
+	}
+	FClothLODDataCommon& Lod = Asset->LodData[0];
+	FClothPhysicalMeshData& Phys = Lod.PhysicalMeshData;
+	const int32 N = Phys.Vertices.Num();
+	if (Values.Num() != 0 && Values.Num() != N)
+	{
+		return Fail(FString::Printf(TEXT("%d values for %s's %d particles (one each, or none to empty the map)"),
+		                            Values.Num(), *AssetName, N));
+	}
+	for (int32 i = 0; i < Values.Num(); ++i)
+	{
+		if (!FMath::IsFinite(Values[i]) || Values[i] < 0.f || Values[i] > 1.f)
+		{
+			return Fail(FString::Printf(TEXT("value %d is %f: weights are finite and in 0..1"), i, Values[i]));
+		}
+	}
+	const FPointWeightMap* Current = Phys.FindWeightMap(Which);
+	const TSharedRef<FJsonObject> Before = HeroDynamics::WeightMapStats(Current, N);
+	bool bPainted = false;
+	for (int32 i = 0; Current && Current->Values.Num() == N && i < N; ++i)
+	{
+		bPainted |= Current->Values[i] > 0.f;
+	}
+	if (bPainted && !bReplace)
+	{
+		// a map this tool did not paint (a converted asset's own) is kept: the caller names the ones it painted
+		return Fail(FString::Printf(TEXT("%s already has a painted %s map (%d particles above 0): not replaced (bReplace "
+		                                 "false)"), *AssetName, *Target, (int32)Before->GetNumberField(TEXT("nonzero"))));
+	}
+	Asset->Modify();
+	SkeletalMesh->Modify();
+	Phys.FindOrAddWeightMap(Which).Values = Values;
+	// the editor's painting masks, when the LOD is mask-driven: the next ApplyParameterMasks rebuilds the physical maps
+	// from the enabled masks alone, in order (ClothLODData.cpp 70-81: the last enabled mask of a target wins), so every
+	// mask of the target carries the same values (or, emptying, every one is removed)
+	const TCHAR* MaskWas = TEXT("none");
+	bool bMaskDriven = false;
+	int32 Masks = 0;
+	for (int32 m = Lod.PointWeightMaps.Num() - 1; m >= 0; --m)
+	{
+		FPointWeightMap& M = Lod.PointWeightMaps[m];
+		bMaskDriven |= M.bEnabled;
+		if (M.CurrentTarget != (uint8)Which)
+		{
+			continue;
+		}
+		++Masks;
+		if (Values.Num() == 0)
+		{
+			Lod.PointWeightMaps.RemoveAt(m);
+			MaskWas = TEXT("removed");
+		}
+		else
+		{
+			M.Values = Values;
+			M.bEnabled = true;
+			MaskWas = TEXT("set");
+		}
+	}
+	if (Masks == 0 && Values.Num() > 0 && bMaskDriven)
+	{
+		FPointWeightMap& Added = Lod.PointWeightMaps.AddDefaulted_GetRef();
+		Added.Values = Values;
+		Added.CurrentTarget = (uint8)Which;
+		Added.bEnabled = true;
+		MaskWas = TEXT("added");
+	}
+	Asset->MarkPackageDirty();
+	SkeletalMesh->MarkPackageDirty();
+	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
+	Obj->SetBoolField(TEXT("ok"), true);
+	Obj->SetStringField(TEXT("asset"), Asset->GetName());
+	Obj->SetStringField(TEXT("target"), Target);
+	Obj->SetNumberField(TEXT("particles"), N);
+	Obj->SetObjectField(TEXT("before"), Before);
+	Obj->SetObjectField(TEXT("after"), HeroDynamics::WeightMapStats(Phys.FindWeightMap(Which), N));
+	Obj->SetStringField(TEXT("mask"), MaskWas);
+	return ToJson(Obj);
+}
+
+FString UHeroDynamicsTools::SetVertexOffsets(USkeletalMeshComponent* Mesh, int32 SetId, const TArray<FVector>& Positions,
+                                             const TArray<FVector>& Offsets, float MatchCm)
+{
+	if (!Mesh || !Mesh->GetSkeletalMeshAsset())
+	{
+		return Fail(TEXT("no skeletal mesh component with a mesh"));
+	}
+	if (Positions.Num() != Offsets.Num())
+	{
+		return Fail(FString::Printf(TEXT("%d positions but %d offsets"), Positions.Num(), Offsets.Num()));
+	}
+	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
+	Obj->SetBoolField(TEXT("ok"), true);
+	Obj->SetNumberField(TEXT("set"), SetId);
+	Obj->SetNumberField(TEXT("positions"), Positions.Num());
+	if (Positions.Num() == 0)
+	{
+		Mesh->RemoveExternalMorphSet(0, SetId);
+		Mesh->MarkRenderDynamicDataDirty();
+		Obj->SetBoolField(TEXT("removed"), true);
+		return ToJson(Obj);
+	}
+	const FSkeletalMeshLODRenderData* LOD = Lod0(Mesh->GetSkeletalMeshAsset());
+	if (!LOD)
+	{
+		return Fail(TEXT("no LOD 0 render data"));
+	}
+	const int32 NumVerts = static_cast<int32>(LOD->GetNumVertices());
+	const float Match2 = FMath::Square(FMath::Max(MatchCm, 1.e-4f));
+	// the deltas, one per render vertex (a vertex matched by two positions takes the first), sorted by vertex
+	TArray<FMorphTargetDelta> Deltas;
+	TArray<bool> Found;
+	Found.Init(false, Positions.Num());
+	TSet<int32> Sections;
+	for (int32 s = 0; s < LOD->RenderSections.Num(); ++s)
+	{
+		const FSkelMeshRenderSection& Section = LOD->RenderSections[s];
+		if (Section.HasClothingData() || Section.bDisabled)
+		{
+			continue;
+		}
+		for (uint32 v = Section.BaseVertexIndex; v < Section.BaseVertexIndex + Section.NumVertices; ++v)
+		{
+			const FVector3f& P = LOD->StaticVertexBuffers.PositionVertexBuffer.VertexPosition(v);
+			for (int32 i = 0; i < Positions.Num(); ++i)
+			{
+				if (FVector3f::DistSquared(P, FVector3f(Positions[i])) <= Match2)
+				{
+					FMorphTargetDelta& D = Deltas.AddDefaulted_GetRef();
+					D.PositionDelta = FVector3f(Offsets[i]);
+					D.TangentZDelta = FVector3f::ZeroVector;
+					D.SourceIdx = v;
+					Found[i] = true;
+					Sections.Add(s);
+					break;
+				}
+			}
+		}
+	}
+	TArray<TSharedPtr<FJsonValue>> Unmatched;
+	for (int32 i = 0; i < Found.Num(); ++i)
+	{
+		if (!Found[i])
+		{
+			Unmatched.Add(MakeShared<FJsonValueNumber>(i));
+		}
+	}
+	Obj->SetNumberField(TEXT("matched"), Positions.Num() - Unmatched.Num());
+	Obj->SetArrayField(TEXT("unmatched"), Unmatched);
+	Obj->SetNumberField(TEXT("vertices"), Deltas.Num());
+	TArray<TSharedPtr<FJsonValue>> SectionJson;
+	for (const int32 s : Sections)
+	{
+		SectionJson.Add(MakeShared<FJsonValueNumber>(s));
+	}
+	Obj->SetArrayField(TEXT("sections"), SectionJson);
+	if (Deltas.Num() == 0)
+	{
+		return Fail(TEXT("no render vertex at any of the positions"));
+	}
+	Deltas.Sort([](const FMorphTargetDelta& A, const FMorphTargetDelta& B) { return A.SourceIdx < B.SourceIdx; });
+
+	FMorphTargetLODModel Model;
+	Model.Reset();
+	Model.Vertices = MoveTemp(Deltas);
+	Model.NumVertices = Model.Vertices.Num();
+	Model.NumBaseMeshVerts = NumVerts;
+	Model.SectionIndices = Sections.Array();
+
+	// the GPU buffers are a render resource: released and freed on the render thread when the component lets go
+	TSharedPtr<FExternalMorphSet> Set(new FExternalMorphSet, [](FExternalMorphSet* S)
+	{
+		ENQUEUE_RENDER_COMMAND(MTReleaseVertexOffsets)([S](FRHICommandListImmediate&)
+		{
+			S->MorphBuffers.ReleaseResource();
+			delete S;
+		});
+	});
+	Set->Name = *FString::Printf(TEXT("MT_VertexOffsets_%d"), SetId);
+	Set->MorphBuffers.SetEmptyMorphCPUDataOnInitRHI(false);
+	const FMorphTargetLODModel* Models[] = {&Model};
+	Set->MorphBuffers.InitMorphResourcesStreaming(GMaxRHIShaderPlatform, LOD->RenderSections, Models, NumVerts, 0.001f);
+	if (!Set->MorphBuffers.IsMorphCPUDataValid() || Set->MorphBuffers.GetNumMorphs() == 0)
+	{
+		return Fail(TEXT("the platform's shaders take no GPU morph targets: nothing was set"));
+	}
+	if (Set->MorphBuffers.GetNumBatches() == 0)
+	{
+		// every delta under the compression's precision: initialising the RHI buffers would assert
+		// (MorphTargetVertexInfoBuffers.cpp InitRHI)
+		return Fail(TEXT("every offset is below the morph compression's precision: nothing was set"));
+	}
+	// Without the GPU skin cache the morph needs each drawn material compiled for morph targets (the automatic
+	// update looks at the mesh's own morphs only, SkinnedMeshComponent.cpp): the materials that are not are named
+	TArray<TSharedPtr<FJsonValue>> NoMorphUsage;
+	for (const int32 s : Sections)
+	{
+		const UMaterialInterface* Mi = Mesh->GetMaterial(LOD->RenderSections[s].MaterialIndex);
+		const UMaterial* Base = Mi ? Mi->GetMaterial() : nullptr;
+		if (Base && !Base->GetUsageByFlag(MATUSAGE_MorphTargets))
+		{
+			NoMorphUsage.Add(MakeShared<FJsonValueString>(Mi->GetPathName()));
+		}
+	}
+	Obj->SetArrayField(TEXT("materials_not_for_morphs"), NoMorphUsage);
+	const IConsoleVariable* SkinCache = IConsoleManager::Get().FindConsoleVariable(TEXT("r.SkinCache.Mode"));
+	Obj->SetNumberField(TEXT("skin_cache_mode"), SkinCache ? SkinCache->GetInt() : -1);
+	BeginInitResource(&Set->MorphBuffers);
+	Mesh->AddExternalMorphSet(0, SetId, Set);
+	Mesh->RefreshExternalMorphTargetWeights(false);
+	if (!Mesh->IsValidExternalMorphSetLODIndex(0))
+	{
+		return Fail(TEXT("the component has no LOD 0 external morph data"));
+	}
+	FExternalMorphWeightData& Weights = Mesh->GetExternalMorphWeights(0);
+	FExternalMorphSetWeights* Mine = Weights.MorphSets.Find(SetId);
+	if (!Mine || Mine->Weights.Num() != 1)
+	{
+		return Fail(TEXT("the morph set registered no weight"));
+	}
+	Mine->Weights[0] = 1.f;
+	Mine->UpdateNumActiveMorphTargets();
+	Weights.UpdateNumActiveMorphTargets();
+	Mesh->MarkRenderDynamicDataDirty();
+	Obj->SetNumberField(TEXT("weight"), Mine->Weights[0]);
+	return ToJson(Obj);
+}
+
+FString UHeroDynamicsTools::SetVertexOffsetWeights(USkeletalMeshComponent* Mesh, const TArray<int32>& SetIds,
+                                                   const TArray<float>& Weights)
+{
+	if (!Mesh || !Mesh->GetSkeletalMeshAsset())
+	{
+		return Fail(TEXT("no skeletal mesh component with a mesh"));
+	}
+	if (SetIds.Num() != Weights.Num())
+	{
+		return Fail(FString::Printf(TEXT("%d set ids but %d weights"), SetIds.Num(), Weights.Num()));
+	}
+	if (!Mesh->IsValidExternalMorphSetLODIndex(0))
+	{
+		return Fail(TEXT("the component has no LOD 0 external morph data"));
+	}
+	FExternalMorphWeightData& Data = Mesh->GetExternalMorphWeights(0);
+	// every id and weight checked before any weight changes: a refused call sets nothing
+	TSet<int32> Seen;
+	for (int32 i = 0; i < SetIds.Num(); ++i)
+	{
+		const FExternalMorphSetWeights* Set = Data.MorphSets.Find(SetIds[i]);
+		if (!Set || Set->Weights.Num() != 1)
+		{
+			return Fail(FString::Printf(TEXT("no vertex offset set %d on the component"), SetIds[i]));
+		}
+		bool bAlready = false;
+		Seen.Add(SetIds[i], &bAlready);
+		if (bAlready)
+		{
+			return Fail(FString::Printf(TEXT("set %d given twice"), SetIds[i]));
+		}
+		if (!FMath::IsFinite(Weights[i]))
+		{
+			return Fail(FString::Printf(TEXT("set %d: the weight is not a finite number"), SetIds[i]));
+		}
+	}
+	TArray<TSharedPtr<FJsonValue>> Got;
+	for (int32 i = 0; i < SetIds.Num(); ++i)
+	{
+		FExternalMorphSetWeights* Set = Data.MorphSets.Find(SetIds[i]);
+		Set->Weights[0] = FMath::Clamp(Weights[i], 0.f, 1.f);
+		Set->UpdateNumActiveMorphTargets();
+		Got.Add(MakeShared<FJsonValueNumber>(Set->Weights[0]));
+	}
+	Data.UpdateNumActiveMorphTargets();
+	Mesh->MarkRenderDynamicDataDirty();
+	const TSharedRef<FJsonObject> Obj = MakeShared<FJsonObject>();
+	Obj->SetBoolField(TEXT("ok"), true);
+	Obj->SetNumberField(TEXT("sets"), SetIds.Num());
+	Obj->SetArrayField(TEXT("weights"), Got);
 	return ToJson(Obj);
 }

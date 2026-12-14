@@ -161,6 +161,733 @@
  ],
  "chains_unclassified": [],
  "colliders": {
+  "body_empty": {
+   "torso_spine_02": "no vertex on it (0 samples)"
+  },
+  "body_fit": {
+   "hips": {
+    "containment": null,
+    "fit": "fitted",
+    "fitted_containment": {
+     "+1": {
+      "bins": [
+       12,
+       0,
+       0,
+       0
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 12,
+      "worst_outside_cm": 0.0
+     },
+     "-1": {
+      "bins": [
+       0,
+       0,
+       0,
+       12
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 12,
+      "worst_outside_cm": 0.0
+     }
+    },
+    "fitted_reach_cm": {
+     "+1": 25.57,
+     "-1": 25.57,
+     "forward": 17.91
+    },
+    "reach_cm": null,
+    "reason": "too few surface points in the lateral sector (+1: 12, -1: 12; need 20 a side)",
+    "shape": null
+   },
+   "torso_spine_01": {
+    "containment": null,
+    "fit": "fitted",
+    "fitted_containment": {
+     "+1": {
+      "bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 0,
+      "worst_outside_cm": 0.0
+     },
+     "-1": {
+      "bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 0,
+      "worst_outside_cm": 0.0
+     }
+    },
+    "fitted_reach_cm": {
+     "+1": 8.83,
+     "-1": 8.83,
+     "forward": 9.03
+    },
+    "reach_cm": null,
+    "reason": "too few surface points in the lateral sector (+1: 0, -1: 0; need 20 a side)",
+    "shape": null
+   },
+   "torso_spine_03": {
+    "containment": null,
+    "fit": "fitted",
+    "fitted_containment": {
+     "+1": {
+      "bins": [
+       693,
+       207,
+       43,
+       111
+      ],
+      "outside": 65,
+      "outside_bins": [
+       58,
+       7,
+       0,
+       0
+      ],
+      "samples": 1054,
+      "worst_outside_cm": 2.27
+     },
+     "-1": {
+      "bins": [
+       450,
+       237,
+       104,
+       122
+      ],
+      "outside": 70,
+      "outside_bins": [
+       5,
+       49,
+       16,
+       0
+      ],
+      "samples": 913,
+      "worst_outside_cm": 0.85
+     }
+    },
+    "fitted_reach_cm": {
+     "+1": 17.14,
+     "-1": 17.76,
+     "forward": 13.79
+    },
+    "reach_cm": null,
+    "reason": "no shape that contains its lateral surface and everything the fitted shape holds is narrower than the fitted shape",
+    "shape": null
+   },
+   "waist": {
+    "containment": null,
+    "fit": "fitted",
+    "fitted_containment": {
+     "+1": {
+      "bins": [
+       488,
+       322,
+       61,
+       100
+      ],
+      "outside": 228,
+      "outside_bins": [
+       167,
+       61,
+       0,
+       0
+      ],
+      "samples": 971,
+      "worst_outside_cm": 3.0
+     },
+     "-1": {
+      "bins": [
+       454,
+       280,
+       19,
+       4
+      ],
+      "outside": 229,
+      "outside_bins": [
+       168,
+       61,
+       0,
+       0
+      ],
+      "samples": 757,
+      "worst_outside_cm": 4.44
+     }
+    },
+    "fitted_reach_cm": {
+     "+1": 13.82,
+     "-1": 13.82,
+     "forward": 14.98
+    },
+    "reach_cm": null,
+    "reason": "no shape that contains its lateral surface and everything the fitted shape holds is narrower than the fitted shape",
+    "shape": null
+   }
+  },
+  "body_missing": {},
+  "body_segments": [
+   "hips",
+   "waist",
+   "torso_spine_01",
+   "torso_spine_02",
+   "torso_spine_03",
+   "neck",
+   "upperarm_l",
+   "lowerarm_l",
+   "thigh_l",
+   "calf_l",
+   "upperarm_r",
+   "lowerarm_r",
+   "thigh_r",
+   "calf_r",
+   "head"
+  ],
+  "body_shapes": [
+   {
+    "a_cs": [
+     7.661,
+     1.696,
+     105.163
+    ],
+    "b_cs": [
+     -7.661,
+     1.696,
+     105.163
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 15.32,
+     "radius_cm": 17.91,
+     "rotation_xyzw": [
+      -0.0,
+      -0.0,
+      0.001817,
+      -0.999999
+     ],
+     "translation": [
+      -10.281,
+      -0.6173,
+      0.0
+     ]
+    },
+    "name": "hips",
+    "owner": "pelvis",
+    "radius_cm": 17.91,
+    "role": "body",
+    "segment": "hips",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     2.351,
+     115.442
+    ],
+    "b_cs": [
+     0.0,
+     4.663,
+     122.417
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 7.35,
+     "radius_cm": 13.82,
+     "rotation_xyzw": [
+      0.572535,
+      -0.414975,
+      0.414975,
+      -0.572535
+     ],
+     "translation": [
+      3.492,
+      1.1436,
+      0.0
+     ]
+    },
+    "name": "waist",
+    "owner": "pelvis",
+    "radius_cm": 13.82,
+    "role": "body",
+    "segment": "waist",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     4.663,
+     122.417
+    ],
+    "b_cs": [
+     0.0,
+     5.059,
+     128.582
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 6.18,
+     "radius_cm": 8.83,
+     "rotation_xyzw": [
+      -0.483657,
+      0.515825,
+      -0.515825,
+      0.483657
+     ],
+     "translation": [
+      3.0828,
+      -0.1983,
+      0.0
+     ]
+    },
+    "name": "torso_spine_01",
+    "owner": "spine_01",
+    "radius_cm": 8.83,
+    "role": "body",
+    "segment": "torso_spine_01",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     5.06,
+     2.708,
+     133.981
+    ],
+    "b_cs": [
+     5.06,
+     -0.393,
+     154.635
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 20.89,
+     "radius_cm": 12.08,
+     "rotation_xyzw": [
+      -0.504094,
+      0.495872,
+      -0.495872,
+      0.504094
+     ],
+     "translation": [
+      10.4418,
+      0.1717,
+      -5.06
+     ]
+    },
+    "name": "torso_spine_03_p",
+    "owner": "spine_03",
+    "radius_cm": 12.08,
+    "role": "body",
+    "segment": "torso_spine_03",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -5.52,
+     2.708,
+     133.981
+    ],
+    "b_cs": [
+     -5.52,
+     -0.393,
+     154.635
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 20.89,
+     "radius_cm": 12.24,
+     "rotation_xyzw": [
+      -0.504094,
+      0.495872,
+      -0.495872,
+      0.504094
+     ],
+     "translation": [
+      10.4418,
+      0.1717,
+      5.52
+     ]
+    },
+    "name": "torso_spine_03_n",
+    "owner": "spine_03",
+    "radius_cm": 12.24,
+    "role": "body",
+    "segment": "torso_spine_03",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -0.393,
+     154.635
+    ],
+    "b_cs": [
+     0.0,
+     1.549,
+     165.585
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 11.12,
+     "radius_cm": 5.65,
+     "rotation_xyzw": [
+      0.485262,
+      -0.514315,
+      0.514315,
+      -0.485262
+     ],
+     "translation": [
+      5.5511,
+      -0.3232,
+      0.0
+     ]
+    },
+    "name": "neck",
+    "owner": "neck_01",
+    "radius_cm": 5.65,
+    "role": "body",
+    "segment": "neck",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     12.582,
+     -1.519,
+     149.826
+    ],
+    "b_cs": [
+     26.78,
+     -1.319,
+     126.552
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 27.26,
+     "radius_cm": 5.79,
+     "rotation_xyzw": [
+      0.507336,
+      0.491887,
+      0.511998,
+      0.488379
+     ],
+     "translation": [
+      13.6312,
+      0.1115,
+      0.0179
+     ]
+    },
+    "name": "upperarm_l",
+    "owner": "upperarm_l",
+    "radius_cm": 5.79,
+    "role": "body",
+    "segment": "upperarm_l",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     26.78,
+     -1.319,
+     126.552
+    ],
+    "b_cs": [
+     40.201,
+     8.007,
+     104.958
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 27.08,
+     "radius_cm": 5.34,
+     "rotation_xyzw": [
+      -0.559304,
+      -0.433648,
+      -0.558312,
+      -0.432915
+     ],
+     "translation": [
+      13.5407,
+      -0.0006,
+      -0.0243
+     ]
+    },
+    "name": "lowerarm_l",
+    "owner": "lowerarm_l",
+    "radius_cm": 5.34,
+    "role": "body",
+    "segment": "lowerarm_l",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     7.661,
+     1.696,
+     105.163
+    ],
+    "b_cs": [
+     8.741,
+     1.162,
+     58.753
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 46.43,
+     "radius_cm": 11.18,
+     "rotation_xyzw": [
+      0.464853,
+      0.532837,
+      -0.464847,
+      -0.532835
+     ],
+     "translation": [
+      -23.2128,
+      -0.0002,
+      0.0002
+     ]
+    },
+    "name": "thigh_l",
+    "owner": "thigh_l",
+    "radius_cm": 11.18,
+    "role": "body",
+    "segment": "thigh_l",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     8.741,
+     1.162,
+     58.753
+    ],
+    "b_cs": [
+     9.04,
+     -4.815,
+     13.808
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 45.34,
+     "radius_cm": 8.71,
+     "rotation_xyzw": [
+      -0.464372,
+      -0.533251,
+      0.464367,
+      0.533259
+     ],
+     "translation": [
+      -22.6709,
+      0.0001,
+      -0.0
+     ]
+    },
+    "name": "calf_l",
+    "owner": "calf_l",
+    "radius_cm": 8.71,
+    "role": "body",
+    "segment": "calf_l",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -12.582,
+     -1.519,
+     149.826
+    ],
+    "b_cs": [
+     -26.78,
+     -1.319,
+     126.552
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 27.26,
+     "radius_cm": 5.79,
+     "rotation_xyzw": [
+      0.511998,
+      -0.488379,
+      -0.507336,
+      0.491887
+     ],
+     "translation": [
+      -13.6313,
+      -0.1115,
+      -0.0179
+     ]
+    },
+    "name": "upperarm_r",
+    "owner": "upperarm_r",
+    "radius_cm": 5.79,
+    "role": "body",
+    "segment": "upperarm_r",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -26.78,
+     -1.319,
+     126.552
+    ],
+    "b_cs": [
+     -40.201,
+     8.007,
+     104.958
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 27.08,
+     "radius_cm": 5.34,
+     "rotation_xyzw": [
+      -0.558312,
+      0.432915,
+      0.559304,
+      -0.433648
+     ],
+     "translation": [
+      -13.5407,
+      0.0006,
+      0.0243
+     ]
+    },
+    "name": "lowerarm_r",
+    "owner": "lowerarm_r",
+    "radius_cm": 5.34,
+    "role": "body",
+    "segment": "lowerarm_r",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -7.661,
+     1.696,
+     105.163
+    ],
+    "b_cs": [
+     -8.741,
+     1.162,
+     58.753
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 46.43,
+     "radius_cm": 11.18,
+     "rotation_xyzw": [
+      -0.464847,
+      0.532835,
+      -0.464853,
+      0.532837
+     ],
+     "translation": [
+      23.213,
+      0.0002,
+      -0.0002
+     ]
+    },
+    "name": "thigh_r",
+    "owner": "thigh_r",
+    "radius_cm": 11.18,
+    "role": "body",
+    "segment": "thigh_r",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -8.741,
+     1.162,
+     58.753
+    ],
+    "b_cs": [
+     -9.04,
+     -4.815,
+     13.808
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 45.34,
+     "radius_cm": 7.09,
+     "rotation_xyzw": [
+      0.464367,
+      -0.533259,
+      0.464372,
+      -0.533251
+     ],
+     "translation": [
+      22.6709,
+      -0.0001,
+      -0.0001
+     ]
+    },
+    "name": "calf_r",
+    "owner": "calf_r",
+    "radius_cm": 7.09,
+    "role": "body",
+    "segment": "calf_r",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.256,
+     8.05,
+     169.368
+    ],
+    "b_cs": [
+     0.256,
+     8.05,
+     169.368
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 0.0,
+     "radius_cm": 11.18,
+     "rotation_xyzw": [
+      0.008154,
+      -0.70706,
+      -0.008154,
+      -0.70706
+     ],
+     "translation": [
+      3.6317,
+      6.5862,
+      -0.256
+     ]
+    },
+    "name": "head",
+    "owner": "head",
+    "radius_cm": 11.18,
+    "role": "body",
+    "segment": "head",
+    "type": "capsule"
+   }
+  ],
   "chain_half_width_cm": {
    "breast_l": null,
    "breast_r": null,
@@ -219,8 +946,10 @@
     ]
    },
    "hair_back_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
+     "hand_l",
+     "hand_r",
      "head",
      "lowerarm_l",
      "lowerarm_r",
@@ -239,8 +968,9 @@
     "tails": []
    },
    "hair_fr_l_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
+     "hand_l",
      "lowerarm_l",
      "neck",
      "rest_hair_fr_l_01_head",
@@ -258,8 +988,9 @@
     "tails": []
    },
    "hair_fr_r_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
+     "hand_r",
      "lowerarm_r",
      "neck",
      "rest_hair_fr_r_01_head",
@@ -277,8 +1008,10 @@
     "tails": []
    },
    "hair_mid_l_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
+     "hand_l",
+     "hand_r",
      "lowerarm_l",
      "lowerarm_r",
      "neck",
@@ -310,8 +1043,9 @@
     ]
    },
    "hair_mid_r_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
+     "hand_r",
      "lowerarm_r",
      "neck",
      "rest_hair_mid_r_01_head",
@@ -329,8 +1063,10 @@
     "tails": []
    },
    "hair_strand_back_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
+     "hand_l",
+     "hand_r",
      "head",
      "lowerarm_l",
      "lowerarm_r",
@@ -351,8 +1087,10 @@
     "tails": []
    },
    "hair_strand_bk_l_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
+     "hand_l",
+     "hand_r",
      "head",
      "lowerarm_l",
      "lowerarm_r",
@@ -371,8 +1109,10 @@
     "tails": []
    },
    "hair_strand_mid_r_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
+     "hand_l",
+     "hand_r",
      "head",
      "lowerarm_l",
      "lowerarm_r",
@@ -393,7 +1133,7 @@
     "tails": []
    },
    "hair_top_fr_l_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
      "neck",
      "rest_hair_top_fr_l_01_head",
@@ -436,7 +1176,7 @@
     ]
    },
    "hair_top_fr_r_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
      "head",
      "neck",
@@ -478,7 +1218,7 @@
     ]
    },
    "hair_top_mid_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
      "head",
      "neck",
@@ -520,7 +1260,7 @@
     ]
    },
    "hair_top_mid_l_01": {
-    "behaviour": "hair",
+    "behaviour": "hair_bouncy",
     "collides_with": [
      "head",
      "neck",
@@ -626,6 +1366,80 @@
      "radius_cm": [
       9.25,
       4.76
+     ]
+    }
+   },
+   "hand_l": {
+    "radius_cm": 6.13,
+    "radius_p50_cm": 3.52,
+    "samples": 180,
+    "skin": {
+     "bands": 6,
+     "far": [
+      41.235,
+      12.687,
+      94.828
+     ],
+     "garment": {
+      "exposed_cm": 0.0,
+      "in_core": 0,
+      "inside_cm": 0.0,
+      "lowered_cm": [
+       0.0,
+       0.0
+      ],
+      "moved_cm": [
+       0.0,
+       0.0
+      ],
+      "points": 0,
+      "unmet_cm": 0.0
+     },
+     "near": [
+      39.94,
+      8.077,
+      104.861
+     ],
+     "radius_cm": [
+      2.59,
+      6.85
+     ]
+    }
+   },
+   "hand_r": {
+    "radius_cm": 6.71,
+    "radius_p50_cm": 4.01,
+    "samples": 948,
+    "skin": {
+     "bands": 6,
+     "far": [
+      -42.409,
+      13.047,
+      95.603
+     ],
+     "garment": {
+      "exposed_cm": 0.0,
+      "in_core": 0,
+      "inside_cm": 0.0,
+      "lowered_cm": [
+       0.0,
+       0.0
+      ],
+      "moved_cm": [
+       0.0,
+       0.0
+      ],
+      "points": 0,
+      "unmet_cm": 0.0
+     },
+     "near": [
+      -39.928,
+      8.515,
+      105.076
+     ],
+     "radius_cm": [
+      4.99,
+      7.28
      ]
     }
    },
@@ -1975,19 +2789,304 @@
     "role": "rest",
     "shrunk_from_cm": 11.18,
     "type": "capsule"
+   },
+   {
+    "axes_cs": [
+     [
+      0.411391,
+      0.410818,
+      -0.813625
+     ],
+     [
+      -0.612745,
+      0.7855,
+      0.086796
+     ],
+     [
+      0.67476,
+      0.462838,
+      0.574874
+     ]
+    ],
+    "centre_cs": [
+     42.665,
+     12.993,
+     95.982
+    ],
+    "extents_cm": [
+     17.55,
+     14.62,
+     5.88
+    ],
+    "local": {
+     "extents_cm": [
+      17.55,
+      14.62,
+      5.88
+     ],
+     "rotation_xyzw": [
+      -0.840901,
+      0.029258,
+      0.0279,
+      0.539677
+     ],
+     "translation": [
+      10.2202,
+      -1.9565,
+      -1.7937
+     ]
+    },
+    "name": "hand_l",
+    "owner": "hand_l",
+    "role": "hand",
+    "type": "box"
+   },
+   {
+    "axes_cs": [
+     [
+      -0.411382,
+      0.41082,
+      -0.813629
+     ],
+     [
+      0.72423,
+      0.689321,
+      -0.018127
+     ],
+     [
+      0.553404,
+      -0.596711,
+      -0.581102
+     ]
+    ],
+    "centre_cs": [
+     -42.673,
+     13.01,
+     96.919
+    ],
+    "extents_cm": [
+     17.57,
+     13.53,
+     8.87
+    ],
+    "local": {
+     "extents_cm": [
+      17.57,
+      13.53,
+      8.87
+     ],
+     "rotation_xyzw": [
+      -0.026621,
+      -0.886244,
+      -0.461451,
+      0.03043
+     ],
+     "translation": [
+      -9.4549,
+      1.4777,
+      2.0455
+     ]
+    },
+    "name": "hand_r",
+    "owner": "hand_r",
+    "role": "hand",
+    "type": "box"
    }
   ]
  },
  "held_props": [
   {
    "bone": "weapon",
+   "capsule": {
+    "a_local": [
+     -0.008,
+     -17.354,
+     0.186
+    ],
+    "b_local": [
+     0.001,
+     100.621,
+     0.512
+    ],
+    "length_cm": 128.11,
+    "radii_cm": [
+     2.13,
+     2.31,
+     5.9,
+     5.23,
+     4.5,
+     4.29,
+     2.84,
+     2.16,
+     1.96
+    ],
+    "radius_cm": 5.07,
+    "radius_max_cm": 7.52,
+    "samples": 725,
+    "sections": [
+     {
+      "thickness_cm": 2.13,
+      "width_axis_local": [
+       -0.117794,
+       0.002751,
+       -0.993034
+      ],
+      "width_cm": 2.15
+     },
+     {
+      "thickness_cm": 2.32,
+      "width_axis_local": [
+       0.997524,
+       0.000113,
+       -0.070331
+      ],
+      "width_cm": 2.31
+     },
+     {
+      "thickness_cm": 2.65,
+      "width_axis_local": [
+       0.001145,
+       0.002761,
+       -0.999996
+      ],
+      "width_cm": 7.13
+     },
+     {
+      "thickness_cm": 2.73,
+      "width_axis_local": [
+       -0.001064,
+       0.002761,
+       -0.999996
+      ],
+      "width_cm": 5.96
+     },
+     {
+      "thickness_cm": 1.94,
+      "width_axis_local": [
+       -4.6e-05,
+       0.002761,
+       -0.999996
+      ],
+      "width_cm": 4.78
+     },
+     {
+      "thickness_cm": 1.95,
+      "width_axis_local": [
+       0.000546,
+       0.002761,
+       -0.999996
+      ],
+      "width_cm": 4.46
+     },
+     {
+      "thickness_cm": 1.94,
+      "width_axis_local": [
+       0.000309,
+       0.002761,
+       -0.999996
+      ],
+      "width_cm": 3.12
+     },
+     {
+      "thickness_cm": 1.61,
+      "width_axis_local": [
+       3.2e-05,
+       0.002761,
+       -0.999996
+      ],
+      "width_cm": 2.25
+     },
+     {
+      "thickness_cm": 0.7,
+      "width_axis_local": [
+       0.000747,
+       0.002761,
+       -0.999996
+      ],
+      "width_cm": 2.44
+     }
+    ]
+   },
    "hand": "hand_r",
    "verts": 725
   }
  ],
  "other_bodies": [],
- "override_count": 0,
- "overrides": {},
+ "override_count": 13,
+ "overrides": {
+  "secondary.behaviours.hair_back_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_fr_l_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_fr_r_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_mid_l_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_mid_r_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_strand_back_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_strand_bk_l_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_strand_mid_r_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_top_fr_l_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_top_fr_r_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_top_mid_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.behaviours.hair_top_mid_l_01": {
+   "by": "tuning",
+   "value": "hair_bouncy",
+   "why": "round 20 (#105, walk: 'hair can be a little bouncier'; tip bounce was 0.1-0.4 cm): hair_bouncy, `hair` with a 15 percent lower spring (1.7 Hz) and a 0.12 damping ratio. Her hair passed on the Charleston, so the change is modest. Unmeasured in a render"
+  },
+  "secondary.garment": {
+   "by": "tuning",
+   "value": {
+    "angular_velocity_scale": 1.0,
+    "damping": 0.0498,
+    "fictitious_angular_scale": 1.0,
+    "linear_velocity_scale": 0.225,
+    "local_damping": 0.05,
+    "tuned": "Aurora's dress (dress_one, dress_three). Round 8 (#70, 'too stiff and jiggly on fast motion', 'a little looser'): on the Charleston the simulated hem copied its skinned hem's own fast side-to-side motion 1:1 (0.97 against 1.04 cm rms at 5.4-6 Hz), because the assets author an angular velocity scale of 0.0675: the dress turned rigidly with 93 percent of the hips' rotation. Swept on the pre-rolled review takes (linear 0.225 and fictitious 1.0 as authored), angular 0.0675 / 0.3 / 0.5 / 0.75 / 1.0: Charleston dress_one hem jiggle 0.95 / 0.74 / 0.65 / 0.57 / 0.70 cm rms (6.4 / 5.7 / 4.5 / 3.7 / 5.0 Hz); deepest into the legs, walk 1.07 / 1.18 / 1.07 / 1.36 / 0.82 cm (frames over 1 cm 2 / 3 / 1 / 3 / 0), Charleston 2.42 / 2.42 / 2.42 / 2.57 / 2.39 cm. Linear 0.5 or 1.0 as well: walk depth 1.33 / 0.86, dress_three across the legs' mid-plane on 8 / 29 walk frames. 1.0 keeps the depth lowest on both takes and lets the hem lag the hips' turns. Round 7 (#81): at local damping 0.1 the dress moves as one sheet, lags 15.8 cm behind its skinned pose on the review walk and sinks 5.39 cm into her right thigh on 37 of 78 frames (her sword hand and blade stay 37-55 cm from the deepest point: not the arm). Swept on the review takes and the release's settle (garment gate: at rest within 1.0 s, at most 3 rebounds), damping 0.0498 throughout, local damping 0 / 0.05 / 0.1: walk depth 0.74 cm on 7 frames / 0.86 on 8 / 5.39 on 37, walk trail 5.0 / 5.1 / 15.8 cm; Charleston depth 2.46 / 2.41 / 2.32 cm on 13 frames each, jiggle 1.50 / 1.48 / 1.46 cm at 5.7-5.9 Hz; settle 1.28 s 3 rebounds (fails) / 0.75 s 3 (passes) / 0.57 s 0. 0.05 is the least that settles. Earlier (2026-11-06, the settle and the run): as authored 1.5 s to rest, 6 rebounds; local damping 0.1: 0.57 s, 0 rebounds; 0.5 barely moves. Local damping damps motion relative to the garment's own rigid motion (PerParticleDampVelocity.h)"
+   },
+   "why": "a garment tuning is measured on one clothing asset, so it lives on that hero: as a library entry it reached Grux's Grux_APEX loincloth, which was never tuned with it"
+  }
+ },
  "primary": {
   "mesh": "/Game/ParagonAurora/Characters/Heroes/Aurora/Meshes/Aurora",
   "meshes_under_root": 5,
@@ -1997,7 +3096,12 @@
  "reasons": [
   "asymmetric lowerarm fit (median 2.9 vs 4.5 cm): lowerarm_r mirrored from lowerarm_l",
   "asymmetric thigh fit (median 8.5 vs 15.9 cm): thigh_r mirrored from thigh_l",
-  "asymmetric upperarm fit (median 3.9 vs 5.9 cm): upperarm_r mirrored from upperarm_l"
+  "asymmetric upperarm fit (median 3.9 vs 5.9 cm): upperarm_r mirrored from upperarm_l",
+  "asymmetric hand fit (extents [17.55, 14.62, 5.88] vs [17.57, 13.53, 8.87] cm): each hand keeps its own",
+  "body shape hips keeps its fitted shape: too few surface points in the lateral sector (+1: 12, -1: 12; need 20 a side)",
+  "body shape torso_spine_01 keeps its fitted shape: too few surface points in the lateral sector (+1: 0, -1: 0; need 20 a side)",
+  "body shape torso_spine_03 keeps its fitted shape: no shape that contains its lateral surface and everything the fitted shape holds is narrower than the fitted shape",
+  "body shape waist keeps its fitted shape: no shape that contains its lateral surface and everything the fitted shape holds is narrower than the fitted shape"
  ],
  "rig": "ParagonAurora",
  "roles": {
@@ -2034,6 +3138,28 @@
  },
  "schema": 1,
  "secondary": {
+  "behaviours": {
+   "hair_back_01": "hair_bouncy",
+   "hair_fr_l_01": "hair_bouncy",
+   "hair_fr_r_01": "hair_bouncy",
+   "hair_mid_l_01": "hair_bouncy",
+   "hair_mid_r_01": "hair_bouncy",
+   "hair_strand_back_01": "hair_bouncy",
+   "hair_strand_bk_l_01": "hair_bouncy",
+   "hair_strand_mid_r_01": "hair_bouncy",
+   "hair_top_fr_l_01": "hair_bouncy",
+   "hair_top_fr_r_01": "hair_bouncy",
+   "hair_top_mid_01": "hair_bouncy",
+   "hair_top_mid_l_01": "hair_bouncy"
+  },
+  "garment": {
+   "angular_velocity_scale": 1.0,
+   "damping": 0.0498,
+   "fictitious_angular_scale": 1.0,
+   "linear_velocity_scale": 0.225,
+   "local_damping": 0.05,
+   "tuned": "Aurora's dress (dress_one, dress_three). Round 8 (#70, 'too stiff and jiggly on fast motion', 'a little looser'): on the Charleston the simulated hem copied its skinned hem's own fast side-to-side motion 1:1 (0.97 against 1.04 cm rms at 5.4-6 Hz), because the assets author an angular velocity scale of 0.0675: the dress turned rigidly with 93 percent of the hips' rotation. Swept on the pre-rolled review takes (linear 0.225 and fictitious 1.0 as authored), angular 0.0675 / 0.3 / 0.5 / 0.75 / 1.0: Charleston dress_one hem jiggle 0.95 / 0.74 / 0.65 / 0.57 / 0.70 cm rms (6.4 / 5.7 / 4.5 / 3.7 / 5.0 Hz); deepest into the legs, walk 1.07 / 1.18 / 1.07 / 1.36 / 0.82 cm (frames over 1 cm 2 / 3 / 1 / 3 / 0), Charleston 2.42 / 2.42 / 2.42 / 2.57 / 2.39 cm. Linear 0.5 or 1.0 as well: walk depth 1.33 / 0.86, dress_three across the legs' mid-plane on 8 / 29 walk frames. 1.0 keeps the depth lowest on both takes and lets the hem lag the hips' turns. Round 7 (#81): at local damping 0.1 the dress moves as one sheet, lags 15.8 cm behind its skinned pose on the review walk and sinks 5.39 cm into her right thigh on 37 of 78 frames (her sword hand and blade stay 37-55 cm from the deepest point: not the arm). Swept on the review takes and the release's settle (garment gate: at rest within 1.0 s, at most 3 rebounds), damping 0.0498 throughout, local damping 0 / 0.05 / 0.1: walk depth 0.74 cm on 7 frames / 0.86 on 8 / 5.39 on 37, walk trail 5.0 / 5.1 / 15.8 cm; Charleston depth 2.46 / 2.41 / 2.32 cm on 13 frames each, jiggle 1.50 / 1.48 / 1.46 cm at 5.7-5.9 Hz; settle 1.28 s 3 rebounds (fails) / 0.75 s 3 (passes) / 0.57 s 0. 0.05 is the least that settles. Earlier (2026-11-06, the settle and the run): as authored 1.5 s to rest, 6 rebounds; local damping 0.1: 0.57 s, 0 rebounds; 0.5 barely moves. Local damping damps motion relative to the garment's own rigid motion (PerParticleDampVelocity.h)"
+  },
   "parts": [
    {
     "backend": "cr_dynamics",

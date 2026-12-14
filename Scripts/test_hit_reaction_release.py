@@ -225,7 +225,7 @@ def test_the_shipped_build_clears_every_experiment_override(monkeypatch):
         return Done()
     for k in ('KDYN_REACTION_JSON', 'KDYN_BEHAVIOURS_JSON', 'KDYN_AIR_JSON'):
         monkeypatch.setenv(k, '{}')
-    monkeypatch.setattr(hit_reaction_sweep.subprocess, 'run', fake_run)
+    monkeypatch.setattr(hit_reaction_sweep.quiet_subprocess, 'run', fake_run)
     hit_reaction_sweep.build('X')
     assert not [k for k in seen if k.startswith('KDYN_')]
     hit_reaction_sweep.build('X', {'strength': 3})

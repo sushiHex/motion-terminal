@@ -1,0 +1,15 @@
+{
+ "status": "confirmed v1 (design section 13, question 4)",
+ "chosen_by": "sushiHex, 2026-11-18: the provisional bands kept as v1",
+ "units": "cm",
+ "bands": {
+  "slide_cm": [0.0, 2.0],
+  "ground_min_cm": [-1.5, 3.0],
+  "ground_max_cm": [-1.5, 6.0],
+  "sampler_parity_cm": [0.0, 0.1]
+ },
+ "tolerances": {
+  "clearance_cm": 0.01,
+  "source_excess_cm": 1.0
+ }
+}

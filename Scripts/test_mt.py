@@ -38,6 +38,6 @@ def test_a_hero_operation_without_a_hero_and_an_unknown_operation_are_usage_erro
 
 def test_main_returns_the_scripts_exit_code(monkeypatch):
     seen = []
-    monkeypatch.setattr(mt.subprocess, 'call', lambda args: seen.append(args) or 7)
+    monkeypatch.setattr(mt.quiet_subprocess, 'call', lambda args: seen.append(args) or 7)
     assert mt.main(['status', 'ParagonAurora']) == 7
     assert seen[0][0] == mt.sys.executable and seen[0][1].endswith('hero_onboard.py')

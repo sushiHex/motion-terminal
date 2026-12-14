@@ -231,7 +231,7 @@ def _require_gitignored_level():
     safety property.
     """
     import os
-    import subprocess
+    import quiet_subprocess     # in Scripts/, which this module put on sys.path (_MT_SCRIPTS)
 
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     if world is None:
@@ -251,8 +251,9 @@ def _require_gitignored_level():
     # the repo root for this project and is always available.
     repo = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
     try:
-        rc = subprocess.call(['git', 'check-ignore', '--quiet', umap], cwd=repo,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        # in the editor, which has no console: a plain start opens a terminal window for git
+        rc = quiet_subprocess.call(['git', 'check-ignore', '--quiet', umap], cwd=repo,
+                                   stdout=quiet_subprocess.PIPE, stderr=quiet_subprocess.PIPE)
     except Exception as exc:
         raise RuntimeError('_require_gitignored_level: could not run `git check-ignore` (%s) — failing '
                            'CLOSED rather than assuming %s is safe to write' % (exc, pkg))

@@ -1,0 +1,289 @@
+{
+ "assert_import_scale": {
+  "baseline": "Plugins/MotionTerminal/Tests/ScaleBaselines/cmu07.json, snapshotted from the take import after compare() passed, bounds included",
+  "declared_metres": "whole-rig factor ~100 at or above the root joint; boundsHeightUU 14657.38 vs baseline 146.57; ref-pose scale violation on root",
+  "take": "OK (import options unaudited: Interchange import data)"
+ },
+ "convert_record_sha256": {
+  "acclaim": "28b4f0ee3807ba63571ba46280155c604f3190503dcf955404ab104c30cddd61",
+  "blender_script": "83e1ad3a0a26e5578a538416ef9f0946179cfdf7ecc848c8af1799f4194052f4",
+  "canonical": "f777898fcce06027e10827a6eb9307908372a7aba96674802944fedfa3aa68c3",
+  "fbx": "71ec27eb1019221ca9ad526368d50e796ffd36303930d5bdaf63559faa8e1973",
+  "host_module": "589d3189d910e3a3574602e5cdc4a2faa8f915ca3203946db7519d4fb22ffe0c"
+ },
+ "declared_metres": {
+  "assets": {
+   "mesh": "/Game/MT/Mocap/cmu07bad/r1/07_01_declared_metres.07_01_declared_metres",
+   "sequence": "/Game/MT/Mocap/cmu07bad/r1/07_01_declared_metres_Anim.07_01_declared_metres_Anim",
+   "skeleton": "/Game/MT/Mocap/cmu07bad/r1/07_01_declared_metres_Skeleton.07_01_declared_metres_Skeleton"
+  },
+  "bounds": {
+   "joint_extent_cm": [
+    18.747978402823755,
+    159.21976185677138,
+    142.6139826803573
+   ],
+   "margin_above_cm": [
+    1834.7350767610767,
+    7939.945349689876,
+    5490.907192744164
+   ],
+   "margin_below_cm": [
+    607.2217788204746,
+    8022.8114509533525,
+    9023.853824575479
+   ],
+   "mesh_extent_cm": [
+    2460.704833984375,
+    16121.9765625,
+    14657.375
+   ],
+   "passed": false
+  },
+  "canon_sha256": "f777898fcce06027e10827a6eb9307908372a7aba96674802944fedfa3aa68c3",
+  "coverage": {
+   "expected": 316,
+   "extra": [],
+   "missing": [],
+   "passed": true,
+   "read": 316
+  },
+  "fbx_sha256": "f6614d44ae5cb811bc7e9b57dfb438db8a2e4d02649b006ec45916858bb71d4f",
+  "fixture": "Scripts/fbx_units.py misunit_binary_fbx(07_01.fbx, 100.0): header only; with_import() refuses it for the take's record (FBX digest)",
+  "non_finite": [],
+  "parser_setting": "fbx_sdk",
+  "passed": false,
+  "pose": {
+   "angle_deg": {
+    "max": 9.946371371796062e-05,
+    "passed": true,
+    "worst": "lhand @ 232"
+   },
+   "local_angle_deg": {
+    "max": 7.054877893856858e-05,
+    "passed": true,
+    "worst": "lhumerus @ 119"
+   },
+   "local_scale_deviation": {
+    "max": 99.0,
+    "passed": false,
+    "worst": "root @ 0"
+   },
+   "local_translation_cm": {
+    "max": 20867.807586373667,
+    "passed": false,
+    "worst": "root @ 315"
+   },
+   "passed": false,
+   "position_cm": {
+    "max": 23680.683570367208,
+    "passed": false,
+    "worst": "head @ 0"
+   }
+  },
+  "rest": {
+   "angle_deg": {
+    "max": 0.0,
+    "passed": true,
+    "worst": "root"
+   },
+   "local_angle_deg": {
+    "max": 0.0,
+    "passed": true,
+    "worst": "root"
+   },
+   "passed": false,
+   "position_cm": {
+    "max": 9707.265707628521,
+    "passed": false,
+    "worst": "rtoes"
+   }
+  },
+  "scale": {
+   "bone_length_cm": {
+    "max": 7.609537760799867e-06,
+    "passed": true,
+    "worst": "lwrist"
+   },
+   "local_scale": {
+    "max": 99.0,
+    "passed": false,
+    "worst": "root"
+   },
+   "passed": false
+  },
+  "schema": 2,
+  "scope": [
+   "compressed playback: poses are read from raw animation data",
+   "root motion and root lock: evaluation incorporates root motion into the pose",
+   "Interchange import options: offset scale and sample rate at the generic pipeline defaults, not read back",
+   "parser: only the translator setting read after the import, not the translator that ran"
+  ],
+  "skeleton": {
+   "extra": [],
+   "missing": [],
+   "passed": true,
+   "reparented": []
+  },
+  "timing": {
+   "expected_frame_s": 0.008333333333333333,
+   "expected_intervals": 315,
+   "expected_length_s": 2.625,
+   "frame_s": 0.008333333767950535,
+   "imported_intervals": 315,
+   "length_s": 2.625,
+   "passed": true
+  },
+  "tolerances": {
+   "cm": 0.01,
+   "deg": 0.01,
+   "proxy_pad_cm": 4.01,
+   "s": 0.0001,
+   "scale": 0.0001
+  }
+ },
+ "engine": "UE 5.9 (build 5.9.0-60351404)",
+ "importer": "Interchange, default generic pipeline; the editor log names the FBX SDK translator for both imports",
+ "mapping": {
+  "id": "canonical_cm_left_to_blender_cm_right",
+  "version": 2
+ },
+ "mapping_v1": {
+  "local_scale_max": 99.0,
+  "note": "the metre-scene export (MAPPING version 1), the same take, schema-1 comparison at 8 samples: root bone scale 100, bones in metres, positions within 6.9e-5 cm; refused on scale. From that run's summary only: its raw readback was not kept.",
+  "pose_position_cm_max": 6.917e-05
+ },
+ "measured": "2026-11-17",
+ "schema": 2,
+ "source": "CMU subject 07 take 01, converted by Scripts/acclaim.py, exported by Scripts/mocap_fbx.py",
+ "take": {
+  "assets": {
+   "mesh": "/Game/MT/Mocap/cmu07/r1/07_01.07_01",
+   "sequence": "/Game/MT/Mocap/cmu07/r1/07_01_Anim.07_01_Anim",
+   "skeleton": "/Game/MT/Mocap/cmu07/r1/07_01_Skeleton.07_01_Skeleton"
+  },
+  "bounds": {
+   "joint_extent_cm": [
+    18.747978402823755,
+    159.21976185677138,
+    142.6139826803573
+   ],
+   "margin_above_cm": [
+    2.3015135286547377,
+    0.9999990429036956,
+    1.6501317395250936
+   ],
+   "margin_below_cm": [
+    3.557556103189475,
+    1.000003809797576,
+    2.3096351223539386
+   ],
+   "mesh_extent_cm": [
+    24.60704803466797,
+    161.21976470947266,
+    146.57374954223633
+   ],
+   "passed": true
+  },
+  "canon_sha256": "f777898fcce06027e10827a6eb9307908372a7aba96674802944fedfa3aa68c3",
+  "coverage": {
+   "expected": 316,
+   "extra": [],
+   "missing": [],
+   "passed": true,
+   "read": 316
+  },
+  "fbx_sha256": "71ec27eb1019221ca9ad526368d50e796ffd36303930d5bdaf63559faa8e1973",
+  "non_finite": [],
+  "parser_setting": "fbx_sdk",
+  "passed": true,
+  "pose": {
+   "angle_deg": {
+    "max": 9.946371371796062e-05,
+    "passed": true,
+    "worst": "lhand @ 232"
+   },
+   "local_angle_deg": {
+    "max": 7.054877893856858e-05,
+    "passed": true,
+    "worst": "lhumerus @ 119"
+   },
+   "local_scale_deviation": {
+    "max": 3.5762786865234375e-07,
+    "passed": true,
+    "worst": "lhumerus @ 0"
+   },
+   "local_translation_cm": {
+    "max": 2.861308944479502e-05,
+    "passed": true,
+    "worst": "rfoot @ 259"
+   },
+   "passed": true,
+   "position_cm": {
+    "max": 9.577787935763319e-05,
+    "passed": true,
+    "worst": "rfoot @ 129"
+   }
+  },
+  "rest": {
+   "angle_deg": {
+    "max": 0.0,
+    "passed": true,
+    "worst": "root"
+   },
+   "local_angle_deg": {
+    "max": 0.0,
+    "passed": true,
+    "worst": "root"
+   },
+   "passed": true,
+   "position_cm": {
+    "max": 5.16805710895804e-06,
+    "passed": true,
+    "worst": "lradius"
+   }
+  },
+  "scale": {
+   "bone_length_cm": {
+    "max": 7.609537760799867e-06,
+    "passed": true,
+    "worst": "lwrist"
+   },
+   "local_scale": {
+    "max": 0.0,
+    "passed": true,
+    "worst": "root"
+   },
+   "passed": true
+  },
+  "schema": 2,
+  "scope": [
+   "compressed playback: poses are read from raw animation data",
+   "root motion and root lock: evaluation incorporates root motion into the pose",
+   "Interchange import options: offset scale and sample rate at the generic pipeline defaults, not read back",
+   "parser: only the translator setting read after the import, not the translator that ran"
+  ],
+  "skeleton": {
+   "extra": [],
+   "missing": [],
+   "passed": true,
+   "reparented": []
+  },
+  "timing": {
+   "expected_frame_s": 0.008333333333333333,
+   "expected_intervals": 315,
+   "expected_length_s": 2.625,
+   "frame_s": 0.008333333767950535,
+   "imported_intervals": 315,
+   "length_s": 2.625,
+   "passed": true
+  },
+  "tolerances": {
+   "cm": 0.01,
+   "deg": 0.01,
+   "proxy_pad_cm": 4.01,
+   "s": 0.0001,
+   "scale": 0.0001
+  }
+ }
+}

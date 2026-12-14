@@ -188,9 +188,29 @@ def check_labels(labels):
             raise EvaluationError('%s: foot %r' % (where, c['foot']))
         if _need(c, 'landmark', where) not in LABEL_LANDMARKS:
             raise EvaluationError('%s: landmark %r' % (where, c['landmark']))
-        _window(_need(c, 'source_frames', where), where)
+        window = _window(_need(c, 'source_frames', where), where)
+        if 'phases' in c:
+            _check_phases(c['phases'], window, where + '.phases')
     for i, w in enumerate(labels.get('airborne', [])):
         _window(_need(w, 'source_frames', 'labels.airborne[%d]' % i), 'labels.airborne[%d]' % i)
+
+
+def _check_phases(phases, window, where):
+    """A contact's optional heel/ball phases: in order, contiguous, covering exactly its window."""
+    if not isinstance(phases, list) or not phases:
+        raise EvaluationError('%s: not a non-empty list' % where)
+    expect = window[0]
+    for i, p in enumerate(phases):
+        at = '%s[%d]' % (where, i)
+        if _need(p, 'landmark', at) not in LABEL_LANDMARKS:
+            raise EvaluationError('%s: landmark %r' % (at, p['landmark']))
+        a, b = _window(_need(p, 'source_frames', at), at)
+        if a != expect:
+            raise EvaluationError('%s: starts at %g, not at %g (a gap or an overlap with the previous phase)'
+                                  % (at, a, expect))
+        expect = b + 1
+    if expect - 1 != window[1]:
+        raise EvaluationError('%s: ends at %g, not at the window end %g' % (where, expect - 1, window[1]))
 
 
 def _window(w, where):
@@ -703,7 +723,7 @@ def _review_row(body, review, clip, take, batch, revision):
     """A review row. A failed review names its fault_owner (who the animator judges should fix it); it may also
     name the clip and the source frames [a, b] it is about, given together, the window inside what the body's take
     sampled, and MUST when it is owned to the source (a vendor issue names its frames). A passed review cites its
-    evidence (renders, contact sheet: check_evidence, revision-scoped). The animator's owner is a judgement,
+    evidence (renders, contact sheet: check_evidence, revision-scoped). The animator's attribution of fault is a judgement,
     recorded as such, not a measurement."""
     if review is None:
         return {'body': body, 'result': None, 'reviewed_by': None, 'reason': None, 'state': UNMEASURABLE,
@@ -764,7 +784,7 @@ def _decide(rows, review=None):
 # ---------------------------------------------------------------------------------------------- the record
 
 def evaluate_clip(source, bodies, labels, bands, *, required_bodies, batch, revision, invocation_id,
-                  declared_source_frames, reviews=None, waivers=None):
+                  declared_source_frames, reviews=None, waivers=None, slide_scale=None):
     """The evaluation record for one clip of one revision: the source plus every body, labels, bands, reviews.
 
     required_bodies: every body the clip must be evaluated on (explicit; a required body missing from `bodies` is
@@ -777,7 +797,12 @@ def evaluate_clip(source, bodies, labels, bands, *, required_bodies, batch, revi
     reviews: {name: {'result': 'pass'|'fail', 'reviewed_by', 'reason', 'evidence' (required on a pass),
     'fault_owner' (required on a fail), 'clip' and 'source_frames': [a, b] (together; required on a fail owned to
     the source)}}. waivers: [{'body', 'row_id', 'approved_by', 'reason'}]. Returns the record; never raises for a
-    rejection."""
+    rejection.
+    slide_scale: {body: ratio}, each body's stride over the source's (its leg ratio, the retarget row's leg_ratio;
+    a row from before round 19 gives its pelvis height ratio). That body's slide band upper bound is
+    multiplied by its ratio (lower bound, ground and parity bands unchanged); the source and any body without a
+    ratio keep the unscaled band. A ratio must be a positive finite number for a required body. The record states
+    the ratios used as `slide_scale`."""
     bdig = check_bands(bands)
     check_labels(labels)
     if not (isinstance(batch, str) and _ID.match(batch)):
@@ -797,6 +822,12 @@ def evaluate_clip(source, bodies, labels, bands, *, required_bodies, batch, revi
         raise EvaluationError("declared_source_frames: the receipt's [first, last] for this clip is required (got %r)"
                               % (declared_source_frames,))
     declared = [declared_source_frames[0], declared_source_frames[1]]
+    slide_scale = dict(slide_scale or {})
+    for name, ratio in slide_scale.items():
+        if name not in required_bodies:
+            raise EvaluationError('slide_scale: %r is not a required body' % (name,))
+        if not (_finite(ratio) and ratio > 0):
+            raise EvaluationError('slide_scale[%s]: a positive finite ratio is required (got %r)' % (name, ratio))
     bodies = dict(bodies or {})
     extra = set(bodies) - set(required_bodies)
     if extra:
@@ -821,7 +852,11 @@ def evaluate_clip(source, bodies, labels, bands, *, required_bodies, batch, revi
             body_rows[name] = [_row(name, labels.get('clip'), 'sampled', None, None, None, 0.0, None, None, bdig,
                                     UNMEASURABLE, {'cause': cause})]
             continue
-        body_rows[name] = measure_take(take, labels, bands, subject=name, role='body', batch=batch,
+        body_bands = bands
+        if name in slide_scale:
+            lo, hi = bands['bands']['slide_cm']
+            body_bands = dict(bands, bands=dict(bands['bands'], slide_cm=[lo, hi * slide_scale[name]]))
+        body_rows[name] = measure_take(take, labels, body_bands, subject=name, role='body', batch=batch,
                                        revision=revision, declared=declared)
         body_checks[name] = check_checks(take, 'body', 'take[%s]' % name, batch, revision)
     all_rows = {'source': src_rows}
@@ -862,7 +897,7 @@ def evaluate_clip(source, bodies, labels, bands, *, required_bodies, batch, revi
     return {
         'schema': SCHEMA, 'kind': 'mocap_evaluation', 'units': UNITS, 'batch': batch, 'revision': revision,
         'clip': labels.get('clip'), 'invocation_id': invocation_id, 'required_bodies': sorted(required_bodies),
-        'declared_source_frames': declared,
+        'declared_source_frames': declared, 'slide_scale': {n: slide_scale[n] for n in sorted(slide_scale)},
         'bands': {'digest': bdig, 'status': bands['status'], 'chosen_by': bands.get('chosen_by'),
                   'tolerances': dict(tol)},
         'inputs': {'labels': digest(labels), 'source': digest(source) if source is not None else None,

@@ -66,10 +66,11 @@ def grip_roots(bones, hands):
 REPO = os.path.dirname(HERE)
 # Everything a build is made from; the gate's identity row compares these against disk (dyn_gate.source_digest).
 SOURCES = ('dynamics_rig.py', 'dynamics_graph.py', 'collider_autofit.py', 'dyn_behaviours.py',
-           'dynamics_behaviours.json', 'dyn_hero.py', 'hit_reaction_core.py', 'leg_reach.py')
+           'dynamics_behaviours.json', 'dyn_hero.py', 'hit_reaction_core.py', 'leg_reach.py', 'dyn_confine.py', 'dyn_dense.py')
 
 
-def write_manifest(h, with_colliders, behaviours=None, air=None, reaction=None):
+def write_manifest(h, with_colliders, behaviours=None, air=None, reaction=None, spawn_roots=None, dense=None,
+                   solvers=None):
     """What the rig and ABP now in the editor were built from (a record must say what produced it,
     not what is on disk when it finishes). The driver copies this into every record at the start of a drive."""
     import dyn_gate
@@ -85,8 +86,12 @@ def write_manifest(h, with_colliders, behaviours=None, air=None, reaction=None):
     doc = {'hero': h['rig'], 'mesh': h['mesh'], 'cr': h['cr_path'], 'abp': h['abp_path'],
            'with_colliders': with_colliders, 'behaviours': behaviours, 'air': air,
            'grip_pose': (h['grip'] or {}).get('pose'), 'scripts': scripts, 'reaction': reaction,
+           'spawn_roots': spawn_roots,       # what each chain was spawned from, read off the built rig
+           'dense': dense,                   # each dense chain's helpers, probes, cones, aims, solver
+           'solvers': solvers,               # each solver's iterations, passes, colliders and steps, read off the rig
            'parts': dyn_gate.digest(prof['secondary']['parts']),
-           'colliders': dyn_gate.digest(prof['colliders']),
+           'colliders': dyn_gate.digest(dyn_gate.solver_colliders(prof['colliders'])),
+           'chains': dyn_gate.digest(prof.get('chains')),   # bone order the rig reads (spawn roots, dense chains)
            'backends': sorted({p['backend'] for p in prof['secondary']['parts']})}
     os.makedirs(os.path.dirname(h['manifest']), exist_ok=True)
     with open(h['manifest'], 'w') as f:
@@ -176,6 +181,7 @@ def _exists(ops, path):
 
 
 REACTION_ALPHA_VAR = 'HitReactionAlpha'
+GRIP_ALPHA_VAR = 'GripAlpha'
 INPUT_NODE = '/Script/AnimGraph.AnimGraphNode_LinkedInputPose'
 SEQUENCE_NODE = '/Script/AnimGraph.AnimGraphNode_SequenceEvaluator'
 LAYER_NODE = '/Script/AnimGraph.AnimGraphNode_LayeredBoneBlend'
@@ -247,7 +253,7 @@ def dynamics_spec(h, grip_pose=None, roots=(), reaction=None, legs=(), over=None
     (hit_reaction_core.leg_ik, [] for none); over: KDYN_REACTION_JSON. Ids are stable: the same hero gives the same
     ids, so descriptions compare across builds.
 
-        input -> [layer <- grip] -> [l2c -> copy_<i>... -> rb (Alpha <- reaction_alpha)
+        input -> [layer <- grip (BlendWeights_0 <- grip_alpha)] -> [l2c -> copy_<i>... -> rb (Alpha <- reaction_alpha)
               -> [reach_c2l -> reach -> reach_l2c -> leg_ik] -> c2l] -> dynamics (DynamicsAlpha <- dynamics_alpha)
 
     Under the reaction the pose passes through Physics Control's RigidBodyWithControl BEFORE the Dynamics rig, so
@@ -271,6 +277,14 @@ def dynamics_spec(h, grip_pose=None, roots=(), reaction=None, legs=(), over=None
                   ag.node('layer', LAYER_NODE, [('LayerSetup', layer_setup(roots)),
                                                 ('CurveBlendOption', 'UseBasePose')], poses=1)]
         links += [('input', 'Pose', 'layer', 'BasePose'), ('grip', 'Pose', 'layer', 'BlendPoses_0')]
+        # The grip's weight, a LINK into BlendWeights_0 (a binding to a TArray element does not compile:
+        # docs/proof-test-cannot-find-defect-ste.md). 1 by default: the retargeted unarmed clips need it. A clip that
+        # already holds the hero's own carry (a mocap bake, editor_carry) sets 0: the grip pose's hand children would
+        # replace the carry's (measured: Aurora's sword at her Jog_Fwd hold, 63.7 deg off the Idle hold the bake and
+        # its arm stage use). At 0 the node passes the base pose through.
+        variables.append((GRIP_ALPHA_VAR, 'float', '1.0'))
+        gets.append(('grip_alpha', GRIP_ALPHA_VAR))
+        links.append(('grip_alpha', GRIP_ALPHA_VAR, 'layer', 'BlendWeights_0'))
         source = 'layer'
     if reaction is not None:
         v = reaction_values(h, reaction, over)
@@ -371,9 +385,12 @@ def build(h, with_colliders=True):
     # KDYN_AIR_JSON (environment, experiments only): air/motion-scale input defaults, e.g. {"MotionScale": 0.5}
     air = json.loads(os.environ['KDYN_AIR_JSON']) if os.environ.get('KDYN_AIR_JSON') else None
     ops.py('unreal.SystemLibrary.collect_garbage()')
-    ops.run_file(os.path.join(HERE, 'dynamics_rig.py').replace('\\', '/'), timeout=900,   # ~7 min (2026-10-28)
-                 KDYN_HERO=h['rig'], KDYN_ACTION='author', KDYN_COLLIDERS=with_colliders, KDYN_BEHAVIOURS=behaviours,
-                 KDYN_AIR=air)
+    rig = ops.run_file(os.path.join(HERE, 'dynamics_rig.py').replace('\\', '/'), timeout=2400,   # Phase took 15.0 min on 2026-12-13 (7 min on 2026-10-28)
+                       KDYN_HERO=h['rig'], KDYN_ACTION='author', KDYN_COLLIDERS=with_colliders,
+                       KDYN_BEHAVIOURS=behaviours, KDYN_AIR=air)
+    spawn_roots = (rig or {}).get('spawn_roots') if isinstance(rig, dict) else None
+    if not isinstance(spawn_roots, dict):
+        raise RuntimeError('KHAIDYN_ABP the rig build reported no spawn roots: %r' % (str(rig)[:300],))
 
     roots = []
     if h['grip'] and not h['grip']['pose']:
@@ -422,7 +439,8 @@ def build(h, with_colliders=True):
     _save_checked(ops, ABP_PATH, 'dynamics_graph')
     print('KHAIDYN_GRIP %s' % json.dumps({'pose': grip_pose, 'roots': roots}))
     write_manifest(h, with_colliders, behaviours, air,
-                   _reaction_record(h, reaction, legs, over) if reaction is not None else None)
+                   _reaction_record(h, reaction, legs, over) if reaction is not None else None, spawn_roots,
+                   rig.get('dense'), rig.get('solvers'))
     return report(h, described)
 
 

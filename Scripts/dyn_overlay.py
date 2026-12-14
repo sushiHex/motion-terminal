@@ -11,13 +11,14 @@ joints between them (white) and a red arrow at each impact's bone along its push
 
 --offset: record index = frame index - offset; -2 measured on the reference render by motion start (record 121 vs render ~119).
 """
-import json, math, os, subprocess, sys
+import json, math, os, sys
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import collider_autofit as af  # noqa: E402
 import dyn_hero  # noqa: E402
 import hit_reaction_analyze  # noqa: E402
 import hit_reaction_core  # noqa: E402
+import quiet_subprocess  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAM_OFFSET, CAM_LOOK, HFOV = (430.0, -330.0, 115.0), (0.0, 0.0, 95.0), 50.0
@@ -29,6 +30,30 @@ CLOTH = (255, 140, 0)                                                           
 FILL_ALPHA = {BODY: 46, REST: 56, PART: 90, ROOT: 90, TAIL: 90, REACT: 60, KIN: 40, CLOTH: 60}   # of 255
 ARROW_S, ARROW_CM = 0.35, 45.0          # an impact's arrow shows this long after it, this long, ending at its bone
 CUT_LEAD_S, CUT_TAIL_S = 0.5, 1.0       # --window reaction: this long before the first impact and after the fade
+
+
+def _size(s):
+    """A shape's size, to pick the outermost of a body shape and its rest copies: a capsule's radius, a box's half
+    largest extent."""
+    return s['radius_cm'] if 'radius_cm' in s else max(s['extents_cm']) / 2.0
+
+
+def _hull(pts):
+    """The convex hull of 2D points, counter-clockwise (monotone chain)."""
+    pts = sorted(set(pts))
+    if len(pts) < 3:
+        return pts
+
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) >= 2 and ((out[-1][0] - out[-2][0]) * (p[1] - out[-2][1])
+                                     - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0])) <= 0:
+                out.pop()
+            out.append(p)
+        return out
+    lower, upper = half(pts), half(reversed(pts))
+    return lower[:-1] + upper[:-1]
 
 
 def yaw_rot(v, yaw):
@@ -105,7 +130,7 @@ def main(argv):
     for n in used:
         s = shapes[n]
         base = n[len('rest_%s_' % s['for_chain']):] if s.get('role') == 'rest' else n
-        if base not in outer or s['radius_cm'] > shapes[outer[base]]['radius_cm']:
+        if base not in outer or _size(s) > _size(shapes[outer[base]]):
             outer[base] = n
     used = sorted(outer.values())
     # Every simulated part (chains, flaps, held-prop tails), from the record when it carries them, else the profile's
@@ -191,13 +216,32 @@ def main(argv):
                 h = loc.get('length_cm', 0.0) / 2
                 capsule(af.sub(c, af.scale(ax, h)), af.add(c, af.scale(ax, h)), radius, color)
 
+            def local_box(tm, loc, color):
+                """A box's silhouette: the hull of its eight corners, projected (a hand's collider)."""
+                t, q = tm[:3], tm[3:]
+                c = af.add(t, af.qrot(q, loc['translation']))
+                rot = af.qmul(q, loc['rotation_xyzw'])
+                half = [e / 2.0 for e in loc['extents_cm']]
+                pts = []
+                for sx in (-1, 1):
+                    for sy in (-1, 1):
+                        for sz in (-1, 1):
+                            u, v, _d = px(to_w(af.add(c, af.qrot(rot, [sx * half[0], sy * half[1], sz * half[2]]))))
+                            pts.append((u, v))
+                hull = _hull(pts)
+                fill(color[:3]).polygon(hull, fill=255)
+                dr.line(hull + hull[:1], fill=color, width=2 * SS)
+
             for nme in (used if 'dynamics' in layers else ()):
                 s = shapes[nme]
                 tm = x['tm'].get(s['owner'])
                 if tm is None:
                     continue
                 color = REST + (200,) if s.get('role') == 'rest' else BODY + (200,)
-                local_capsule(tm, s['local'], s['local']['radius_cm'], color)
+                if s['type'] == 'box':
+                    local_box(tm, s['local'], color)
+                else:
+                    local_capsule(tm, s['local'], s['local']['radius_cm'], color)
             for body in cloth:
                 if body['bone'] in x['tm']:
                     for pa, pb, ra, rb in hit_reaction_core.body_tapered(body, x['tm']):
@@ -263,8 +307,9 @@ def main(argv):
             ImageDraw.Draw(img).text((20, 20), 't=%.2f  frame %d  (record %d)' % (rows[k]['t'], n, k), fill=(0, 0, 0))
         img.save(os.path.join(tmp, 'o_%04d.png' % k_out))
         k_out += 1
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-i', os.path.join(tmp, 'o_%04d.png'),
-                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', out], check=True)
+    quiet_subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-i',
+                          os.path.join(tmp, 'o_%04d.png'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16',
+                          out], check=True)
     print('OVERLAY offset %d, %d frames -> %s' % (offset, k_out, out))
 
 

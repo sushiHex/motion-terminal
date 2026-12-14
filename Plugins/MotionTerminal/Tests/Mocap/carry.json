@@ -1,0 +1,18 @@
+{
+ "about": "Armed heroes hold their weapons in their own carry (issue #65): the clip whose arm, hand, finger and weapon tracks replace the mocap's on each baked take. A hero not listed keeps the mocap arms. An entry is the clip's path, or {clip, arm_swing, aim_deg, floor_clear_cm, heft_hz, heft_frame, why}: arm_swing sets every armed arm's swing amount (0-1); aim_deg turns each held prop at the carry that many degrees toward the body's forward, about the chest's up (mocap_retarget.carry_aim_turn); floor_clear_cm keeps every held prop's surface that far above the floor, turning the hand (mocap_retarget.finish_held_props); heft_hz {held prop bone: Hz} gives each held prop inertia, its turn low-passed (critically damped, zero phase) at that frequency in heft_frame (chest or component; default chest), the hand carrying it (mocap_retarget.heft_plan); heft_follow_hz {held prop bone: Hz} (a prop with a heft_hz only) gives a heavy prop lag and follow-through, its hefted turn through a causal, slightly underdamped spring of that natural frequency (the lower, the heavier; mocap_retarget.heft_follow), a prop without one keeps the heft alone; each needs the why.",
+ "ParagonAurora": {
+  "clip": "/Game/ParagonAurora/Characters/Heroes/Aurora/Animations/Idle",
+  "aim_deg": 30,
+  "floor_clear_cm": 9,
+  "heft_hz": {"weapon": 2.5},
+  "heft_frame": "component",
+  "why": "aim: her Idle holds the sword 81 deg off her forward, 40 deg down; asked twice (93_03 rounds 5-6) to point it more forward. floor: on the 07_01 walk's second back swing the tip's surface came 4.4 cm off the floor (tip point 6.4 cm, frame 66) and was asked to clear it a little more; 9 cm matches her first back swing (10.4 cm, left as is) and is under the 93_03 Charleston's lowest (13.8 cm), which stays untouched. heft: on the 93_03 Charleston the sword moved 'as though its way too light', its tip 'jittering around in places' (tip 4.0 cm rms above 5 Hz, 18.6 cm at frame 27; research/weapon-heft-r26.md); 2.5 Hz in the component frame (the tip in space) brought it to 1.9 cm, 7.2 at most, offline on the round-15 capture, and the passing walk from 0.81 to 0.36 cm, the hand within 17 deg of its own"
+ },
+ "ParagonGrux": {
+  "clip": "/Game/ParagonGrux/Characters/Heroes/Grux/Animations/Idle",
+  "heft_hz": {"weapon_l": 2.0, "weapon_r": 2.0},
+  "heft_frame": "component",
+  "heft_follow_hz": {"weapon_l": 2.0, "weapon_r": 2.0},
+  "why": "heft: on the 07_01 walk 'the weapon movement should be smoother through space. there is still some jitter coming through' (right axe tip 0.88 cm rms above 5 Hz in space, left 0.55; research/weapon-heft-r26.md); 2.0 Hz, under the sword's 2.5 as the axes' pendulum rate (0.45 Hz) is under the sword's (0.68), in the component frame (the tip in space) brought them to 0.40 and 0.34 cm offline on the round-15 capture, the hand within 3 deg of its own. follow: on the 07_01 walk 'the heavy weapons should have a bit more weight and should have more weighty follow through on the swings. not feel weightless like styrofoam' (round 39): the axes swung with the arm within half a frame at 30 fps and turned back with it, carrying on 0.0-0.75 deg (research/weapon-follow-r39.md); 2.0 Hz at damping 0.5 (a heavy axe on its grip; the sword, weighty enough, has none) puts the left and right axes 50 and 110 ms behind the arm, turning back 92 and 132 ms after it and carrying on 1.7 and 5.1 deg, on the walk's recorded arm replayed on the host, the hand within 16 deg of its own and the tips no shakier above 5 Hz than with the heft alone (the 93_03 dance: as with the heft alone, within 0.02 cm)"
+ }
+}

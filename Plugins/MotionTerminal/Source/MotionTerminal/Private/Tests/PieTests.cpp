@@ -1911,6 +1911,98 @@ namespace
 		return S;
 	}
 
+	// ---- Sole alignment (issue #48) ----------------------------------------------------------------
+	// The height checks below cannot see a foot that touches the ramp but stays FLAT: its ankle is at the
+	// right height while the toe end pokes into the rising surface. These measure the sole's ORIENTATION and
+	// the ball's clearance relative to the ankle instead, both against the same foot's flat-floor idle stance,
+	// so no bone-axis convention, shoe thickness or absolute floor height enters: on a ramp of pitch P, a
+	// conforming sole's up (its idle up, carried by the foot's rotation) lies along the ramp normal and its ball
+	// keeps its height over the ankle's; a flat foot's sole up stays vertical, P off the normal, and its ball
+	// sinks by about (horizontal foot-to-ball length) * tan(P). The orientation check is the sole's up against the
+	// normal, not the foot->ball pitch: that pitch depends on where the toes point (measured 2026-11-17: a right
+	// foot turned out about 45 deg lay on the ramp but pitched only 14 deg along its length).
+	//   Bones are read with GetBoneLocation (bone space only), never GetSocketLocation: a same-named socket
+	//   shadows a bone in the socket reads (the Paragon Foot_L case, 13.3 cm off).
+	const double kRampPitchDeg = FMath::RadiansToDegrees(FMath::Atan2(kRampHighZ, kRampHighX - kRampLowX));   // 20.0
+	constexpr double kSoleAngleTolDeg = 5.0;     // |sole pitch change - ramp pitch| must stay within this
+	constexpr double kBallSinkTolCm = 1.0;       // the ball may sit at most this far below its flat clearance
+
+	struct FSoleSample
+	{
+		FQuat FootRot = FQuat::Identity;   // the foot bone's world rotation
+		double HeadingDeg = 0.0;      // the foot->ball vector's horizontal heading (0 = +X, up the ramp)
+		double PitchDeg = 0.0;        // pitch of the foot->ball vector above the horizontal (+ = ball higher)
+		double BallOverFootCm = 0.0;  // ball height minus foot height, minus the surface's own rise between them:
+		                              // the ball's clearance RELATIVE TO THE ANKLE's, so the reference needs no
+		                              // absolute floor height (the test maps' flat floor is not at the ramp's Z=0)
+	};
+	FSoleSample ReadSole(const USkeletalMeshComponent& Mesh, const TCHAR* Foot, const TCHAR* Ball)
+	{
+		const FVector F = Mesh.GetBoneLocation(FName(Foot), EBoneSpaces::WorldSpace);
+		const FVector B = Mesh.GetBoneLocation(FName(Ball), EBoneSpaces::WorldSpace);
+		const FVector D = B - F;
+		FSoleSample S;
+		S.FootRot = Mesh.GetBoneQuaternion(FName(Foot), EBoneSpaces::WorldSpace);
+		S.HeadingDeg = FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X));
+		S.PitchDeg = FMath::RadiansToDegrees(FMath::Atan2(D.Z, FVector2D(D.X, D.Y).Size()));
+		// on the flat floor both analytic heights are equal, so the surface term is 0 whatever the floor's Z
+		S.BallOverFootCm = (B.Z - F.Z) - (ExpectedRampGroundZ(B.X) - ExpectedRampGroundZ(F.X));
+		return S;
+	}
+
+	// The ramp's surface normal in world space (the analytic surface: it rises along +X, so it leans toward -X).
+	FVector RampNormal()
+	{
+		return FVector(-kRampHighZ, 0.0, kRampHighX - kRampLowX).GetSafeNormal();
+	}
+
+	// How far the sole is from lying on the ramp, in degrees. The sole's own "up" is taken from the flat-floor idle
+	// stance (whatever bone axis that is), carried by the foot's rotation to the ramp sample, and compared with the
+	// ramp normal. Unlike the foot->ball pitch this does not depend on where the toes point: a foot turned out by
+	// 45 deg that lies flat on a 20 deg ramp pitches only atan(tan 20 cos 45) = 14.4 deg along its own length.
+	double SoleTiltErrorDeg(const FSoleSample& Flat, const FSoleSample& Ramp)
+	{
+		const FVector SoleUpLocal = Flat.FootRot.Inverse().RotateVector(FVector::UpVector);
+		const FVector SoleUpOnRamp = Ramp.FootRot.RotateVector(SoleUpLocal);
+		return FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(SoleUpOnRamp, RampNormal()), -1.0, 1.0)));
+	}
+
+	// OBSERVATION ONLY: every live foot-IK rig instance's own variables (doubles, bools, vectors), read by reflection
+	// (a Control Rig blueprint's variables are properties of its generated class), so a rig that runs but does
+	// nothing can be told apart from one whose inputs never arrive. No Control Rig module dependency.
+	FString DescribeFootIKRigVariables()
+	{
+		FString Out;
+		for (TObjectIterator<UObject> It; It; ++It)
+		{
+			UObject* Obj = *It;
+			if (!Obj || Obj->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject)
+				|| !Obj->GetClass()->GetName().Contains(TEXT("FootIK")) || !Obj->GetWorld() || !Obj->GetWorld()->IsPlayInEditor())
+			{
+				continue;
+			}
+			Out += FString::Printf(TEXT("\n  %s (outer %s):"), *Obj->GetClass()->GetName(), *GetNameSafe(Obj->GetOuter()));
+			for (TFieldIterator<FProperty> P(Obj->GetClass(), EFieldIteratorFlags::ExcludeSuper); P; ++P)
+			{
+				const void* V = P->ContainerPtrToValuePtr<void>(Obj);
+				if (const FDoubleProperty* D = CastField<FDoubleProperty>(*P))
+				{
+					Out += FString::Printf(TEXT(" %s=%.3f"), *P->GetName(), D->GetPropertyValue(V));
+				}
+				else if (const FBoolProperty* B = CastField<FBoolProperty>(*P))
+				{
+					Out += FString::Printf(TEXT(" %s=%d"), *P->GetName(), B->GetPropertyValue(V) ? 1 : 0);
+				}
+				else if (const FStructProperty* S = CastField<FStructProperty>(*P); S && S->Struct == TBaseStructure<FVector>::Get())
+				{
+					const FVector& Vec = *static_cast<const FVector*>(V);
+					Out += FString::Printf(TEXT(" %s=(%.3f,%.3f,%.3f)"), *P->GetName(), Vec.X, Vec.Y, Vec.Z);
+				}
+			}
+		}
+		return Out.IsEmpty() ? FString(TEXT(" none found")) : Out;
+	}
+
 	// Self-documenting one-liner for a settled/airborne foot sample: raw X/Y/Z for each foot, the
 	// two robust discriminators (per-foot clearance above the analytic ramp surface under it, and the
 	// foot-vs-foot |ΔZ|), plus the pawn root Z for context.
@@ -1940,7 +2032,7 @@ namespace
 	// floating) is evened to grounded, level soles (clrL~10.26 / clrR~10.61, |Δ|~0.35cm), identically at 3 ramp
 	// positions and byte-identical across 2 PIE settles.
 	//
-	// HARD ASSERTIONS (all AddError-gated below) — now THREE:
+	// HARD ASSERTIONS (all AddError-gated below) — FOUR; the fourth, sole alignment, is described at ReadSole above:
 	//   (1) foot_l / foot_r resolve on the possessed mesh (bone-name existence).
 	//   (2) the ControlRig foot-IK node is PRESENT in the flattened, post-LayeredBlendPerBone (LBPB) anim tree
 	//       — the MCP-authored CR-node insertion is structurally integrated and observable in the live graph.
@@ -1951,6 +2043,8 @@ namespace
 	//       spread the old false-positive gated; it is a geometry measurement of the rendered deform feet, never
 	//       an alpha/weight assertion. It is an ON-STATE SIGNATURE match, not itself a per-run confound-immune
 	//       node-on-vs-off proof — that proof is the one-time establishing measurement summarised above.
+	//   (4) SOLE ALIGNMENT: each sole within kSoleAngleTolDeg of the ramp plane and its ball within kBallSinkTolCm
+	//       of its flat clearance over the ankle. Red on Epic's stock rig (19.9 deg, 3-5 cm), green on CR_MT_FootIK.
 	//
 	// Airborne + Recover phases remain OBSERVATION-ONLY (AddInfo): the confirmation proved the GROUNDED
 	// conformance; the airborne gate-release / landing recovery were not independently confound-immune-tested.
@@ -2008,6 +2102,17 @@ namespace
 					const int32 IdleIdx = FindBakedStateIndex(*Baked, TEXT("Idle"));
 					if (IdleIdx != INDEX_NONE && Inst->GetInstanceStateWeight(MachineIdx, IdleIdx) > 0.99f)
 					{
+						if (Mesh->GetBoneIndex(FName(TEXT("ball_l"))) == INDEX_NONE || Mesh->GetBoneIndex(FName(TEXT("ball_r"))) == INDEX_NONE)
+						{
+							Test->AddError(TEXT("[Settle] ball_l/ball_r not on this mesh — cannot measure sole alignment"));
+							return true;
+						}
+						// The flat-floor reference for the sole checks: the same feet, idle, before the ramp.
+						FlatSoleL = ReadSole(*Mesh, TEXT("foot_l"), TEXT("ball_l"));
+						FlatSoleR = ReadSole(*Mesh, TEXT("foot_r"), TEXT("ball_r"));
+						Test->AddInfo(FString::Printf(
+							TEXT("[Settle] flat sole reference: pitch l=%.2f r=%.2f deg, ball over ankle l=%.2f r=%.2f cm"),
+							FlatSoleL.PitchDeg, FlatSoleR.PitchDeg, FlatSoleL.BallOverFootCm, FlatSoleR.BallOverFootCm));
 						Test->AddInfo(FString::Printf(
 							TEXT("[Settle] settled in Idle after %.1fs at pawnX=%.1f; driving onto ramp."),
 							Now - StartTime, PawnX));
@@ -2109,6 +2214,36 @@ namespace
 							Test->AddInfo(FString::Printf(
 								TEXT("[GroundSettle] CONFORMANCE OK: soles grounded+level clrL=%.2f clrR=%.2f (|Δ|=%.2f < 4.0, band [7,13]) — on-state conformance signature the node-free split (6.84/17.75) fails (see research/foot-ik-erratum.md)"),
 								GroundedClearL, GroundedClearR, ClearSpread));
+						}
+
+						// SOLE ALIGNMENT (issue #48): each sole must pitch with the ramp, and its ball must not sink
+						// into the rising surface. Height alone passes a flat foot whose toe pokes through.
+						Test->AddInfo(TEXT("[GroundSettle] foot-IK rig variables:") + DescribeFootIKRigVariables());
+						const FSoleSample RampL = ReadSole(*Mesh, TEXT("foot_l"), TEXT("ball_l"));
+						const FSoleSample RampR = ReadSole(*Mesh, TEXT("foot_r"), TEXT("ball_r"));
+						const struct { const TCHAR* Side; const FSoleSample& Flat; const FSoleSample& Ramp; } Soles[] = {
+							{ TEXT("l"), FlatSoleL, RampL }, { TEXT("r"), FlatSoleR, RampR } };
+						for (const auto& Sole : Soles)
+						{
+							const double PitchChange = Sole.Ramp.PitchDeg - Sole.Flat.PitchDeg;
+							const double AngleErr = SoleTiltErrorDeg(Sole.Flat, Sole.Ramp);
+							const double BallSink = Sole.Flat.BallOverFootCm - Sole.Ramp.BallOverFootCm;
+							Test->AddInfo(FString::Printf(
+								TEXT("[GroundSettle] sole_%s: off the ramp plane by %.2f deg (a flat foot: %.2f); heading %.1f -> %.1f deg, foot->ball pitch %.2f -> %.2f (change %.2f); ball over ankle %.2f -> %.2f cm (sink %.2f)"),
+								Sole.Side, AngleErr, kRampPitchDeg, Sole.Flat.HeadingDeg, Sole.Ramp.HeadingDeg, Sole.Flat.PitchDeg,
+								Sole.Ramp.PitchDeg, PitchChange, Sole.Flat.BallOverFootCm, Sole.Ramp.BallOverFootCm, BallSink));
+							if (AngleErr > kSoleAngleTolDeg)
+							{
+								Test->AddError(FString::Printf(
+									TEXT("[GroundSettle] SOLE ALIGNMENT FAILED: sole_%s is %.2f deg off the %.2f deg ramp's plane (> %.1f) — the foot meets the ramp's height but not its slope"),
+									Sole.Side, AngleErr, kRampPitchDeg, kSoleAngleTolDeg));
+							}
+							if (BallSink > kBallSinkTolCm)
+							{
+								Test->AddError(FString::Printf(
+									TEXT("[GroundSettle] SOLE CLEARANCE FAILED: ball_%s sits %.2f cm lower relative to the ankle than on the flat floor (> %.1f) — the toe end is inside the ramp"),
+									Sole.Side, BallSink, kBallSinkTolCm));
+							}
 						}
 
 						// Force the gate OFF with a REAL jump (never a reflection override — the EventGraph
@@ -2274,6 +2409,8 @@ namespace
 		double StartTime;
 		EPhase Phase = EPhase::Settle;
 		bool bBonesChecked = false;
+		FSoleSample FlatSoleL;
+		FSoleSample FlatSoleR;
 		double GroundedMinClear = 0.0;
 		double GroundedMaxClear = 0.0;
 		double GroundedDZfeet = 0.0;

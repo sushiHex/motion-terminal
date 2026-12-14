@@ -13,13 +13,13 @@ them (ffmpeg, 60 fps).
 """
 import json
 import os
-import subprocess
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dyn_hero  # noqa: E402
 import editor_ops  # noqa: E402
+import quiet_subprocess  # noqa: E402
 from editor_session import gpu_free_mb, yield_cpu  # noqa: E402
 from dyn_run import STAGE, _exec  # noqa: E402
 
@@ -120,16 +120,17 @@ def render(hero, out_dir, tag, frames=FRAMES, extra=None, resolution=RESOLUTION,
     if ok and frames and 'full' in outputs:
         mp4 = os.path.join(out_dir, 'dyn_%s_%s.mp4' % (hero, tag))
         first = int(frames[0][len('frame_'):-len('.png')])
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-start_number', str(first),
-                        '-i', os.path.join(out_dir, 'frame_%04d.png'), '-vf', 'scale=%s:flags=lanczos' % DELIVERY,
-                        '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', mp4], check=True)
+        quiet_subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-start_number', str(first),
+                              '-i', os.path.join(out_dir, 'frame_%04d.png'),
+                              '-vf', 'scale=%s:flags=lanczos' % DELIVERY, '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+                              '-crf', '16', mp4], check=True)
         print('MP4 ' + mp4)
     if ok and frames and 'loop' in outputs:
         # The looping cut: the closing stand flows into the opening one; loop_cut prints its seam figures.
         # Not fatal: a short test render with no run in it has no two stands to loop between.
-        subprocess.run([sys.executable, os.path.join(REPO, 'Scripts', 'loop_cut.py'), out_dir,
-                        os.path.join(out_dir, 'dyn_%s_%s_loop.mp4' % (hero, tag)), '--scale', DELIVERY]
-                       + (['--overlay', overlay] if overlay else []), check=False)
+        quiet_subprocess.run([sys.executable, os.path.join(REPO, 'Scripts', 'loop_cut.py'), out_dir,
+                              os.path.join(out_dir, 'dyn_%s_%s_loop.mp4' % (hero, tag)), '--scale', DELIVERY]
+                             + (['--overlay', overlay] if overlay else []), check=False)
     return ok
 
 

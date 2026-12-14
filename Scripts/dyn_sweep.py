@@ -11,13 +11,13 @@ Workflow: docs/dynamics-tuning-workflow.md.
 """
 import json
 import os
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dyn_behaviours  # noqa: E402
 import dyn_hero  # noqa: E402
+import quiet_subprocess  # noqa: E402
 
 ENV ={'behaviours': 'KDYN_BEHAVIOURS_JSON', 'air': 'KDYN_AIR_JSON'}
 
@@ -25,7 +25,8 @@ ENV ={'behaviours': 'KDYN_BEHAVIOURS_JSON', 'air': 'KDYN_AIR_JSON'}
 def _run(args, env):
     """(return code, the last error-looking lines for the report). Success is the return code alone: both builders exit
     non-zero on any failure; a Python traceback with exit 0 is treated as a failure too."""
-    out = subprocess.run([sys.executable] + args, cwd=os.path.dirname(HERE), env=env, capture_output=True, text=True)
+    out = quiet_subprocess.run([sys.executable] + args, cwd=os.path.dirname(HERE), env=env, capture_output=True,
+                               text=True)
     lines = (out.stdout + out.stderr).splitlines()
     bad = [l for l in lines if 'Traceback' in l or 'Error' in l or 'no record' in l]
     code = out.returncode or (1 if any(l.startswith('Traceback') for l in lines) else 0)

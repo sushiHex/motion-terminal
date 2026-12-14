@@ -410,6 +410,10 @@ def _sample(world, now, dt):
             'lod': [mesh.get_forced_lod(), mesh.get_editor_property('predicted_lod_level')
                     if hasattr(mesh, 'predicted_lod_level') else None],
         })
+        plate = (_KDD.get('yield') or {}).get(mesh.get_path_name())
+        if plate:
+            # the plate yielding to the thighs, drawn from the pose this tick left (cloth_belt.yield_pose)
+            row['pawns'][-1]['plate_yield'] = _mt.yield_tick(mesh, plate, None, HERO['rig'])
     since = _cost('pawns', since)
     out = _mrq_frame()
     if out is not None:
@@ -469,6 +473,11 @@ def _cloth(mesh, on):
         # low and eased back over 0.3 s: a 14.9 cm isolation failure).
         return {'clothing': True, 'arm': 'off', 'cloth': 'blended out (no simulation)',
                 'blend_weight': mesh.get_editor_property('cloth_blend_weight')}
+    import dyn_behaviours
+    if not dyn_behaviours.cloth_source(HERO['profile']):
+        # the hero's profile measured its garment better off its cloth collision bodies (secondary.cloth_collision)
+        return {'clothing': True, 'arm': 'on', 'cloth': 'simulated with the asset\'s own collision', 'source': None,
+                'collision': _cloth_collision(mesh)}
     try:
         pa = unreal.load_asset(HERO['cloth_collision_asset'])
     except Exception:
@@ -476,45 +485,65 @@ def _cloth(mesh, on):
     if pa is None:
         raise RuntimeError('%s has clothing but no cloth collision bodies %s: run hero_onboard.py --stage physics'
                            % (HERO['rig'], HERO['cloth_collision_asset']))
-    mesh.add_cloth_collision_source(mesh, pa)
-    return {'clothing': True, 'arm': 'on', 'cloth': 'simulated with collision source', 'source': pa.get_path_name(),
+    # the bodies as a collision source, or as the clothing assets' own bone-mapped physics asset on a project-owned
+    # mesh (secondary.cloth_collision.assets): the drive cannot change the asset in play, so the mesh must be built
+    # so (apply_cloth_collision raises when its readback disagrees)
+    sk = mesh.get_skeletal_mesh_asset()
+    back = _mt.cloth_collision_bodies(sk)
+    plan = dyn_behaviours.cloth_collision_plan(dyn_behaviours.cloth_own_bodies(HERO['profile']),
+                                               [a['name'] for a in back['assets']], sk.get_path_name().split('.')[0])
+    path = _mt.apply_cloth_collision(mesh, plan, HERO['cloth_collision_asset'], HERO['rig'])
+    return {'clothing': True, 'arm': 'on',
+            'cloth': 'simulated with collision source' if path['source_added'] else
+            'simulated with the bodies as its own physics asset',
+            'source': pa.get_path_name() if path['source_added'] else None,
+            'cloth_collision': {k: path[k] for k in ('path', 'source_added', 'lines')},
             'collision': _cloth_collision(mesh)}
 
 
 def _cloth_collision(mesh):
     """The cloth's collision quality (dyn_contact.SUBSTEPS, config 'cloth_substeps' to sweep it): continuous collision
-    for every clothing asset (ChaosClothConfig.h:234), each keeping its own collision thickness and friction, and the
+    for every clothing asset (ChaosClothConfig.h:234) unless the profile measured it off (dyn_behaviours.cloth_ccd), each keeping its own collision thickness and friction, and the
     solver's substeps per frame: UHeroDynamicsTools, since UChaosClothConfig is not readable from Python. Without it
     the dress crossed a thigh between steps at a run, stayed trapped inside it, and jittered out only after the
     stop."""
-    import dyn_contact
-    substeps = dyn_contact.SUBSTEPS if _cfg.get('cloth_substeps') is None else _cfg['cloth_substeps']   # 0: the assets' own
-    got = json.loads(unreal.HeroDynamicsTools.set_cloth_collision(mesh, True, substeps))
+    bh = importlib.reload(importlib.import_module('dyn_behaviours'))
+    # the hero's own (secondary.cloth_collision.substeps, else dyn_contact.SUBSTEPS); config 'cloth_substeps' sweeps it,
+    # 0: the assets' own
+    substeps = bh.cloth_substeps(HERO['profile']) if _cfg.get('cloth_substeps') is None else _cfg['cloth_substeps']
+    ccd = bh.cloth_ccd(HERO['profile'])   # the profile's choice
+    got = json.loads(unreal.HeroDynamicsTools.set_cloth_collision(mesh, ccd, substeps))
     if not got.get('ok'):
         raise RuntimeError('%s: cloth collision not set: %s' % (HERO['rig'], got.get('error')))
-    return dict({k: got[k] for k in ('substeps', 'assets')}, garment=_garment(mesh, list(got['assets'])))
+    g = _garment(mesh, got['assets'])
+    # the belt's flare (secondary.belt_flare): a render-only offset of its vertices, the same as the review's; a plate
+    # turn (secondary.plate_turn) sets its own flare instead and offsets the garment edge under the plate
+    cb = importlib.reload(importlib.import_module('cloth_belt'))
+    turn = cb.plate_turn(HERO['profile'])
+    offsets = _mt.apply_offsets(mesh, cb.turn_flare(turn) if turn else bh.belt_flare(HERO['profile']), HERO['rig'])
+    turned = _mt.apply_turn(mesh, cb.turn_spec(turn, 'profile'), HERO['rig']) if turn else None
+    # the plate yielding to the thighs (secondary.plate_yield): its angle rungs, drawn from the pose every sample
+    yielded = None
+    if turn and cb.plate_yield(HERO['profile']):
+        rec = cb.load(HERO['rig'])
+        if rec is None:
+            raise RuntimeError('%s: the plate yield needs the belt record (cloth_belt.py --hero %s)'
+                               % (HERO['rig'], HERO['rig']))
+        spec = cb.yield_spec(rec, HERO['profile'])
+        yielded = _mt.apply_yield(mesh, spec, HERO['rig'])
+        yielded['first'] = _mt.yield_tick(mesh, spec, None, HERO['rig'])     # the frame after set-up: the pose's angle
+        _KDD.setdefault('yield', {})[mesh.get_path_name()] = spec
+    # what was sent: the garment's values over the asset's (the report's friction is the asset's own, read before it)
+    return dict(importlib.import_module('dyn_behaviours').applied_cloth(got['assets'], g, ccd, got.get('substeps'), None),
+                garment=g, offsets=offsets, **({'turn': turned} if turn else {}),
+                **({'yield': yielded} if yielded else {}))
 
 
 def _garment(mesh, assets):
     """The hero's garment settings (dyn_behaviours.garment; config 'garment' overrides them for a sweep) on every
     clothing asset, through its interactors; returns what was set."""
     g = importlib.reload(importlib.import_module('dyn_behaviours')).garment(HERO['profile'], _cfg.get('garment'))
-    sim = mesh.get_clothing_simulation_interactor()
-    if 'iterations' in g:
-        sim.set_num_iterations(int(g['iterations']))
-    if 'max_iterations' in g:
-        sim.set_max_num_iterations(int(g['max_iterations']))
-    for name in (assets if 'damping' in g or 'linear_velocity_scale' in g else ()):   # garment() keeps groups whole
-        cloth = sim.get_clothing_interactor(name)
-        if cloth is None:
-            raise RuntimeError('%s: no clothing interactor for %s' % (HERO['rig'], name))
-        if 'damping' in g:
-            cloth.set_damping(float(g['damping']), float(g['local_damping']))
-        if 'linear_velocity_scale' in g:
-            v = float(g['linear_velocity_scale'])
-            cloth.set_velocity_scale(unreal.Vector(v, v, v), float(g['angular_velocity_scale']),
-                                     float(g['fictitious_angular_scale']))
-    return g
+    return _mt.apply_garment(mesh, assets, g, HERO['rig'])
 
 
 def _heat_begin():

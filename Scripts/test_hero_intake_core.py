@@ -101,7 +101,9 @@ def test_chains_rooted_subgraph_preset_and_exclusions():
     pairs[i:i + 1] = [('neck_02', 'neck_01'), ('head', 'neck_02')]
     skel = _skel(pairs)
     roles, _ = core.classify_roles(skel)
-    chains, unclassified, single = core.discover_chains(skel, roles, _weights(skel))
+    w = _weights(skel)
+    w['gear_01'] = w['gear_02'] = core.ACCESSORY_MAX_VERTS      # too heavy to be an accessory
+    chains, unclassified, single = core.discover_chains(skel, roles, w)
     by_root = {c['root']: c for c in chains}
     # a tail hanging from the weapon in the hand is in (held-prop rule); the weapon bone itself and the jaw are out
     assert set(by_root) == {'cape_01', 'hair_01', 'weapon_tail_01'}
@@ -171,7 +173,9 @@ def test_flaps_with_a_preset_become_parts_and_head_feathers_are_admitted():
     pairs = _biped() + [('feather_01_l', 'head'), ('hood_l', 'head'), ('gem', 'spine_02'), ('tassel', 'spine_02')]
     skel = _skel(pairs)
     roles, _ = core.classify_roles(skel)
-    chains, _, single = core.discover_chains(skel, roles, _weights(skel))
+    w = _weights(skel)
+    w['gem'] = core.ACCESSORY_MAX_VERTS + 1                                      # too heavy to be an accessory
+    chains, _, single = core.discover_chains(skel, roles, w)
     assert {s['bone'] for s in single} == {'feather_01_l', 'gem', 'tassel'}     # a hood shell under the head stays out
     got = core.parts(chains, skel['parents'], single)
     flaps = {p['id']: p for p in got if p['kind'] == 'flap'}
@@ -202,6 +206,7 @@ def test_chain_needs_weights_and_preset_comes_from_root_only():
     roles, _ = core.classify_roles(skel)
     w = _weights(skel)
     w['skirt_01'] = w['skirt_02'] = core.MIN_CHAIN_VERTS - 1
+    w['extra_pelvis'] = core.ACCESSORY_MAX_VERTS          # an embedded body is heavy, never a small accessory
     chains, unclassified, _ = core.discover_chains(skel, roles, w)
     assert chains == [] and [c['root'] for c in unclassified] == ['extra_pelvis']
 
@@ -224,6 +229,60 @@ def test_baked_motion_flag():
     roles, _ = core.classify_roles(skel)
     chains, _, _ = core.discover_chains(skel, roles, _weights(skel), {'tail_01': 40.0, 'tail_02': 2.0})
     assert chains[0]['baked'] and chains[0]['baked_deg'] == 40.0
+
+
+def test_small_unnamed_parts_are_accessories_heavy_animated_or_tissue_ones_are_not():
+    """#108: a part no preset token names is an accessory candidate when it is small (a mass proxy), unanimated and not
+    body tissue; a name token always wins; the fit decides later whether it hangs free (test_collider_autofit)."""
+    pairs = _biped() + [('charm_01', 'spine_02'), ('charm_02', 'charm_01'), ('box', 'pelvis'), ('toy_head', 'spine_02'),
+                        ('toy_zip', 'toy_head'), ('wing', 'spine_02'), ('muscle_pec_l', 'spine_02'),
+                        ('fin_01', 'spine_02'), ('fin_02', 'fin_01'), ('cape_01', 'spine_02'), ('cape_02', 'cape_01')]
+    skel = _skel(pairs)
+    roles, _ = core.classify_roles(skel)
+    w = _weights(skel, 60)
+    w['toy_head'] = 2459
+    motion = {'wing': 0.0, 'fin_01': 38.2, 'fin_02': 0.0, 'charm_01': 0.02}
+    chains, unclassified, single = core.discover_chains(skel, roles, w, motion)
+    preset = {c['root']: c['preset'] for c in chains + unclassified}
+    preset.update({s['bone']: s['preset'] for s in single})
+    assert preset == {'charm_01': 'accessory', 'box': 'accessory', 'wing': 'accessory', 'cape_01': 'cloth',
+                      'toy_head': None,            # 2507 vertices: bulky, kept on its pose
+                      'muscle_pec_l': None,        # body tissue deforms the skin, whatever its geometry
+                      'fin_01': None}              # animated in the stock clips: driven, not hanging
+    assert [c['root'] for c in unclassified] == ['toy_head', 'fin_01']
+    got = {p['id']: p for p in core.parts(chains, skel['parents'], single)}
+    assert got['box']['kind'] == 'flap' and got['charm_01']['kind'] == 'chain' and 'muscle_pec_l' not in got
+
+
+def _recorded(rig):
+    with open(os.path.join(REPO, 'HeroProfiles', rig + '.json')) as f:
+        return json.load(f)
+
+
+def _unnamed(doc):
+    """Every part of a profile no name token classifies (before or after the accessory rule), with what the rule needs:
+    (bones, vertices, stock motion: the chains record theirs; the flaps of these bodies were sampled at 0)."""
+    out = {f['bone']: ([f['bone']], f['verts'], None) for f in doc['single_bone_flaps']
+           if not core.preset_of(f['bone'])}
+    out.update({c['root']: (c['bones'], c['verts'], c['baked_deg']) for c in doc['chains'] + doc['chains_unclassified']
+                if not core.preset_of(c['root'])})
+    return out
+
+
+def test_the_accessory_rule_on_the_recorded_bodies():
+    """The rule on the profiles' recorded parts: the dancer's small accessories become candidates and her toy's head
+    does not; the two bodies already tuned gain nothing and every part they simulate keeps its name's preset."""
+    got = {b: core.accessory_of(*v) for b, v in _unnamed(_recorded('ParagonPhase')).items()}
+    assert got == {b: 'accessory' for b in (
+        'heart_box', 'necklass_long', 'pendant', 'teddy_bear_l_arm', 'teddy_bear_l_leg', 'teddy_bear_l_wing',
+        'teddy_bear_r_arm', 'teddy_bear_r_leg', 'teddy_bear_zipper_body', 'laces_l', 'laces_r', 'zipper_l', 'zipper_r',
+        'hoody_pullstring_l_01', 'hoody_pullstring_r_01')} | {'teddy_bear_head': None}
+    for rig in ('ParagonAurora', 'ParagonGrux'):
+        doc = _recorded(rig)
+        assert {b: core.accessory_of(*v) for b, v in _unnamed(doc).items()} == {b: None for b in _unnamed(doc)}
+        assert all(core.preset_of(p['root']) == p['preset'] for p in doc['secondary']['parts'])
+    assert set(_unnamed(_recorded('ParagonGrux'))) == {'muscle_gut', 'muscle_pec_l', 'muscle_pec_r', 'scapula_l',
+                                                       'scapula_r'}            # body tissue, by name
 
 
 def _facts():
@@ -269,6 +328,95 @@ def test_second_body_is_reported():
         m['hierarchy'] = _skel(_biped() + [('rider_pelvis', 'spine_02'), ('rider_spine', 'rider_pelvis')])
     doc = core.profile('Pack', f, {'/Game/Pack/ABP': '[AnimGraphNode_Root]'})
     assert doc['other_bodies'] == ['rider_pelvis'] and doc['roles']['pelvis'] == 'pelvis'
+
+
+def _sim(parts, reasons=(), **extra):
+    """A profile reduced to what parts_change reads: its simulated parts (id: preset) and its reasons."""
+    return dict(extra, secondary={'parts': [{'id': i, 'root': i, 'preset': p} for i, p in parts.items()]},
+                reasons=list(reasons))
+
+
+def test_parts_change_names_what_a_re_intake_adds_or_removes_and_why():
+    """#116: a re-intake that changes WHICH parts a body simulates says so, part by part, with the reason."""
+    old = _sim({'cape_01': 'cloth', 'charm': 'accessory'},
+               chains_unclassified=[{'root': 'box', 'preset': None}],
+               single_bone_flaps=[{'bone': 'pendant', 'preset': None}],
+               reasons=['flap charm_02 not simulated: does not hang below its pivot'])
+    assert core.parts_change(old, old) == {'added': [], 'removed': []}
+    assert core.parts_change(old, json.loads(json.dumps(old))) == {'added': [], 'removed': []}
+    new = _sim({'cape_01': 'cloth', 'box': 'accessory', 'pendant': 'accessory', 'charm_02': 'accessory'},
+               reasons=['flap charm not simulated: not a piece of its own (90 of 200 vertices its own)'])
+    assert core.parts_change(old, new) == {
+        'added': [{'id': 'box', 'preset': 'accessory', 'was': 'unclassified (no preset)'},
+                  {'id': 'charm_02', 'preset': 'accessory',
+                   'was': 'flap charm_02 not simulated: does not hang below its pivot'},
+                  {'id': 'pendant', 'preset': 'accessory', 'was': 'a single-bone flap with no preset'}],
+        'removed': [{'id': 'charm', 'preset': 'accessory',
+                     'now': 'flap charm not simulated: not a piece of its own (90 of 200 vertices its own)'}]}
+    # a part the old profile never listed, and one the new intake no longer finds
+    got = core.parts_change(_sim({'tail_01': 'cloth'}), _sim({'wing': 'accessory'}))
+    assert got == {'added': [{'id': 'wing', 'preset': 'accessory', 'was': 'not found by the previous intake'}],
+                   'removed': [{'id': 'tail_01', 'preset': 'cloth', 'now': 'not found by this intake'}]}
+    # a rejected re-intake (no parts at all) removes every part, and says why
+    rejected = {'status': 'rejected', 'reasons': ['no skeletal mesh under the root']}
+    assert core.parts_change(_sim({'tail_01': 'cloth'}), rejected)['removed'] == [
+        {'id': 'tail_01', 'preset': 'cloth', 'now': 'not found by this intake (profile rejected: '
+                                                    'no skeletal mesh under the root)'}]
+    # a preset change on a part simulated both times is not a change of WHICH parts are simulated
+    assert core.parts_change(_sim({'tail_01': 'cloth'}), _sim({'tail_01': 'hair'})) == {'added': [], 'removed': []}
+
+
+class _FakeClient:
+    """hero_intake's editor calls, answered from memory: the gather writes the given facts; no AnimBP to read."""
+
+    def __init__(self, facts):
+        self.facts = facts
+
+    def run_file(self, path, **env):
+        with open(env['HIG_OUT'], 'w') as f:
+            json.dump(self.facts, f)
+
+
+def _intake_env(tmp_path, monkeypatch, doc):
+    import hero_intake
+    monkeypatch.setattr(hero_intake, 'PROFILES', str(tmp_path))
+    monkeypatch.setattr(hero_intake, 'FACTS', str(tmp_path / 'facts'))
+    monkeypatch.setattr(hero_intake.core, 'profile', lambda rig, facts, graphs, overrides: dict(
+        doc, rig=rig, overrides=overrides, override_count=len(overrides)))
+    return hero_intake
+
+
+def test_re_intake_refuses_to_change_the_simulated_parts_unless_accepted(tmp_path, monkeypatch, capsys):
+    """#116: a first intake writes; a re-intake with the same simulated parts writes; one that would add or remove a
+    simulated part prints them and leaves the profile as it was, unless --accept-parts."""
+    facts = {'skeletal_meshes': [], 'anim_blueprints': []}
+    first = _sim({'cape_01': 'cloth'}, status='rejected')       # rejected: intake runs no collider fit
+    hi = _intake_env(tmp_path, monkeypatch, first)
+    path = tmp_path / 'Pack.json'
+    assert hi.intake('/Game/Pack', _FakeClient(facts))[1] == 'new'
+    written = path.read_text()
+    hi = _intake_env(tmp_path, monkeypatch, dict(first, reasons=['a new reason']))
+    assert hi.intake('/Game/Pack', _FakeClient(facts))[1] == 'changed'      # same parts: written
+    written = path.read_text()
+    assert 'a new reason' in written
+    hi = _intake_env(tmp_path, monkeypatch, _sim({'cape_01': 'cloth', 'box': 'accessory'}, status='rejected'))
+    assert hi.intake('/Game/Pack', _FakeClient(facts))[1] == 'refused'
+    assert path.read_text() == written                                   # untouched
+    out = capsys.readouterr().out
+    assert 'HERO_INTAKE_PARTS' in out and '"box"' in out and '--accept-parts' in out
+    assert hi.intake('/Game/Pack', _FakeClient(facts), accept_parts=True)[1] == 'changed'
+    assert '"box"' in path.read_text()
+
+
+def test_intake_arguments():
+    import hero_intake
+    assert hero_intake.arguments(['/Game/A', '--accept-parts', '/Game/B']) == (['/Game/A', '/Game/B'], True, False)
+    assert hero_intake.arguments(['/Game/A']) == (['/Game/A'], False, False)
+    assert hero_intake.arguments(['/Game/A', '--accept-twist']) == (['/Game/A'], False, True)
+    with pytest.raises(SystemExit):
+        hero_intake.arguments(['/Game/A', '--accept'])
+    with pytest.raises(SystemExit):
+        hero_intake.arguments(['--accept-parts'])
 
 
 KHAIMERA_FACTS = os.path.join(REPO, 'Saved', 'MotionTerminalTests', 'intake', 'ParagonKhaimera_facts.json')
@@ -356,3 +504,47 @@ def test_the_dynamics_check_sees_an_embedded_name(tmp_path):
     assert 'TestHero' in code and 'Docstring' not in code and 'comment' not in code
     src.write_text("TESTHERO_MESH = '/Game/X'\nmesh = '/Game/X/CR_MT_testheroDynamics'\n")
     assert _executable_text(str(src)).lower().count('testhero') == 2
+
+
+# ---------------------------------------------------------------- what other tools wrote: carried through a re-intake
+INTAKE_CODE = ('hero_intake.py', 'hero_intake_core.py', 'hero_intake_fit.py', 'collider_autofit.py')  # the intake's run
+_TOOL_WRITE = re.compile(r"""(?:\bsec|\['secondary'\]|setdefault\('secondary', \{\}\))\[['"](\w+)['"]\]\s*=(?!=)""")
+
+
+def _tool_written_secondary_keys():
+    """Every secondary.<key> a script other than the intake assigns (sec['x'] = ..., prof['secondary']['x'] = ...)."""
+    keys = {}
+    for path in glob.glob(os.path.join(HERE, '*.py')):
+        name = os.path.basename(path)
+        if name.startswith('test_') or name in INTAKE_CODE:
+            continue
+        with open(path, encoding='utf-8') as f:
+            for k in _TOOL_WRITE.findall(f.read()):
+                keys.setdefault(k, set()).add(name)
+    return keys
+
+
+def test_every_block_a_tool_writes_under_secondary_is_carried_not_owned_by_the_intake():
+    keys = _tool_written_secondary_keys()
+    # the scan finds the writers this was built for (a scan that finds nothing proves nothing)
+    assert {'strap_cloth', 'cloth_falloff', 'plate_turn', 'plate_yield', 'belt_flare', 'cloth_paint'} <= set(keys)
+    owned = sorted(k for k in keys if k in core.INTAKE_SECONDARY)
+    assert not owned, 'the intake would drop what these tools write: %s' % {k: sorted(keys[k]) for k in owned}
+
+
+def test_a_tool_owned_block_survives_a_re_intake_with_its_override_on_top():
+    old = {'secondary': {'parts': [{'root': 'gone'}], 'behaviours': {'cape': 'stale'},
+                         'strap_cloth': {'assets': ['a'], 'cloth_ride': {'push_free': True}, 'n': 1},
+                         'cloth_falloff': {'assets': {'a': 0.5}}}}
+    doc = {'secondary': {'parts': [{'root': 'cape'}],
+                         # what _apply_overrides set: 'secondary.strap_cloth.cloth_ride', so not the whole block
+                         'strap_cloth': {'cloth_ride': {'push_free': False}}}}
+    carried = core.carry_tool_blocks(old, doc)
+    assert carried == ['cloth_falloff', 'strap_cloth']
+    assert doc['secondary']['cloth_falloff'] == {'assets': {'a': 0.5}}
+    assert doc['secondary']['strap_cloth'] == {'assets': ['a'], 'cloth_ride': {'push_free': False}, 'n': 1}  # the override wins
+    assert doc['secondary']['parts'] == [{'root': 'cape'}] and 'behaviours' not in doc['secondary']   # the intake's own
+    doc['secondary']['cloth_falloff']['assets']['a'] = 0.9
+    assert old['secondary']['cloth_falloff']['assets']['a'] == 0.5                  # a copy, not a shared object
+    assert core.carry_tool_blocks(old, doc) == [] and doc['secondary']['cloth_falloff']['assets']['a'] == 0.9
+    assert core.carry_tool_blocks(None, {}) == []

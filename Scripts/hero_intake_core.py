@@ -9,7 +9,10 @@ counted in the profile; and the chain and role classifier.
   discover_chains(...)      secondary-motion chains: rooted subgraphs of weighted, non-body bones
   profile(facts, ...)       the whole HeroProfiles/<rig>.json document, deterministic (no timestamps), so a
                             second run is a byte-identical no-op
+  parts_change(old, new)    which simulated parts a re-intake adds or removes, and why (hero_intake.py refuses to
+                            write such a change without --accept-parts)
 """
+import copy
 import re
 
 import collider_autofit
@@ -180,8 +183,9 @@ _ANATOMY = _FINGERS | {'jaw', 'eye', 'eyes', 'eyelid', 'lid', 'brow', 'lip', 'li
                        'chin', 'mouth'}
 _PROPS = {'weapon', 'prop', 'gun', 'sword', 'shield', 'axe', 'blade', 'bow', 'staff', 'spear', 'hammer', 'mace',
           'club', 'dagger', 'knife', 'scythe', 'lance', 'polearm', 'rifle', 'pistol'}
-# Name tokens pick the preset. A chain with no preset token
-# is reported as unclassified, never simulated by default: a mechanical part skinned like cloth must not flop.
+# Name tokens pick the preset. A part with no preset token is reported as unclassified, never simulated by default (a
+# mechanical part skinned like cloth must not flop), unless it is a small accessory (accessory_of below) that the fit
+# then finds hanging free.
 PRESETS = [
     ('hair', {'hair', 'ponytail', 'braid', 'pigtail', 'bang', 'bangs', 'dread', 'dreads', 'mane'}),
     ('tail', {'tail'}),
@@ -203,6 +207,31 @@ def preset_of(name):
     return None
 
 
+# ACCESSORIES (#108): a part no preset token names (a pendant, a box at the belt, a toy's limbs, pull-strings) is a
+# candidate accessory when it is small, unanimated and not body tissue. Small: it moves at most ACCESSORY_MAX_VERTS
+# LOD0 vertices, a mass proxy (measured: the largest small parts seen are 577 on a pendant and 659 on an untagged back
+# ornament; a plush toy's head is 2507, a whole second body 19097). Unanimated: its stock motion is at most BAKED_DEG
+# (an animated helper is driven, not hanging). Body tissue: a muscle or shoulder-blade helper deforms the body's own
+# skin and may carry vertices only it moves, so only its name tells it apart. A candidate is simulated only if the
+# collider fit then finds it a piece of its own that hangs below its pivot (dynamics_behaviours.json `hangs_free`,
+# collider_autofit.build); otherwise it is reported, never moved. A part over the limit is reported unclassified.
+ACCESSORY = 'accessory'
+ACCESSORY_MAX_VERTS = 1000
+_BODY_TISSUE = _ANATOMY | {'muscle', 'muscles', 'scapula', 'pec', 'pecs', 'pectoral', 'bicep', 'biceps', 'tricep',
+                           'triceps', 'deltoid', 'lat', 'lats', 'trap', 'traps', 'gut', 'abs', 'rib', 'ribs'}
+
+
+def accessory_of(bones, verts, baked_deg):
+    """ACCESSORY for a part (its bones, its LOD0 vertex count, its largest stock rotation in degrees or None when
+    unsampled) that no preset token names, when it is small, unanimated and no bone of it is named as body tissue;
+    else None."""
+    if any(set(tokens(b)) & _BODY_TISSUE for b in bones):
+        return None
+    if verts > ACCESSORY_MAX_VERTS or (baked_deg is not None and baked_deg > BAKED_DEG):
+        return None
+    return ACCESSORY
+
+
 def discover_chains(skel, roles, weighted, motion=None):
     """weighted = {bone: LOD0 vertex count} on the primary mesh; motion = {bone: max stock rotation from ref, deg}.
     A candidate is a bone that is not a body role nor an ancestor of one (a chain never carries the body), not denied
@@ -210,6 +239,7 @@ def discover_chains(skel, roles, weighted, motion=None):
     held props), not above the pelvis, not under the head unless its preset is hair, and moves >= MIN_CHAIN_VERTS
     vertices. A chain is a candidate whose parent is not one, with ALL its descendants (the engine spawns the rooted
     subgraph, RigDynamicsExecutionHelpers.cpp:169-182), and needs at least two bones to swing.
+    A part's preset is its root's name token, else ACCESSORY when accessory_of admits it.
     Returns (chains with a preset, chains without one, single-bone flaps)."""
     bones, parents = skel['bones'], skel['parents']
     body = role_bones(roles)
@@ -264,7 +294,9 @@ def discover_chains(skel, roles, weighted, motion=None):
             # particle (RigDynamicsSolver.cpp:301-306). Readback orients a bone from its child particles (the readback
             # loop from RigDynamicsSolver.cpp:826), so a childless flap gets no simulated rotation. Reported, so the dynamics build can add a
             # tip particle or route it elsewhere.
-            single.append({'bone': root, 'preset': preset_of(root), 'verts': weighted.get(root, 0)})
+            verts = weighted.get(root, 0)
+            single.append({'bone': root, 'verts': verts, 'preset': preset_of(root) or accessory_of(
+                [root], verts, (motion or {}).get(root, 0.0) if motion else None)})
             continue
         preset = preset_of(root)    # the root's own name only: a ponytail deep inside an embedded second body must
         #                             not make that whole body 'hair' (feathers under a 'loin_cloth' root still ride in)
@@ -273,7 +305,8 @@ def discover_chains(skel, roles, weighted, motion=None):
                  'mixed': sorted(b for b in sub if b not in cset and set(tokens(b)) & _DENY),
                  'baked_deg': round(max((motion or {}).get(b, 0.0) for b in sub), 1) if motion else None}
         entry['baked'] = entry['baked_deg'] is not None and entry['baked_deg'] > BAKED_DEG
-        (chains if preset else unclassified).append(entry)
+        entry['preset'] = preset or accessory_of(sub, entry['verts'], entry['baked_deg'])
+        (chains if entry['preset'] else unclassified).append(entry)
     return chains, unclassified, single
 
 
@@ -291,6 +324,30 @@ def held_props(skel, roles, weighted):
         if hand:
             out.append({'bone': b, 'hand': hand, 'verts': weighted[b]})
     return out
+
+
+PROP_CAPSULE_KEYS = ('a_local', 'b_local', 'radius_cm', 'radius_max_cm', 'length_cm', 'radii_cm', 'samples')
+PROP_SECTION_KEYS = ('width_cm', 'thickness_cm', 'width_axis_local')
+
+
+def attach_prop_capsules(doc, fit):
+    """Each held prop's extent from the collider fit (hero_intake_fit 'props'), as held_props[i]['capsule']: the
+    capsule along its own vertices' principal axis, ends in the prop bone's local space (a_local, b_local), radii_cm
+    (the radius at each station from a to b, evenly spaced: a head wider than its haft), the summary radius (the
+    90th percentile from the axis over the whole prop) and radius_max_cm, length_cm, samples. A prop the fit found too few
+    vertices for gets none, and a reason. With the fit's per-station cross-sections (#75: width and thickness, the
+    width axis in the prop bone's frame) the capsule carries them as sections, one per radius; a fit from before
+    them gives none (round stations)."""
+    for p in doc.get('held_props') or []:
+        m = (fit.get('props') or {}).get(p['bone'])
+        if m and all(m.get(k) is not None for k in PROP_CAPSULE_KEYS):
+            p['capsule'] = {k: m[k] for k in PROP_CAPSULE_KEYS}
+            if m.get('sections') and len(m['sections']) == len(m['radii_cm']):
+                p['capsule']['sections'] = [{k: s[k] for k in PROP_SECTION_KEYS} for s in m['sections']]
+        else:
+            doc.setdefault('reasons', []).append('held prop %s: no capsule fitted (%s vertices)'
+                                                 % (p['bone'], (m or {}).get('samples')))
+    return doc
 
 
 # ---------------------------------------------------------------- secondary-motion parts
@@ -397,6 +454,74 @@ def _apply_overrides(doc, overrides):
     doc['overrides'] = overrides
     doc['override_count'] = len(overrides)
     return doc
+
+
+# TOOL-OWNED BLOCKS. The intake builds a profile from scratch; under `secondary` it writes only INTAKE_SECONDARY
+# (and whatever a counted override sets). Every other secondary.<key> is written by a tool after the intake
+# (strap_cloth.py: strap_cloth; cloth_falloff.py: cloth_falloff; cloth_belt.py: plate_turn, plate_yield, belt_flare;
+# cloth_repaint.py: cloth_paint; cloth_room.py: cloth_room, test_hero_intake_core greps the writers), and a re-intake
+# dropped them (a planned round-28 re-intake would have lost 200 strap-cloth and falloff values). They are carried.
+# Not carried: 'parts' (the intake derives it) and 'behaviours' (set only by counted overrides, so a dropped override
+# takes its value with it).
+INTAKE_SECONDARY = ('parts', 'behaviours')
+
+
+def _under(base, top):
+    """base with top laid over it: dicts merged key by key, anything else top's."""
+    if not (isinstance(base, dict) and isinstance(top, dict)):
+        return copy.deepcopy(top)
+    out = copy.deepcopy(base)
+    for k, v in top.items():
+        out[k] = _under(base.get(k), v) if k in base else copy.deepcopy(v)
+    return out
+
+
+def carry_tool_blocks(old, doc):
+    """Every secondary.<key> of `old` (the profile on disk) the intake does not own (INTAKE_SECONDARY), carried into
+    the regenerated `doc` as it was, with what doc already holds there (a counted override into the block, such as
+    secondary.strap_cloth.cloth_ride) laid over it: the override still wins. Returns the keys whose value changed."""
+    have = (old or {}).get('secondary') or {}
+    sec = doc.get('secondary') or {}
+    carried = []
+    for k in sorted(have):
+        if k in INTAKE_SECONDARY:
+            continue
+        merged = _under(have[k], sec[k]) if k in sec else copy.deepcopy(have[k])
+        if k not in sec or merged != sec[k]:
+            doc.setdefault('secondary', {})[k] = merged
+            carried.append(k)
+    return carried
+
+
+def _reason_for(doc, part):
+    """The first of doc's reasons that names `part` as a word (the collider build's 'flap <id> not simulated: ...')."""
+    word = re.compile(r'(^|\s)%s(\s|:|$)' % re.escape(part))
+    return next((r for r in doc.get('reasons') or [] if word.search(r)), None)
+
+
+def parts_change(old, new):
+    """#116: what a re-intake changes in WHICH parts a body simulates (secondary.parts after the collider build, by id),
+    old: the profile on disk, new: the regenerated one. A preset or behaviour change on a part simulated both times is
+    not counted. {'added': [{'id', 'preset', 'was'}], 'removed': [{'id', 'preset', 'now'}]}, each sorted by id: 'was'
+    is what the old profile said of an added part, 'now' why the new one does not simulate a removed part."""
+    def sim(doc):
+        return {p.get('id', p['root']): p for p in (doc.get('secondary') or {}).get('parts') or []}
+
+    before, after = sim(old), sim(new)
+    unclassified = {c['root'] for c in old.get('chains_unclassified') or [] if not c.get('preset')}
+    no_preset = {f['bone'] for f in old.get('single_bone_flaps') or [] if not f.get('preset')}
+    added = []
+    for i in sorted(set(after) - set(before)):
+        was = _reason_for(old, i) or ('unclassified (no preset)' if i in unclassified else
+                                      'a single-bone flap with no preset' if i in no_preset else
+                                      'not found by the previous intake')
+        added.append({'id': i, 'preset': after[i].get('preset'), 'was': was})
+    removed = []
+    for i in sorted(set(before) - set(after)):
+        now = _reason_for(new, i) or 'not found by this intake' + (
+            ' (profile rejected: %s)' % '; '.join(new.get('reasons') or []) if new.get('status') == 'rejected' else '')
+        removed.append({'id': i, 'preset': before[i].get('preset'), 'now': now})
+    return {'added': added, 'removed': removed}
 
 
 def profile(rig, facts, graphs, overrides=None):

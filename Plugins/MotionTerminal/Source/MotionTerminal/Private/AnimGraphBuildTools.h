@@ -27,4 +27,14 @@ public:
 	    Refuses one that is not in memory or not compiled. Returns JSON {"ok", "path", "saved"}. */
 	UFUNCTION(meta = (AICallable, AIAccessMode = "Write"))
 	static FString SaveAnimBlueprint(const FString& AssetPath);
+
+	/** Sets one property on the one node of NodeClass ("/Script/Module.AnimGraphNode_X") anywhere in the Animation
+	    Blueprint at AssetPath, through the same path BuildAnimBlueprint sets properties (the details panel's
+	    notifications, so a Control Rig node rebuilds its variable table), then compiles it. Refuses when the class
+	    matches no node or more than one. PropertyPath is a path into the node's anim node struct, ExportText the
+	    value as engine export text. It is NOT saved: describe it, then SaveAnimBlueprint. Returns JSON {"ok", "path",
+	    "node", "saved": false, "warnings"} or {"ok": false, "error"}. */
+	UFUNCTION(meta = (AICallable, AIAccessMode = "Write"))
+	static FString SetAnimNodeProperty(const FString& AssetPath, const FString& NodeClass, const FString& PropertyPath,
+		const FString& ExportText);
 };

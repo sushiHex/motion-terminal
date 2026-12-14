@@ -51,6 +51,10 @@ namespace
 				for (const TPair<FString, FString>& P : Bindings) { BindObj->SetStringField(P.Key, P.Value); }
 				Obj->SetObjectField(TEXT("bindings"), BindObj);
 			}
+			// schemaVersion 3: which rig a Control Rig node runs. Swapping the rig keeps the node's class,
+			// title and bindings, so without this a rig swap was invisible to the golden diff.
+			FString Rig;
+			if (MotionTerminal::GetNodeControlRigReference(*AnimNode, Rig)) { Obj->SetStringField(TEXT("rig"), Rig); }
 		}
 		if (const UAnimStateTransitionNode* Trans = Cast<UAnimStateTransitionNode>(&Node))
 		{
@@ -160,12 +164,34 @@ namespace MotionTerminal
 		}
 	}
 
+	bool GetNodeControlRigReference(const UAnimGraphNode_Base& Node, FString& OutRig)
+	{
+		// Reflection, not the ControlRig module: the anim node struct's "ControlRigAssetReference"
+		// (FControlRigAssetStrongReference, UE 5.8+) exported as text, e.g.
+		// (BlueprintRigClass="/Game/MT/CR_MT_FootIK.CR_MT_FootIK_C",ControlRigAsset=None).
+		static const FName ReferenceName(TEXT("ControlRigAssetReference"));
+		const FStructProperty* NodeProp = Node.GetFNodeProperty();
+		const FProperty* RefProp = NodeProp ? NodeProp->Struct->FindPropertyByName(ReferenceName) : nullptr;
+		if (!RefProp)
+		{
+			// The plain Control Rig node must carry it; any other node without it is simply not a rig node.
+			if (Node.GetClass()->GetName() == TEXT("AnimGraphNode_ControlRig"))
+			{
+				LayoutMoved(Node, TEXT("no 'ControlRigAssetReference' on the anim node struct"));
+			}
+			return false;
+		}
+		const void* NodeStruct = NodeProp->ContainerPtrToValuePtr<void>(&Node);
+		RefProp->ExportTextItem_Direct(OutRig, RefProp->ContainerPtrToValuePtr<void>(NodeStruct), nullptr, nullptr, PPF_None);
+		return true;
+	}
+
 	TSharedRef<FJsonObject> BuildTopologyJson(const UAnimBlueprint& AnimBP)
 	{
 		TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 		// First field: format version, so a future baseline reader can detect/migrate schema
 		// changes. Bump when the serialized topology shape changes.
-		Root->SetNumberField(TEXT("schemaVersion"), 2);
+		Root->SetNumberField(TEXT("schemaVersion"), 3);
 		Root->SetStringField(TEXT("animBlueprint"), AnimBP.GetPathName());
 		Root->SetStringField(TEXT("targetSkeleton"),
 			AnimBP.TargetSkeleton ? AnimBP.TargetSkeleton->GetPathName() : TEXT("None"));

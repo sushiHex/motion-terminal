@@ -23,12 +23,12 @@ page. A hero re-released replaces only its own entry.
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import quiet_subprocess  # noqa: E402
 import dyn_hero  # noqa: E402
 import hero_onboard  # noqa: E402
 import hit_reaction_analyze  # noqa: E402
@@ -105,8 +105,8 @@ def take_problems(rec, written, started, frame_names, matrix=None):
 def poster(mp4, frame, out):
     if os.path.exists(out):
         os.remove(out)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', mp4, '-vf', 'select=eq(n\\,%d)' % frame,
-                    '-frames:v', '1', '-q:v', '3', out], check=True)
+    quiet_subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', mp4, '-vf', 'select=eq(n\\,%d)' % frame,
+                          '-frames:v', '1', '-q:v', '3', out], check=True)
     if not (os.path.exists(out) and os.path.getsize(out)):     # ffmpeg exits 0 on a frame past the end
         raise RuntimeError('no poster at frame %d of %s' % (frame, mp4))
     return out
@@ -150,10 +150,10 @@ def clip(frames_dir, first, last, out, crop=None):
     import dyn_render
     names = sorted(f for f in os.listdir(frames_dir) if f.startswith('frame_') and f.endswith('.png'))
     start = int(re.search(r'(\d+)', names[first]).group(1))
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-start_number', str(start),
-                    '-i', os.path.join(frames_dir, 'frame_%04d.png'), '-frames:v', str(last - first + 1),
-                    '-vf', crop or 'scale=%s:flags=lanczos' % dyn_render.DELIVERY, '-c:v', 'libx264',
-                    '-pix_fmt', 'yuv420p', '-crf', '16', out], check=True)
+    quiet_subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-start_number', str(start),
+                          '-i', os.path.join(frames_dir, 'frame_%04d.png'), '-frames:v', str(last - first + 1),
+                          '-vf', crop or 'scale=%s:flags=lanczos' % dyn_render.DELIVERY, '-c:v', 'libx264',
+                          '-pix_fmt', 'yuv420p', '-crf', '16', out], check=True)
     return out
 
 
@@ -344,8 +344,8 @@ def release(rig, resolution=None):
     import editor_session
     editor_session.yield_cpu()      # its cuts and encodes yield to the desktop, as the editor does
     started = time.time()
-    commit = subprocess.run(['git', '-C', REPO, 'describe', '--always', '--dirty'], capture_output=True, text=True,
-                            check=True).stdout.strip()
+    commit = quiet_subprocess.run(['git', '-C', REPO, 'describe', '--always', '--dirty'], capture_output=True,
+                                  text=True, check=True).stdout.strip()
     entry = {'started': time.strftime('%Y-%m-%dT%H:%M:%S'), 'commit': commit, 'generator': generator(),
              'status': 'RUNNING'}
     _record(rig, entry)

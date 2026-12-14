@@ -58,6 +58,12 @@ AnimInstance introspection; stat sampling; and FBX import-scale tools. See the [
 | **Off-hand IK** | Hand to rifle foregrip: 10.43 cm with IK off, 1.34 cm with it on, measured in the render (`Plugins/MotionTerminal/Tests/render_evidence.json`). |
 | **UE 5.8 to 5.9 upgrade** | Aurora's hair trail dropped by up to 42% on 5.9. After the fix, the gate passes 67 of 67 checks, and every value equals the 5.8 baseline. |
 
+| CMU walk | CMU Charleston |
+|:--:|:--:|
+| ![Aurora, Grux and Phase in mid-stride on one CMU walk take](docs/images/walk.png) | ![Aurora, Grux and Phase on the kick of one CMU Charleston take](docs/images/charleston.png) |
+
+<sub>One mocap take per clip, retargeted onto three heroes with different skeletons and proportions.</sub>
+
 ## Three lessons
 
 ### 1. The engine upgrade that changed what "air" means
@@ -95,7 +101,7 @@ catalogued with the runs that produced them in [docs/verification-design.md](doc
 ```
 $ python Scripts/run_verification.py              # topology + golden-diff  -> Tests: 29  Failed: 0
 $ python Scripts/run_verification.py --tier pie   # PIE runtime assertions  -> Tests: 24  Failed: 0
-$ python -m pytest Scripts/ -q                    # host-side tooling       -> 940 passed, 5 skipped
+$ python -m pytest Scripts/ -q                    # host-side tooling       -> 2609 passed, 13 skipped
 ```
 
 On a clean clone, **13 of the 29** default-tier rows and **9 of the 24** pie rows skip with a log line, because
@@ -124,5 +130,5 @@ covers the build, the content, every operation and what a clone can't reproduce.
 ---
 
 <sub>[MIT](LICENSE) for this project's code, docs and authored assets. Unreal Engine content, Paragon and MetaHuman
-assets, and CMU motion data keep their own terms; two committed assets carry Epic-derived data. See
+assets, and CMU motion data keep their own terms; three committed assets carry Epic-derived data. See
 [NOTICE](NOTICE) and the [licence detail](docs/guide.md#licence-detail).</sub>

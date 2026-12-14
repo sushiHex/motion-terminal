@@ -420,3 +420,24 @@ def test_every_editor_action_the_driver_runs_exists_and_nothing_reaches_the_old_
     assert 'MT_RESULT = ACTIONS[_action]' in editor
     # nothing in the editor half deletes: the host's one delete is asset_pipeline.delete_asset
     assert 'delete_asset(' not in editor and "'delete'" not in table and "'load'" not in table
+
+
+def test_an_ik_rig_with_goals_and_solvers_must_read_them_back():
+    goals = [('LeftFootGoal', 'foot_l')]
+    spec = core.ik_rig_spec(RIG, '/Game/X/SK_X', 'pelvis', CHAINS, 'root', goals=goals,
+                            chain_goals={'LeftLeg': 'LeftFootGoal'},
+                            solvers=[{'type': core.LIMB_SOLVER, 'start_bone': 'thigh_l', 'goals': ['LeftFootGoal']}])
+    good = _rig_read(goals=[['LeftFootGoal', 'foot_l']], chain_goals={'LeftLeg': 'LeftFootGoal', 'Spine': None},
+                     solvers=[{'type': core.LIMB_SOLVER, 'start_bone': 'thigh_l', 'goals': ['LeftFootGoal'],
+                               'enabled': True}])
+    assert core.ik_rig_mismatch(spec, good) == []
+    for broken, says in ((dict(good, goals=[]), 'goals'), (dict(good, chain_goals={}), 'chain goals'),
+                         (dict(good, solvers=[dict(good['solvers'][0], start_bone='calf_l')]), 'solvers'),
+                         (dict(good, solvers=[dict(good['solvers'][0], enabled=False)]), 'solvers')):
+        assert any(says in d for d in core.ik_rig_mismatch(spec, broken)), says
+
+
+def test_a_hero_rig_spec_is_unchanged_and_refuses_stray_goals():
+    spec = core.ik_rig_spec(RIG, '/Game/X/SK_X', 'pelvis', CHAINS, 'root')
+    assert set(spec) == {'path', 'mesh', 'pelvis', 'root_motion', 'chains'}     # its digest is what it was
+    assert any('goals' in d for d in core.ik_rig_mismatch(spec, _rig_read(goals=[['G', 'foot_l']])))

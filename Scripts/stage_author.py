@@ -395,14 +395,19 @@ def _require_gitignored_target(level_path):
     FAILS CLOSED: if git cannot be run, or the path is not under /Game, this raises rather than
     assuming the write is safe. An unverifiable safety property is not a safety property.
     """
-    import subprocess
+    import sys
     if not level_path.startswith('/Game/'):
         raise RuntimeError('stage_author: refusing a non-/Game target %r' % level_path)
     umap = _umap_on_disk(level_path)
     repo = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
+    scripts = os.path.join(repo, 'Scripts')          # run by exec in the editor: no __file__ to find it from
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
     try:
-        rc = subprocess.call(['git', 'check-ignore', '--quiet', umap], cwd=repo,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        import quiet_subprocess
+        # in the editor, which has no console: a plain start opens a terminal window for git
+        rc = quiet_subprocess.call(['git', 'check-ignore', '--quiet', umap], cwd=repo,
+                                   stdout=quiet_subprocess.PIPE, stderr=quiet_subprocess.PIPE)
     except Exception as exc:
         raise RuntimeError('stage_author: could not run `git check-ignore` (%s) — failing CLOSED '
                            'rather than assuming %s is safe to write' % (exc, level_path))

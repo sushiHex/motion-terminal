@@ -271,8 +271,10 @@ def hang(p, frames, t0, t1, parts, fwd):
     return out
 
 
-def collider_clearance(p, frames, prof=None, tol=1.0):
+def collider_clearance(p, frames, prof=None, tol=1.0, kinematic=()):
     """Autofit validation: per chain, every simulated (non-root) bone against every collider the chain should respect,
+    (`kinematic`: further bones the simulation does not move, a rigid hub's attachments (dyn_behaviours.spawn_roots):
+    they ride the animation, so their clearance is the animation's and is left out, listed as 'kinematic'),
     each collider rebuilt per frame from its owner's recorded transform. clearance = surface distance - particle radius
     (< 0: inside). Per chain: the minimum clearance, the frames under -tol, the worst time and collider, and how many
     checks ran vs were skipped (missing bone, shape or transform). closest_body: the nearest bone centre to any body
@@ -283,8 +285,12 @@ def collider_clearance(p, frames, prof=None, tol=1.0):
     prof = prof if prof is not None else _profile()
     col = prof.get('colliders', {})
     shapes = {s['name']: s for s in col.get('shapes', []) if 'local' in s}
+    # The hand colliders (collider_autofit.hand_owned) are measured on their own, ungated row ('hands': the least
+    # clearance to them, and where): every other number here measures exactly what it did before they existed.
+    hands = af.hand_owned(col.get('shapes', []))
     body = [s for s in shapes.values() if s.get('role') == 'body']
-    chain_bones = {c['root']: c['bones'][1:] for c in prof.get('chains', [])}
+    kinematic = set(kinematic)
+    chain_bones = {c['root']: [b for b in c['bones'][1:] if b not in kinematic] for c in prof.get('chains', [])}
     out = {}
     if not p or 'tm' not in p[0]:
         return out
@@ -302,7 +308,10 @@ def collider_clearance(p, frames, prof=None, tol=1.0):
                 continue
         radius = spec['particle_radius_cm']
         tails = spec.get('tails', [])
-        worst, frames_bad, near, skipped, checked = (None, None, None), 0, (None, None, None), 0, 0
+        scored = [n for n in spec['collides_with'] if n not in hands]
+        on_hands = [n for n in spec['collides_with'] if n in hands]
+        worst, frames_bad, near, skipped, checked = (None, None, None, None), 0, (None, None, None), 0, 0
+        hand_worst = (None, None, None, None)
         for x, f in zip(p, frames):
             bad = False
             # a tail's end, from its leaf bone's recorded transform (None when that transform was not recorded)
@@ -311,9 +320,15 @@ def collider_clearance(p, frames, prof=None, tol=1.0):
             for bone in chain_bones.get(root, []) + list(ends):
                 pt = ends[bone] if bone in ends else x['chain'].get(bone)
                 if pt is None:
-                    skipped += len(spec['collides_with'])     # bone not recorded: these checks did not run
+                    skipped += len(scored)                    # bone not recorded: these checks did not run
                     continue
-                for name in spec['collides_with']:
+                for name in on_hands:
+                    s = shapes.get(name)
+                    if s is not None and s['owner'] in x['tm']:
+                        c = af.posed_distance(pt, s, x['tm'][s['owner']]) - radius
+                        if hand_worst[0] is None or c < hand_worst[0]:
+                            hand_worst = (c, f['t'], name, bone)
+                for name in scored:
                     s = shapes.get(name)
                     if s is None or s['owner'] not in x['tm']:
                         skipped += 1                          # shape or owner transform missing: not checked
@@ -321,7 +336,7 @@ def collider_clearance(p, frames, prof=None, tol=1.0):
                     checked += 1
                     c = af.posed_distance(pt, s, x['tm'][s['owner']]) - radius   # collider placed by its owner's tm
                     if worst[0] is None or c < worst[0]:
-                        worst = (c, f['t'], name)
+                        worst = (c, f['t'], name, bone)
                     bad |= c < -tol
                 for s in body:
                     if s['owner'] in x['tm']:
@@ -330,10 +345,18 @@ def collider_clearance(p, frames, prof=None, tol=1.0):
                             near = (d, f['t'], s['name'])
             frames_bad += bad
         out[root] = {'min_clearance_cm': round(worst[0], 2) if worst[0] is not None else None,
-                     'worst_t': worst[1], 'worst_collider': worst[2], 'frames_under_tol': frames_bad,
+                     'worst_t': worst[1], 'worst_collider': worst[2], 'worst_bone': worst[3],
+                     'frames_under_tol': frames_bad,
                      'closest_body_cm': round(near[0], 2) if near[0] is not None else None,
                      'closest_body_t': near[1], 'closest_body_shape': near[2],
                      'checks_run': checked, 'checks_skipped': skipped}
+        if on_hands:
+            out[root]['hands'] = {'min_clearance_cm': round(hand_worst[0], 2) if hand_worst[0] is not None else None,
+                                  'worst_t': hand_worst[1], 'worst_collider': hand_worst[2],
+                                  'worst_bone': hand_worst[3], 'gated': False}
+        held =sorted(b for c in prof.get('chains', []) if c['root'] == root for b in c['bones'] if b in kinematic)
+        if held:
+            out[root]['kinematic'] = held
     return out
 
 
@@ -577,7 +600,12 @@ def analyze(path):
             s5['liveliness'] = liveliness(p, frames, t_in + 1.0, t_rel, parts, fwd)
             s5['run_hang_deg'] = hang(p, frames, t_in + 1.0, t_rel, parts, fwd)
             s5['stand_hang_deg'] = hang(p, frames, t_in - 1.5, t_in - 0.5, parts, fwd)
-        s5['collider_clearance'] = collider_clearance(p, frames, _record_profile(rec, parts))
+        # a rigid hub's attachments ride the animation: left out exactly as the review leaves them out, by the build's
+        # own record of what it spawned from
+        import dyn_behaviours
+        s5['collider_clearance'] = collider_clearance(p, frames, _record_profile(rec, parts),
+                                                      kinematic=dyn_behaviours.kinematic_from_build(rec.get('build'))
+                                                      or ())
         adj = {}
         for chain in p[0]['tips']:
             steps = [math.dist(a['tips'][chain], b['tips'][chain]) for a, b in zip(p, p[1:])]

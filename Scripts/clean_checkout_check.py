@@ -76,11 +76,13 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_subprocess  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -137,8 +139,7 @@ def make_clone_dir(parent):
 
 
 def sh(cmd, cwd=None, capture=True):
-    p = subprocess.run(cmd, cwd=str(cwd) if cwd else None, shell=False,
-                       capture_output=capture, text=True)
+    p = quiet_subprocess.run(cmd, cwd=str(cwd) if cwd else None, capture_output=capture, text=True)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 

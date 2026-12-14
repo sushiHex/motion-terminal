@@ -1,0 +1,15 @@
+{
+ "batch": "cmu07",
+ "clip": "07_01",
+ "status": "confirmed: accepted as drafted by sushiHex, 2026-11-18 (no contact sheet)",
+ "labelled_by": "draft from the canonical take's foot and toe joint height and horizontal speed (planted where both stay low); to be confirmed by a person on a contact sheet (design section 5)",
+ "contacts": [
+  {"foot": "r", "landmark": "both", "source_frames": [5, 50], "phases": [{"landmark": "both", "source_frames": [5, 23]}, {"landmark": "ball", "source_frames": [24, 50]}]},
+  {"foot": "l", "landmark": "both", "source_frames": [70, 118], "phases": [{"landmark": "both", "source_frames": [70, 118]}]},
+  {"foot": "r", "landmark": "both", "source_frames": [140, 180], "phases": [{"landmark": "ball", "source_frames": [140, 180]}]},
+  {"foot": "l", "landmark": "both", "source_frames": [205, 245], "phases": [{"landmark": "both", "source_frames": [205, 245]}]},
+  {"foot": "r", "landmark": "both", "source_frames": [272, 312], "phases": [{"landmark": "both", "source_frames": [272, 285]}, {"landmark": "ball", "source_frames": [286, 312]}]}
+ ],
+ "airborne": [],
+ "phases_status": "draft: heel/ball split from the revision-2 take's landmark heights and speeds, heel/ball down = clearance <= 1 cm and horizontal speed <= 20 cm/s (over +-2 frames), runs under 8 frames merged; to be confirmed by a person"
+}

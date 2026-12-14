@@ -2,6 +2,8 @@
 
     python Scripts/hero_onboard.py --hero <Rig>                    # every stage, in order
     python Scripts/hero_onboard.py --hero <Rig> --stage inplace    # that stage and every later one
+    python Scripts/hero_onboard.py --hero <Rig> --stage physics --only   # that stage alone (the record keeps the rest;
+                                        # physics removes the dynamics ABP: rebuild it with dynamics_graph.py)
     python Scripts/hero_onboard.py --hero <Rig> --resume           # keep the stages already done from the same inputs
     python Scripts/hero_onboard.py --hero <Rig> --check            # verify only (audits a hero onboarded by hand)
     python Scripts/hero_onboard.py --hero <Rig> --status           # where the hero stands (no editor needed)
@@ -898,10 +900,11 @@ def record_path(h, check=False):
     return h['onboard_record'].replace('.json', '_check.json') if check else h['onboard_record']
 
 
-def run(rig, first='preflight', check=False, resume=False, allow_external_referencers=False):
+def run(rig, first='preflight', check=False, resume=False, allow_external_referencers=False, only=False):
     """Onboard `rig` from stage `first` (ALIASES accepted) to the end, or (check) run verify alone into the _check
     record file. Returns the record file, summary included (summary_of); raises stage_runner.StageFailed on a failed
-    stage. allow_external_referencers: see Ctx."""
+    stage. allow_external_referencers: see Ctx. only: that stage alone, no later one (a cloth body refit needs physics,
+    not verify, which reads the template's stock animations)."""
     h = dyn_hero.resolve(rig)
     start = ALIASES.get(first, first)
     if start not in STAGE_NAMES:
@@ -909,7 +912,8 @@ def run(rig, first='preflight', check=False, resume=False, allow_external_refere
     ctx = Ctx(h, record_path(h, check), allow_external_referencers=allow_external_referencers)
     if check:
         return onboard(ctx, CHECK_STAGES, resume=resume)
-    return onboard(ctx, STAGES, start=None if start == STAGE_NAMES[0] else start, resume=resume)
+    stages = STAGES[:STAGE_NAMES.index(start) + 1] if only else STAGES
+    return onboard(ctx, stages, start=None if start == STAGE_NAMES[0] else start, resume=resume)
 
 
 def status_lines(path, stages=None):
@@ -939,7 +943,7 @@ def main(argv):
         return 0
     try:
         doc = run(rig, first, check, resume='--resume' in args,
-                  allow_external_referencers='--allow-external-referencers' in args)
+                  allow_external_referencers='--allow-external-referencers' in args, only='--only' in args)
     except sr.StageFailed as exc:
         print('HERO_ONBOARD failed: %s' % exc, file=sys.stderr)
         return 1

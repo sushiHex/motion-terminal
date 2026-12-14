@@ -20,13 +20,13 @@ import datetime
 import json
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+import quiet_subprocess
 import shot_check
 from fixture_freshness_check import shot_frames
 
@@ -84,7 +84,7 @@ def assemble(manifest, root, out_path, workdir):
     cmd = ["ffmpeg", "-y", "-framerate", str(manifest["fps_out"]),
            "-i", str(workdir / "%06d.png"),
            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(out_path)]
-    subprocess.run(cmd, check=True, capture_output=True)
+    quiet_subprocess.run(cmd, check=True, capture_output=True)
 
     # THE ASSEMBLY STAMP. Written only after ffmpeg returns 0, so a stamp on disk is
     # evidence of a COMPLETED assembly and not merely of an attempted one. `shot_check` reads it back

@@ -206,7 +206,10 @@ def translation_modes(described, bones):
 
 # ------------------------------------------------------------------------------------------------ IK rig
 
-def ik_rig_spec(path, mesh, pelvis, chains, root_motion=None):
+LIMB_SOLVER = '/Script/IKRig.IKRigLimbSolver'
+
+
+def ik_rig_spec(path, mesh, pelvis, chains, root_motion=None, goals=(), chain_goals=None, solvers=()):
     """The target IK rig: its asset path, preview mesh, retarget root (the PELVIS: SetRetargetRoot writes
     FRetargetDefinition::PelvisBone, not RootBone, which is the root-motion bone), root-motion bone and chains
     [(name, start, end)].
@@ -214,9 +217,17 @@ def ik_rig_spec(path, mesh, pelvis, chains, root_motion=None):
     root_motion: the skeleton's root (the bone with no parent). The Root Motion op takes its TargetRoot from the
     target rig's GetRoot() (RootMotionGeneratorOp.cpp OnAddedToStack) and falls back to the target mesh's bone 0 only
     when the rig names none; set explicitly, the op's root is a read-back fact (retargeter_mismatch compares the op's
-    own bones too) instead of a fallback. None: the rig must name no root-motion bone."""
-    return {'path': path, 'mesh': mesh, 'pelvis': pelvis, 'root_motion': root_motion,
+    own bones too) instead of a fallback. None: the rig must name no root-motion bone.
+
+    goals [(goal, bone)], chain_goals {chain: goal} and solvers [{'type', 'start_bone', 'goals': [goal]}] are for a
+    rig that solves IK (the mocap retarget's foot planting); a hero rig has none, and its read-back must have none."""
+    spec = {'path': path, 'mesh': mesh, 'pelvis': pelvis, 'root_motion': root_motion,
             'chains': sorted([list(c) for c in chains])}
+    if goals or chain_goals or solvers:     # only then: a hero rig's spec, and so its digest, stay as they were
+        spec.update(goals=sorted([list(g) for g in goals]), chain_goals=dict(sorted((chain_goals or {}).items())),
+                    solvers=[{'type': s['type'], 'start_bone': s['start_bone'], 'goals': sorted(s['goals'])}
+                             for s in solvers])
+    return spec
 
 
 def ik_rig_mismatch(spec, described):
@@ -237,6 +248,16 @@ def ik_rig_mismatch(spec, described):
     got = sorted([list(c) for c in described.get('chains') or []])
     if got != spec['chains']:
         out.append('IK rig chains %s, wanted %s' % (got, spec['chains']))
+    goals = sorted([list(g) for g in described.get('goals') or []])
+    if goals != spec.get('goals', []):
+        out.append('IK rig goals %s, wanted %s' % (goals, spec.get('goals', [])))
+    chain_goals = {c: g for c, g in (described.get('chain_goals') or {}).items() if g}
+    if chain_goals != spec.get('chain_goals', {}):
+        out.append('IK rig chain goals %s, wanted %s' % (chain_goals, spec.get('chain_goals', {})))
+    solvers = [{'type': s.get('type'), 'start_bone': s.get('start_bone'), 'goals': sorted(s.get('goals') or [])}
+               for s in described.get('solvers') or [] if s.get('enabled', True)]
+    if solvers != spec.get('solvers', []):
+        out.append('IK rig solvers %s, wanted %s' % (solvers, spec.get('solvers', [])))
     v = described.get('validation')
     if not isinstance(v, dict):
         out.append('IK rig: no validation report read back')

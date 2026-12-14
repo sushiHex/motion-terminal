@@ -227,6 +227,58 @@ def test_identity_fails_when_the_record_is_not_what_was_built():
     assert not gate.passed(gate.check(_result(), gate.measure(_result()), None))   # no record: not verified
 
 
+ARM_ONLY = {'body_shapes': [{'name': 'hips', 'type': 'capsule', 'radius_cm': 9.0}], 'body_fit': {'hips': {}},
+            'body_segments': ['hips'], 'body_missing': {}, 'body_empty': {}}
+
+
+def test_arm_only_collider_data_never_makes_a_dynamics_build_stale():
+    # review of c4a3871 (#120): body_shapes and its records are the free arms' only; the manifest and both identity
+    # comparisons digest the solver's part (solver_colliders), and a shipped profile digests exactly as before
+    import glob
+    import json
+    import os
+    shipped = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(gate.__file__)), '..', 'HeroProfiles',
+                                            '*.json')))
+    assert len(shipped) >= 3
+    for path in shipped:
+        col = json.load(open(path)).get('colliders')
+        if col is None:
+            continue
+        # a shipped profile may already carry the free arms' records: its solver digest is the one it had before them
+        col = {k: v for k, v in col.items() if k not in ARM_ONLY} if any(k in col for k in ARM_ONLY) else col
+        assert gate.digest(gate.solver_colliders(col)) == gate.digest(col), path
+        grown = dict(copy.deepcopy(col), **ARM_ONLY)
+        if isinstance(grown.get('fitted'), dict):     # the first #120 build's side fit, inside a fitted entry
+            for v in grown['fitted'].values():
+                v['trunk'] = {'x': {'radius_cm': 1.0}}
+        assert gate.digest(gate.solver_colliders(grown)) == gate.digest(col), path
+    # the drive's record carries the whole colliders (it cannot import this): its identity row still holds
+    rec = _record()
+    rec['colliders'] = dict(COLLIDERS, **ARM_ONLY)
+    assert ('identity', 'build') not in _failed(_result(), record=rec)
+    # a solver input that did change is still caught
+    rec['colliders'] = dict(COLLIDERS, shapes=[{'name': 'hips'}], **ARM_ONLY)
+    assert ('identity', 'build') in _failed(_result(), record=rec)
+
+
+def test_the_manifest_and_build_problems_digest_the_solvers_colliders(tmp_path):
+    import json
+    import os
+    import dynamics_graph
+    here = os.path.dirname(os.path.abspath(gate.__file__))
+    prof = json.load(open(os.path.join(here, '..', 'HeroProfiles', 'ParagonPhase.json')))
+    h = {'rig': 'ParagonPhase', 'mesh': 'm', 'cr_path': 'c', 'abp_path': '/Game/A/ABP_X', 'grip': None,
+         'manifest': str(tmp_path / 'manifest.json'), 'profile': prof}
+    build = dynamics_graph.write_manifest(h, True, spawn_roots={})
+    solver_only = {k: v for k, v in prof['colliders'].items() if k not in ARM_ONLY}
+    assert build['colliders'] == gate.digest(solver_only)
+    grown = dict(prof, colliders=dict(prof['colliders'], **ARM_ONLY))
+    msg = "the profile's parts, colliders or chains changed since the build"
+    assert msg not in gate.build_problems(build, 'ParagonPhase', '/Game/A/ABP_X', grown)
+    moved = dict(prof, colliders=dict(prof['colliders'], margin_cm=prof['colliders']['margin_cm'] + 1.0))
+    assert msg in gate.build_problems(build, 'ParagonPhase', '/Game/A/ABP_X', moved)
+
+
 def test_identity_fails_when_the_loaded_rig_is_another_heros():
     for mutate in (lambda r: r['build'].update(hero='OtherRig'), lambda r: r['build'].pop('hero'),
                    lambda r: r.pop('hero'), lambda r: r['build'].update(hero_mismatch='built for OtherRig'),

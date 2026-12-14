@@ -153,7 +153,28 @@ def ik_rig_build(h, args):
         if got != chain:
             # None: a bone is not on the skeleton; another name: the chain name was taken and uniquified
             raise RuntimeError('add_retarget_chain(%s, %s, %s) made %r' % (chain, start, end, got))
+    for goal, bone in spec.get('goals', []):              # an IK rig (the mocap foot planting); a hero rig has none
+        got = _name(ctl.add_new_goal(goal, bone))
+        if got != goal:
+            raise RuntimeError('add_new_goal(%s, %s) made %r' % (goal, bone, got))
+    for s in spec.get('solvers', []):
+        index = ctl.add_solver(s['type'])
+        if index < 0 or not ctl.set_start_bone(s['start_bone'], index):
+            raise RuntimeError('solver %s from %s refused (index %d)' % (s['type'], s['start_bone'], index))
+        for goal in s['goals']:
+            if not ctl.connect_goal_to_solver(goal, index):
+                raise RuntimeError('connect_goal_to_solver(%s, %d) refused' % (goal, index))
+    for chain, goal in spec.get('chain_goals', {}).items():
+        if not ctl.set_retarget_chain_goal(chain, goal):
+            raise RuntimeError('set_retarget_chain_goal(%s, %s) refused' % (chain, goal))
     return _emit({'action': 'ik_rig_build', 'path': _path(rig)})
+
+
+def _solver_type(ctl, index):
+    """A solver's type as its struct path (the AddSolver argument), read from its controller's settings struct."""
+    sc = ctl.get_solver_controller(index)
+    name = type(sc.get_solver_settings()).__name__ if sc is not None else None     # e.g. IKRigLimbSolverSettings
+    return '/Script/IKRig.%s' % name.replace('Settings', '') if name else None
 
 
 def ik_rig_describe(h, args):
@@ -171,7 +192,16 @@ def ik_rig_describe(h, args):
         chains.append([n, _name(ctl.get_retarget_chain_start_bone(n)), _name(ctl.get_retarget_chain_end_bone(n))])
     rep = ctl.validate_ik_rig()
     mesh = ctl.get_skeletal_mesh()
-    return _emit({'action': 'ik_rig_describe', 'path': _path(rig), 'mesh': _path(mesh),
+    goals = [[str(g.get_editor_property('goal_name')), str(g.get_editor_property('bone_name'))]
+             for g in ctl.get_all_goals()]
+    solvers = []
+    for i in range(ctl.get_num_solvers()):
+        solvers.append({'type': _solver_type(ctl, i), 'start_bone': _name(ctl.get_start_bone(i)),
+                        'enabled': bool(ctl.get_solver_enabled(i)),
+                        'goals': sorted(g for g, _ in goals if ctl.is_goal_connected_to_solver(g, i))})
+    return _emit({'action': 'ik_rig_describe', 'path': _path(rig), 'mesh': _path(mesh), 'goals': goals,
+                  'chain_goals': {c[0]: _name(ctl.get_retarget_chain_goal(c[0])) for c in chains},
+                  'solvers': solvers,
                   'mesh_skeleton': _path(mesh.get_editor_property('skeleton')) if mesh else None,
                   'pelvis': _name(ctl.get_retarget_root()), 'root_motion': _name(ctl.get_root_motion_bone()),
                   'chains': chains,
@@ -228,6 +258,30 @@ def fk_setup(h, args):
     chains = ctl.get_op_controller(fk[0]).get_settings().get_editor_property('chains_to_retarget')
     names = sorted(str(c.get_editor_property('target_chain_name')) for c in chains)
     return _emit({'action': 'fk_setup', 'fk_index': fk[0], 'chains': names})
+
+
+def fk_chain_modes(h, args):
+    """Set the FK op's rotation mode per target chain (args['modes'] {chain: 'ONE_TO_ONE' | 'INTERPOLATED' | ...},
+    unreal.FKChainRotationMode by name, FKChainsOp.h:165) through the op controller's GetSettings / SetSettings; chains not named
+    keep theirs. Raises on a chain the op does not retarget. retargeter_describe reads the modes back."""
+    ctl = _rtg(h, args)
+    fk = _ops_of(ctl, _core.FK_OP)
+    if len(fk) != 1:
+        raise RuntimeError('retargeter has %d FK Chains ops' % len(fk))
+    oc = ctl.get_op_controller(fk[0])
+    settings = oc.get_settings()
+    chains = list(settings.get_editor_property('chains_to_retarget'))
+    have = {str(c.get_editor_property('target_chain_name')) for c in chains}
+    unknown = sorted(set(args['modes']) - have)
+    if unknown:
+        raise RuntimeError('the FK op retargets no chain %s' % unknown)
+    for c in chains:
+        mode = args['modes'].get(str(c.get_editor_property('target_chain_name')))
+        if mode:
+            c.set_editor_property('rotation_mode', getattr(unreal.FKChainRotationMode, mode))
+    settings.set_editor_property('chains_to_retarget', chains)
+    oc.set_settings(settings)
+    return _emit({'action': 'fk_chain_modes', 'modes': args['modes']})
 
 
 def retarget_chain_map(h, args):
@@ -320,10 +374,12 @@ def bake(h, args):
     inp = unreal.IKRetargetBatchOperationInputs()
     inp.set_editor_property('assets_to_retarget', [EAL.find_asset_data(p) for p in args['clips']])
     inp.set_editor_property('source_mesh', _load(args['source_mesh']))
+    # args may name another retargeter, prefix and folder (the mocap retarget bakes a take with its own retargeter
+    # into the intake folder); the target mesh is always the hero's
     inp.set_editor_property('target_mesh', _load(h['mesh']))
-    inp.set_editor_property('ik_retarget_asset', _load(h['retargeter']))
-    inp.set_editor_property('prefix', h['clip_prefix'])
-    inp.set_editor_property('target_path', h['retarget_dir'].rstrip('/'))
+    inp.set_editor_property('ik_retarget_asset', _load(args.get('retargeter') or h['retargeter']))
+    inp.set_editor_property('prefix', args.get('clip_prefix', h['clip_prefix']))
+    inp.set_editor_property('target_path', (args.get('retarget_dir') or h['retarget_dir']).rstrip('/'))
     inp.set_editor_property('overwrite_existing_files', False)
     inp.set_editor_property('include_referenced_assets', False)
     batch = unreal.IKRetargetBatchOperation.run_batch_retarget_with_results(inp)
@@ -782,7 +838,8 @@ def save(h, args):
 
 
 ACTIONS = {'ik_rig_build': ik_rig_build, 'ik_rig_describe': ik_rig_describe, 'retargeter_build': retargeter_build,
-           'fk_setup': fk_setup, 'retarget_chain_map': retarget_chain_map, 'retargeter_describe': retargeter_describe,
+           'fk_setup': fk_setup, 'fk_chain_modes': fk_chain_modes, 'retarget_chain_map': retarget_chain_map,
+           'retargeter_describe': retargeter_describe,
            'save': save, 'exists': exists, 'bake': bake, 'abp_create': abp_create, 'abp_cdo': abp_cdo,
            'abp_describe': abp_describe, 'inplace': inplace, 'pawn': pawn, 'verify': verify,
            'referenced_outside': referenced_outside, 'inventory': inventory, 'dirty': dirty, 'clip_kinds': clip_kinds}

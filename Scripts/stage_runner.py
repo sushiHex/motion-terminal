@@ -129,6 +129,32 @@ def _key(stage, ctx, keys):
                     'needs': {n: keys[n] for n in stage.needs}})
 
 
+def stale_stages(stages, ctx, ledger, selected=()):
+    """{name: why} for each stage, before the first one in `selected`, whose record does not stand for today's inputs
+    (none, unfinished, made from a stale stage, inputs changed or unreadable). Read-only; `run` uses it to decide what
+    to drop, and with nothing selected it covers the whole list (what a host-side preflight asks)."""
+    keys, stale = {}, {}
+    for stage in stages:
+        if stage.name in selected:
+            break
+        entry = ledger.get(stage.name) or {}
+        behind = [n for n in stage.needs if n in stale]
+        if entry.get('status') != DONE:
+            stale[stage.name] = 'has no finished record'
+        elif behind:
+            stale[stage.name] = 'was made from %s, which is stale' % behind
+        else:
+            try:
+                now = _key(stage, ctx, keys)
+            except Exception as exc:          # noqa: BLE001 - an unreadable input cannot vouch for a record
+                now = None
+                stale[stage.name] = 'its inputs could not be read (%s: %s)' % (type(exc).__name__, exc)
+            if now is not None and now != entry.get('key'):
+                stale[stage.name] = 'its inputs changed since it ran'
+        keys[stage.name] = entry.get('key')
+    return stale
+
+
 def run(stages, ctx, ledger_path, start=None, resume=False, log=print, prepare=None, finish=None):
     """Run `stages` in order and return the record file's content, written to ledger_path after every stage.
 
@@ -154,26 +180,7 @@ def run(stages, ctx, ledger_path, start=None, resume=False, log=print, prepare=N
             prepare(ledger)
             _save(ledger_path, ledger)
 
-        # Earlier stages that are not run this time: which of their records still stand for today's inputs.
-        keys, stale = {}, {}
-        for stage in stages:
-            if stage.name in selected:
-                break
-            entry = ledger.get(stage.name) or {}
-            behind = [n for n in stage.needs if n in stale]
-            if entry.get('status') != DONE:
-                stale[stage.name] = 'has no finished record'
-            elif behind:
-                stale[stage.name] = 'was made from %s, which is stale' % behind
-            else:
-                try:
-                    now = _key(stage, ctx, keys)
-                except Exception as exc:          # noqa: BLE001 - an unreadable input cannot vouch for a record
-                    now = None
-                    stale[stage.name] = 'its inputs could not be read (%s: %s)' % (type(exc).__name__, exc)
-                if now is not None and now != entry.get('key'):
-                    stale[stage.name] = 'its inputs changed since it ran'
-            keys[stage.name] = entry.get('key')
+        stale = stale_stages(stages, ctx, ledger, selected)
         # A record found stale is removed, with everything made from it, and the file says so: a refusal below must
         # not leave "done" standing for something that is no longer what its inputs describe.
         dropped = False

@@ -1,0 +1,8 @@
+{
+ "solver_settings": {
+  "values": {
+   "Settings.PositionThresholdForReset": 20000.0
+  },
+  "why": "The default reset fires when a particle is farther than 225 cm from the component origin. A mocap take carries its travel in the root bone (the actor stays put), so the sim reset to the bake whenever the body was more than 2.25 m from where it started: on a 2.6 m walk the hair was the unsimulated bake for 40 percent of the frames (witness curve MT_DynPosReset). The threshold becomes 200 m; teleport and kinematic-speed resets still catch a real jump."
+ }
+}

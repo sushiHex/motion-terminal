@@ -1,0 +1,1032 @@
+{
+ "bands": {
+  "chosen_by": null,
+  "digest": "d0a452fc13fa4a87b876ffa0280a478b5614bea75365887867e69f8373d06aab",
+  "status": "provisional: not yet confirmed (design section 13, question 4)",
+  "tolerances": {
+   "clearance_cm": 0.01,
+   "source_excess_cm": 1.0
+  }
+ },
+ "clip": "CMU 93_03 (charleston_01)",
+ "decisions": {
+  "ParagonAurora": "rejected",
+  "ParagonGrux": "rejected",
+  "source": "rejected"
+ },
+ "engine": "UE 5.9",
+ "measured": "2026-11-18",
+ "operation": "python Scripts/mt.py mocap cmu93 1 (without an editor: import not run, exit 3; then --resume)",
+ "retarget_motion": {
+  "ParagonAurora": {
+   "frames": 442,
+   "passed": true,
+   "root_height_cm": 0.0,
+   "worst_end_effector_deg": 0.0084,
+   "worst_segment_deg": 1.8376
+  },
+  "ParagonGrux": {
+   "frames": 442,
+   "passed": true,
+   "root_height_cm": 0.0,
+   "worst_end_effector_deg": 0.0084,
+   "worst_segment_deg": 3.3715
+  }
+ },
+ "schema": 1,
+ "stages": {
+  "convert": "done",
+  "evaluate": "done",
+  "import": "done",
+  "receive": "done",
+  "retarget": "done"
+ },
+ "subjects": {
+  "ParagonAurora": {
+   "parity_cm": 0.005644114760434137,
+   "rows": [
+    {
+     "fault_owner": null,
+     "measured": 1.462,
+     "row": "slide:l:heel:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.349,
+     "row": "ground_min:l:heel:3-48",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.737,
+     "row": "ground_max:l:heel:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.556,
+     "row": "slide:l:ball:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.621,
+     "row": "ground_min:l:ball:3-48",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "body_limitation",
+     "measured": 6.451,
+     "row": "ground_max:l:ball:3-48",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 4.449,
+     "row": "slide:r:heel:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.329,
+     "row": "ground_min:r:heel:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 6.389,
+     "row": "ground_max:r:heel:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 3.712,
+     "row": "slide:r:ball:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.864,
+     "row": "ground_min:r:ball:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 8.06,
+     "row": "ground_max:r:ball:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 0.349,
+     "row": "slide:l:heel:80-90",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 8.357,
+     "row": "ground_min:l:heel:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 10.15,
+     "row": "ground_max:l:heel:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 0.859,
+     "row": "slide:l:ball:80-90",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 6.963,
+     "row": "ground_min:l:ball:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 8.377,
+     "row": "ground_max:l:ball:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 2.779,
+     "row": "slide:r:heel:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.735,
+     "row": "ground_min:r:heel:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 7.164,
+     "row": "ground_max:r:heel:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.165,
+     "row": "slide:r:ball:102-132",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.589,
+     "row": "ground_min:r:ball:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 8.31,
+     "row": "ground_max:r:ball:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 2.795,
+     "row": "slide:l:heel:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.759,
+     "row": "ground_min:l:heel:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "body_limitation",
+     "measured": 7.673,
+     "row": "ground_max:l:heel:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 2.566,
+     "row": "slide:l:ball:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 4.118,
+     "row": "ground_min:l:ball:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 8.257,
+     "row": "ground_max:l:ball:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 2.911,
+     "row": "slide:r:heel:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.758,
+     "row": "ground_min:r:heel:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 7.795,
+     "row": "ground_max:r:heel:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 2.28,
+     "row": "slide:r:ball:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 6.339,
+     "row": "ground_min:r:ball:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 9.198,
+     "row": "ground_max:r:ball:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 2.228,
+     "row": "slide:r:heel:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.107,
+     "row": "ground_min:r:heel:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 7.581,
+     "row": "ground_max:r:heel:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 2.41,
+     "row": "slide:r:ball:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 6.175,
+     "row": "ground_min:r:ball:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 7.713,
+     "row": "ground_max:r:ball:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.253,
+     "row": "slide:l:heel:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.299,
+     "row": "ground_min:l:heel:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 10.196,
+     "row": "ground_max:l:heel:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 3.707,
+     "row": "slide:l:ball:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 3.541,
+     "row": "ground_min:l:ball:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 8.867,
+     "row": "ground_max:l:ball:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 3.075,
+     "row": "slide:r:heel:384-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.097,
+     "row": "ground_min:r:heel:384-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.875,
+     "row": "ground_max:r:heel:384-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.753,
+     "row": "slide:r:ball:384-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 6.011,
+     "row": "ground_min:r:ball:384-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 6.912,
+     "row": "ground_max:r:ball:384-440",
+     "state": "rejected"
+    }
+   ]
+  },
+  "ParagonGrux": {
+   "parity_cm": 0.006131995995185752,
+   "rows": [
+    {
+     "fault_owner": null,
+     "measured": 1.058,
+     "row": "slide:l:heel:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 2.78,
+     "row": "ground_min:l:heel:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 3.806,
+     "row": "ground_max:l:heel:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.138,
+     "row": "slide:l:ball:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.469,
+     "row": "ground_min:l:ball:3-48",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.946,
+     "row": "ground_max:l:ball:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 4.991,
+     "row": "slide:r:heel:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.475,
+     "row": "ground_min:r:heel:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 6.083,
+     "row": "ground_max:r:heel:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 5.096,
+     "row": "slide:r:ball:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.281,
+     "row": "ground_min:r:ball:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 7.69,
+     "row": "ground_max:r:ball:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 0.743,
+     "row": "slide:l:heel:80-90",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.301,
+     "row": "ground_min:l:heel:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 7.2,
+     "row": "ground_max:l:heel:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 0.899,
+     "row": "slide:l:ball:80-90",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.287,
+     "row": "ground_min:l:ball:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 6.067,
+     "row": "ground_max:l:ball:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.022,
+     "row": "slide:r:heel:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.538,
+     "row": "ground_min:r:heel:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 6.447,
+     "row": "ground_max:r:heel:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "body_limitation",
+     "measured": 5.301,
+     "row": "slide:r:ball:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 7.06,
+     "row": "ground_min:r:ball:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 8.509,
+     "row": "ground_max:r:ball:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 3.226,
+     "row": "slide:l:heel:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 2.895,
+     "row": "ground_min:l:heel:145-212",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 5.613,
+     "row": "ground_max:l:heel:145-212",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 3.416,
+     "row": "slide:l:ball:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 5.104,
+     "row": "ground_min:l:ball:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 6.895,
+     "row": "ground_max:l:ball:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 2.971,
+     "row": "slide:r:heel:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.91,
+     "row": "ground_min:r:heel:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 7.261,
+     "row": "ground_max:r:heel:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 3.336,
+     "row": "slide:r:ball:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.912,
+     "row": "ground_min:r:ball:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 8.481,
+     "row": "ground_max:r:ball:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 3.01,
+     "row": "slide:r:heel:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.112,
+     "row": "ground_min:r:heel:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 6.534,
+     "row": "ground_max:r:heel:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 2.494,
+     "row": "slide:r:ball:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.589,
+     "row": "ground_min:r:ball:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 7.108,
+     "row": "ground_max:r:ball:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.217,
+     "row": "slide:l:heel:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.034,
+     "row": "ground_min:l:heel:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 7.65,
+     "row": "ground_max:l:heel:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 3.145,
+     "row": "slide:l:ball:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 4.929,
+     "row": "ground_min:l:ball:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 7.412,
+     "row": "ground_max:l:ball:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 4.094,
+     "row": "slide:r:heel:384-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 2.646,
+     "row": "ground_min:r:heel:384-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 3.544,
+     "row": "ground_max:r:heel:384-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "body_limitation",
+     "measured": 3.552,
+     "row": "slide:r:ball:384-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.142,
+     "row": "ground_min:r:ball:384-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "retarget",
+     "measured": 6.084,
+     "row": "ground_max:r:ball:384-440",
+     "state": "rejected"
+    }
+   ]
+  },
+  "source": {
+   "rows": [
+    {
+     "fault_owner": null,
+     "measured": 0.282,
+     "row": "slide:l:heel:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.613,
+     "row": "ground_min:l:heel:3-48",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.921,
+     "row": "ground_max:l:heel:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 0.176,
+     "row": "slide:l:ball:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.221,
+     "row": "ground_min:l:ball:3-48",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 3.643,
+     "row": "ground_max:l:ball:3-48",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.458,
+     "row": "slide:r:heel:3-72",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.747,
+     "row": "ground_min:r:heel:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 5.254,
+     "row": "ground_max:r:heel:3-72",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.54,
+     "row": "slide:r:ball:3-72",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.576,
+     "row": "ground_min:r:ball:3-72",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.542,
+     "row": "ground_max:r:ball:3-72",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 0.33,
+     "row": "slide:l:heel:80-90",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 7.125,
+     "row": "ground_min:l:heel:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 8.511,
+     "row": "ground_max:l:heel:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 0.554,
+     "row": "slide:l:ball:80-90",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.813,
+     "row": "ground_min:l:ball:80-90",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.485,
+     "row": "ground_max:l:ball:80-90",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 2.262,
+     "row": "slide:r:heel:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.093,
+     "row": "ground_min:r:heel:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 6.632,
+     "row": "ground_max:r:heel:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.114,
+     "row": "slide:r:ball:102-132",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.809,
+     "row": "ground_min:r:ball:102-132",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.882,
+     "row": "ground_max:r:ball:102-132",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.66,
+     "row": "slide:l:heel:145-212",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.579,
+     "row": "ground_min:l:heel:145-212",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 5.978,
+     "row": "ground_max:l:heel:145-212",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 0.899,
+     "row": "slide:l:ball:145-212",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 2.927,
+     "row": "ground_min:l:ball:145-212",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.439,
+     "row": "ground_max:l:ball:145-212",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 2.41,
+     "row": "slide:r:heel:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.773,
+     "row": "ground_min:r:heel:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 6.49,
+     "row": "ground_max:r:heel:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.436,
+     "row": "slide:r:ball:218-240",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.632,
+     "row": "ground_min:r:ball:218-240",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.845,
+     "row": "ground_max:r:ball:218-240",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.833,
+     "row": "slide:r:heel:276-292",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 5.088,
+     "row": "ground_min:r:heel:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 6.916,
+     "row": "ground_max:r:heel:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.052,
+     "row": "slide:r:ball:276-292",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.622,
+     "row": "ground_min:r:ball:276-292",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.549,
+     "row": "ground_max:r:ball:276-292",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 2.225,
+     "row": "slide:l:heel:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.547,
+     "row": "ground_min:l:heel:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 7.922,
+     "row": "ground_max:l:heel:302-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.531,
+     "row": "slide:l:ball:302-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 2.569,
+     "row": "ground_min:l:ball:302-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.551,
+     "row": "ground_max:l:ball:302-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 0.698,
+     "row": "slide:r:heel:384-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 4.497,
+     "row": "ground_min:r:heel:384-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.967,
+     "row": "ground_max:r:heel:384-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": null,
+     "measured": 1.151,
+     "row": "slide:r:ball:384-440",
+     "state": "accepted"
+    },
+    {
+     "fault_owner": "uncertain",
+     "measured": 3.751,
+     "row": "ground_min:r:ball:384-440",
+     "state": "rejected"
+    },
+    {
+     "fault_owner": null,
+     "measured": 4.356,
+     "row": "ground_max:r:ball:384-440",
+     "state": "accepted"
+    }
+   ]
+  }
+ }
+}

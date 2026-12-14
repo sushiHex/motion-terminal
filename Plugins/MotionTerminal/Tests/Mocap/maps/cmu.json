@@ -1,0 +1,27 @@
+{
+ "bones": {
+  "head": "head",
+  "lclavicle": "clavicle_l",
+  "lfemur": "thigh_l",
+  "lfoot": "foot_l",
+  "lhand": "hand_l",
+  "lhumerus": "upperarm_l",
+  "lowerback": "spine_01",
+  "lowerneck": "neck_01",
+  "lradius": "lowerarm_l",
+  "ltibia": "calf_l",
+  "ltoes": "ball_l",
+  "rclavicle": "clavicle_r",
+  "rfemur": "thigh_r",
+  "rfoot": "foot_r",
+  "rhand": "hand_r",
+  "rhumerus": "upperarm_r",
+  "root": "pelvis",
+  "rradius": "lowerarm_r",
+  "rtibia": "calf_r",
+  "rtoes": "ball_r",
+  "thorax": "spine_03",
+  "upperback": "spine_02"
+ },
+ "library": "cmu"
+}

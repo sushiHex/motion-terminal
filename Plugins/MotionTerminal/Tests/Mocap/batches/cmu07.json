@@ -1,0 +1,11 @@
+{
+ "manifests": {
+  "1": "Saved/MocapDelivery/cmu07/r1/manifest.json",
+  "2": "Saved/MocapDelivery/cmu07/r2/manifest.json"
+ },
+ "bodies": [
+  "ParagonAurora",
+  "ParagonGrux",
+  "ParagonPhase"
+ ]
+}

@@ -70,6 +70,11 @@ def test_a_grip_layers_the_hand_subtrees_of_a_held_pose_over_the_input():
     assert ['input', 'Pose', 'layer', 'BasePose'] in spec['links']
     assert ['grip', 'Pose', 'layer', 'BlendPoses_0'] in spec['links']
     assert ['layer', 'Pose', 'dynamics', 'Source'] in spec['links']
+    # the grip's weight is a variable LINKED into the pin (a binding to an array element does not compile), on by
+    # default; a bake that holds the hero's own carry plays at 0 (mocap_review.grip_alpha)
+    assert ['grip_alpha', abp.GRIP_ALPHA_VAR, 'layer', 'BlendWeights_0'] in spec['links']
+    assert {'id': 'grip_alpha', 'variable': abp.GRIP_ALPHA_VAR} in spec['variable_gets']
+    assert {'name': abp.GRIP_ALPHA_VAR, 'type': 'float', 'default': '1.0', 'instance_editable': True} in spec['variables']
     assert abp.layer_setup(['a'], 8) == '((BranchFilters=((BoneName="a",BlendDepth=8))))'
     with pytest.raises(ValueError):
         abp.layer_setup([])
@@ -105,7 +110,7 @@ def test_leg_ik_copies_the_feet_before_the_reaction_and_plants_them_after_throug
     c = _classes(spec)
     assert (c['copy_0'], c['copy_1'], c['leg_ik'], c['reach'], c['reach_c2l'], c['reach_l2c']) == (
         abp.COPY_BONE_NODE, abp.COPY_BONE_NODE, abp.LEG_IK_NODE, abp.CONTROL_RIG_NODE, abp.C2L_NODE, abp.L2C_NODE)
-    pose = [link for link in spec['links'] if link[0] not in ('reaction_alpha', 'dynamics_alpha')]
+    pose = [link for link in spec['links'] if link[0] not in ('grip_alpha', 'reaction_alpha', 'dynamics_alpha')]
     assert pose == [['input', 'Pose', 'layer', 'BasePose'], ['grip', 'Pose', 'layer', 'BlendPoses_0'],
                     ['layer', 'Pose', 'l2c', 'LocalPose'], ['l2c', 'ComponentPose', 'copy_0', 'ComponentPose'],
                     ['copy_0', 'Pose', 'copy_1', 'ComponentPose'], ['copy_1', 'Pose', 'rb', 'ComponentPose'],

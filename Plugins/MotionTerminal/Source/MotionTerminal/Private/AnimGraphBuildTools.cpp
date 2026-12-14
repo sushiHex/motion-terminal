@@ -341,6 +341,56 @@ FString UAnimGraphBuildTools::BuildAnimBlueprint(const FString& AssetPath, const
 	return HeroToolJson::ToJson(Reply);
 }
 
+FString UAnimGraphBuildTools::SetAnimNodeProperty(const FString& AssetPath, const FString& NodeClass,
+	const FString& PropertyPath, const FString& ExportText)
+{
+	FString Name;
+	AssetPath.Split(TEXT("/"), nullptr, &Name, ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+	UAnimBlueprint* AnimBP = LoadObject<UAnimBlueprint>(nullptr, *(AssetPath + TEXT(".") + Name));
+	if (!AnimBP)
+	{
+		return HeroToolJson::Fail(FString::Printf(TEXT("%s is not an Animation Blueprint"), *AssetPath));
+	}
+	UClass* Class = LoadObject<UClass>(nullptr, *NodeClass);
+	if (!Class || !Class->IsChildOf(UAnimGraphNode_Base::StaticClass()))
+	{
+		return HeroToolJson::Fail(FString::Printf(TEXT("'%s' is not an AnimGraph node class"), *NodeClass));
+	}
+	TArray<UAnimGraphNode_Base*> All;
+	FBlueprintEditorUtils::GetAllNodesOfClass<UAnimGraphNode_Base>(AnimBP, All);
+	TArray<UAnimGraphNode_Base*> Matches = All.FilterByPredicate(
+		[Class](const UAnimGraphNode_Base* Node) { return Node && Node->GetClass() == Class; });
+	if (Matches.Num() != 1)
+	{
+		return HeroToolJson::Fail(FString::Printf(TEXT("%s has %d nodes of %s; exactly one is required"), *AssetPath,
+			Matches.Num(), *NodeClass));
+	}
+	UAnimGraphNode_Base& Node = *Matches[0];
+	FString Error;
+	if (!MotionTerminal::AnimGraphOps::SetProperty(Node, PropertyPath, ExportText, Error))
+	{
+		return HeroToolJson::Fail(Error);
+	}
+	FBlueprintEditorUtils::MarkBlueprintAsModified(AnimBP);
+	TArray<FString> Warnings;
+	if (!MotionTerminal::AnimGraphOps::Compile(*AnimBP, Warnings, Error))
+	{
+		return HeroToolJson::Fail(Error);
+	}
+	const TSharedRef<FJsonObject> Reply = MakeShared<FJsonObject>();
+	Reply->SetBoolField(TEXT("ok"), true);
+	Reply->SetStringField(TEXT("path"), AssetPath);
+	Reply->SetStringField(TEXT("node"), Node.GetName());
+	Reply->SetBoolField(TEXT("saved"), false);
+	TArray<TSharedPtr<FJsonValue>> WarningValues;
+	for (const FString& Warning : Warnings)
+	{
+		WarningValues.Add(MakeShared<FJsonValueString>(Warning));
+	}
+	Reply->SetArrayField(TEXT("warnings"), WarningValues);
+	return HeroToolJson::ToJson(Reply);
+}
+
 FString UAnimGraphBuildTools::SaveAnimBlueprint(const FString& AssetPath)
 {
 	// Found, not loaded: this saves the object a build left in memory, and must not quietly load an older file.

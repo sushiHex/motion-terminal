@@ -21,8 +21,10 @@ import argparse
 import html
 import json
 import os
-import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_subprocess  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REVIEW = os.path.join(REPO, 'captures', '_review')
@@ -47,7 +49,7 @@ def encode(src_dir, lo, hi, fps_out, out_path, force=False):
            '-frames:v', str(max(0, hi - lo)),
            '-vf', 'scale=720:-2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28',
            out_path]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    proc = quiet_subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         sys.stderr.write('ffmpeg failed for %s:\n%s\n' % (out_path, proc.stderr[-600:]))
         return False

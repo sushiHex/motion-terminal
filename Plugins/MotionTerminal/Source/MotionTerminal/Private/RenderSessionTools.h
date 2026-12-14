@@ -27,4 +27,21 @@ public:
 	    everything else on the machine). Returns JSON {"ok", "render", "viewports"}. */
 	UFUNCTION(BlueprintCallable, Category = "MotionTerminal|Render", meta = (AICallable))
 	static FString SetPlayWorldRendering(bool bRender);
+
+	/** Reads the engine's time state, read-only: the installed custom time step's class name (empty when none), whether
+	    the fixed time step is on and its delta, and the delta and current time the engine last ticked with. After a
+	    render the next play world must advance time; this shows why one does not (issue #78: a Movie Render Queue
+	    custom time step left on the engine would starve it of delta time).
+	    Returns JSON {"ok", "custom_time_step", "use_fixed_time_step", "fixed_delta_time", "delta_time",
+	    "current_time"}. */
+	UFUNCTION(BlueprintCallable, Category = "MotionTerminal|Render", meta = (AICallable))
+	static FString GetEngineTimeState();
+
+	/** Puts the engine's time back the way it is outside a render: removes the installed custom time step when it is a
+	    Movie Render Queue one (UMoviePipelineCustomTimeStep, matched by class name up the class chain, so this module
+	    does not depend on the plugin) and turns the fixed time step off. Idempotent: nothing to undo changes nothing.
+	    Returns JSON {"ok", "changed", "cleared_custom_time_step" (the class name removed, or empty),
+	    "cleared_fixed_time_step"}. */
+	UFUNCTION(BlueprintCallable, Category = "MotionTerminal|Render", meta = (AICallable))
+	static FString ResetEngineTimeState();
 };

@@ -258,14 +258,15 @@ def require_saved_gitignored(path, who):
 
     FAILS CLOSED, like its siblings: if git cannot be run, or the path is not under /Game, this raises
     rather than assuming the write is safe."""
-    import subprocess
+    import quiet_subprocess     # this module's own directory is on sys.path (the loader, header)
     if not isinstance(path, str) or not path.startswith('/Game/'):
         raise RuntimeError('%s: refusing a non-/Game save target %r' % (who, path))
     repo = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()).rstrip('/')
     uasset = repo + '/Content/' + path[len('/Game/'):] + '.uasset'
     try:
-        rc = subprocess.call(['git', 'check-ignore', '--quiet', uasset], cwd=repo,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        # In the editor, which has no console: a plain start opened a terminal window for git on every save
+        rc = quiet_subprocess.call(['git', 'check-ignore', '--quiet', uasset], cwd=repo,
+                                   stdout=quiet_subprocess.PIPE, stderr=quiet_subprocess.PIPE)
     except Exception as exc:
         raise RuntimeError('%s: could not run `git check-ignore` (%s) — failing CLOSED rather than '
                            'assuming %s is safe to write' % (who, exc, path))
@@ -455,6 +456,372 @@ def bone_transform(mesh, bone, space=None):
     return _SOCKET_LOCALS[key] * tm if _SOCKET_LOCALS[key] else tm
 
 
+def _pair(v):
+    """A weighted setting's (low, high): a number is both ends, a [low, high] pair is taken as given."""
+    if isinstance(v, (list, tuple)):
+        if len(v) != 2:
+            raise ValueError('a weighted range is [low, high], got %r' % (v,))
+        return float(v[0]), float(v[1])
+    return float(v), float(v)
+
+
+def apply_garment(mesh, assets, g, who=''):
+    """A hero's garment settings `g` (dyn_behaviours.garment) on the mesh's clothing assets, through the cloth
+    interactors; returns `g`. `assets`: the asset names, or UHeroDynamicsTools.SetClothCollision's 'assets' report
+    ({name: {'thickness', 'self_thickness', 'ccd', ...}}), which a friction needs: SetCollision sets all four, and the
+    other three stay as that call set them. `who` names the hero in an error."""
+    if 'max_distance_scale' in g:
+        mesh.set_cloth_max_distance_scale(float(g['max_distance_scale']))
+    per_asset = ('damping', 'linear_velocity_scale', 'edge_stiffness', 'stiffness_edge', 'gravity_scale', 'friction',
+                 'thickness', 'ccd', 'tether_stiffness', 'anim_drive_stiffness')
+    if not any(k in g for k in per_asset + ('iterations', 'max_iterations')):
+        return g
+    sim = mesh.get_clothing_simulation_interactor()
+    if 'iterations' in g:
+        sim.set_num_iterations(int(g['iterations']))
+    if 'max_iterations' in g:
+        sim.set_max_num_iterations(int(g['max_iterations']))
+    report = assets if isinstance(assets, dict) else None
+    # one cloth's continuous collision ('ccd', a strap or hair asset's own config) rides the same SetCollision call
+    collision = 'friction' in g or 'thickness' in g or 'ccd' in g
+    if collision and report is None:
+        raise RuntimeError('%s: a garment friction, thickness or ccd needs the cloth collision report (the rest of '
+                           'the SetCollision values as set), got asset names only' % who)
+    for name in (list(assets) if any(k in g for k in per_asset) else ()):   # garment() keeps groups whole
+        cloth = sim.get_clothing_interactor(name)
+        if cloth is None:
+            raise RuntimeError('%s: no clothing interactor for %s' % (who, name))
+        if 'damping' in g:
+            cloth.set_damping(float(g['damping']), float(g['local_damping']))
+        if 'linear_velocity_scale' in g:
+            v = float(g['linear_velocity_scale'])
+            cloth.set_velocity_scale(unreal.Vector(v, v, v), float(g['angular_velocity_scale']),
+                                     float(g['fictitious_angular_scale']))
+        if 'edge_stiffness' in g:
+            cloth.set_material_linear(float(g['edge_stiffness']), float(g['bending_stiffness']),
+                                      float(g['area_stiffness']))
+        if 'stiffness_edge' in g:
+            # the config's own 0..1, both ends of any weight map (SetMaterial), not the log-mapped linear one
+            e, b, a = (float(g[k]) for k in ('stiffness_edge', 'stiffness_bending', 'stiffness_area'))
+            cloth.set_material(unreal.Vector2D(e, e), unreal.Vector2D(b, b), unreal.Vector2D(a, a))
+        if 'gravity_scale' in g:
+            cloth.set_gravity(float(g['gravity_scale']), False, unreal.Vector(0.0, 0.0, 0.0))
+        if collision:
+            a = report.get(name) or {}
+            if not all(k in a for k in ('thickness', 'friction', 'self_thickness', 'ccd')):
+                raise RuntimeError('%s: the collision report for %s lacks thickness / friction / self_thickness / '
+                                   'ccd: %r' % (who, name, a))
+            cloth.set_collision(float(g.get('thickness', a['thickness'])), float(g.get('friction', a['friction'])),
+                                bool(g.get('ccd', a['ccd'])), float(a['self_thickness']))
+        if 'tether_stiffness' in g:
+            s, sc = float(g['tether_stiffness']), float(g['tether_scale'])
+            cloth.set_long_range_attachment(unreal.Vector2D(s, s), unreal.Vector2D(sc, sc))
+        if 'anim_drive_stiffness' in g:
+            # the weighted setter at both ends of any map (SetAnimDrive), not the log-mapped linear one; a config the
+            # asset made without an anim drive holds no such key and the setter changes nothing (the readback says so).
+            # A [low, high] pair spans the asset's anim drive weight maps (cloth_falloff); a number is both ends
+            s, d = (_pair(g[k]) for k in ('anim_drive_stiffness', 'anim_drive_damping'))
+            cloth.set_anim_drive(unreal.Vector2D(*s), unreal.Vector2D(*d))
+    return g
+
+
+def collision_after(report, g):
+    """SetClothCollision's report ({asset: {'thickness', 'friction', ...}}) as it stands once apply_garment has sent
+    garment `g`: its thickness and friction in place of the asset's. A later override that sets one of the two (each
+    strap's own config) keeps the other as in force, not as the asset authored it (SetCollision sets all four)."""
+    sent = {k: float(g[k]) for k in ('thickness', 'friction') if k in (g or {})}
+    return {a: dict(r, **sent) for a, r in (report or {}).items()}
+
+
+def apply_offsets(mesh, flare, who=''):
+    """The belt's flare (dyn_behaviours.belt_flare) on the component: a render-only vertex offset
+    (UHeroDynamicsTools.SetVertexOffsets, an external morph set at weight 1). Returns its report, or None without a
+    flare. Every position must find its vertex: a mesh that is not the one the probe read is refused."""
+    if not flare:
+        return None
+    got = json.loads(unreal.HeroDynamicsTools.set_vertex_offsets(
+        mesh, int(flare['set']), [unreal.Vector(*p) for p in flare['positions']],
+        [unreal.Vector(*o) for o in flare['offsets']], float(flare['match_cm'])))
+    if not got.get('ok') or got.get('unmatched'):
+        raise RuntimeError('%s: belt flare not set: %s' % (who, got.get('error') or
+                                                           '%d positions found no vertex' % len(got['unmatched'])))
+    return dict(got, angles=flare.get('angles'))
+
+
+def apply_yield(mesh, spec, who=''):
+    """The plate yield's morph sets (cloth_belt.yield_spec) on the component: rung 0 is the plate turn's flare, already
+    set by apply_offsets; each further rung is its own set of the same vertices (SetVertexOffsets), all at weight 0
+    until yield_tick draws the pose's angle. Returns the sets set, or None without a yield. Raises when a set is
+    refused or the weights cannot be set (a binary without SetVertexOffsetWeights: rebuild the plugin)."""
+    if not spec:
+        return None
+    if not hasattr(unreal.HeroDynamicsTools, 'set_vertex_offset_weights'):
+        raise RuntimeError('%s: the plate yield needs UHeroDynamicsTools.SetVertexOffsetWeights: rebuild the plugin' % who)
+    pos = [unreal.Vector(*p) for p in spec['positions']]
+    for rung in spec['rungs'][1:]:
+        got = json.loads(unreal.HeroDynamicsTools.set_vertex_offsets(
+            mesh, int(rung['set']), pos, [unreal.Vector(*o) for o in rung['offsets']], float(spec['match_cm'])))
+        if not got.get('ok') or got.get('unmatched'):
+            raise RuntimeError('%s: plate yield rung %s deg not set: %s' % (
+                who, rung['deg'], got.get('error') or '%d positions found no vertex' % len(got['unmatched'])))
+    sets = [int(r['set']) for r in spec['rungs']]
+    got = json.loads(unreal.HeroDynamicsTools.set_vertex_offset_weights(mesh, sets, [1.0] + [0.0] * (len(sets) - 1)))
+    if not got.get('ok'):
+        raise RuntimeError('%s: plate yield weights not set: %s' % (who, got.get('error')))
+    return {'sets': sets, 'degs': [r['deg'] for r in spec['rungs']], 'clear_cm': spec['clear_cm']}
+
+
+def yield_tick(mesh, spec, tms=None, who='', floor_deg=None):
+    """This frame's plate angle (cloth_belt.yield_pose) drawn on the component: the rungs' weights set from the pose
+    the world tick left (component-space transforms of spec['bones'], read here unless `tms` gives them in the samples'
+    [x, y, z, qx, qy, qz, qw] form). floor_deg: a smoothed track's angle for this frame (cloth_belt.yield_targets): the
+    plate is drawn there, or at the least angle above it that clears this pose. Call it every tick after the
+    animation, before the frame renders. Returns yield_pose's record, or None without a yield."""
+    if not spec:
+        return None
+    import cloth_belt
+    if tms is None or any(b not in tms for b in spec['bones']):
+        cs = unreal.RelativeTransformSpace.RTS_COMPONENT
+        tms = dict(tms or {})
+        for b in spec['bones']:
+            if b not in tms:
+                t = bone_transform(mesh, b, cs)
+                q = t.rotation
+                tms[b] = [t.translation.x, t.translation.y, t.translation.z, q.x, q.y, q.z, q.w]
+    got = cloth_belt.yield_pose(spec, tms) if floor_deg is None else cloth_belt.yield_pose(spec, tms, floor_deg)
+    if got is None:
+        raise RuntimeError('%s: plate yield: a bone of %s was not read' % (who, spec['bones']))
+    res = json.loads(unreal.HeroDynamicsTools.set_vertex_offset_weights(
+        mesh, [int(r['set']) for r in spec['rungs']], [float(w) for w in got['weights']]))
+    if not res.get('ok'):
+        raise RuntimeError('%s: plate yield weights not set: %s' % (who, res.get('error')))
+    return got
+
+
+def apply_hem(mesh, spec, who=''):
+    """The garment hem corrective's morph sets (garment_hem.plan: one set per grid node over the limbs' angles that
+    draws an offset) on the component, all at weight 0 until hem_tick draws the pose's angles. Returns {'sets',
+    'reports'}, or None without a spec. Raises when a set is refused, a position finds no vertex (a mesh that is not
+    the one probed), or the weights cannot be set."""
+    if not spec:
+        return None
+    if not hasattr(unreal.HeroDynamicsTools, 'set_vertex_offset_weights'):
+        raise RuntimeError('%s: the garment hem needs UHeroDynamicsTools.SetVertexOffsetWeights: rebuild the plugin' % who)
+    sets, reports = [], []
+    pos = [unreal.Vector(*p) for p in spec['positions']]
+    for s in spec['sets']:
+        got = json.loads(unreal.HeroDynamicsTools.set_vertex_offsets(
+            mesh, int(s['set']), pos, [unreal.Vector(*o) for o in s['offsets']], float(spec['match_cm'])))
+        if not got.get('ok') or got.get('unmatched'):
+            raise RuntimeError('%s: garment hem node %s deg not set: %s' % (
+                who, s['degs'], got.get('error') or '%d positions found no vertex' % len(got['unmatched'])))
+        sets.append(int(s['set']))
+        reports.append({k: got.get(k) for k in ('set', 'vertices', 'sections', 'materials_not_for_morphs',
+                                                'skin_cache_mode')})
+    if sets:
+        got = json.loads(unreal.HeroDynamicsTools.set_vertex_offset_weights(mesh, sets, [0.0] * len(sets)))
+        if not got.get('ok'):
+            raise RuntimeError('%s: garment hem weights not set: %s' % (who, got.get('error')))
+    return {'sets': sets, 'reports': reports}
+
+
+def hem_tick(mesh, spec, tms=None, who=''):
+    """This frame's garment hem nodes drawn (garment_hem.frame_weights from the component-space transforms of
+    spec['bones'], read here unless `tms` holds them). Call every tick after the animation, before the frame renders.
+    Returns {'degs': {side: angle}, 'sets', 'weights'}, or None without a spec."""
+    if not spec:
+        return None
+    import garment_hem
+    if tms is None or any(b not in tms for b in spec['bones']):
+        cs = unreal.RelativeTransformSpace.RTS_COMPONENT
+        tms = dict(tms or {})
+        for b in spec['bones']:
+            if b not in tms:
+                t = bone_transform(mesh, b, cs)
+                q = t.rotation
+                tms[b] = [t.translation.x, t.translation.y, t.translation.z, q.x, q.y, q.z, q.w]
+    got = garment_hem.frame_weights(spec, tms)
+    if got is None:
+        raise RuntimeError('%s: garment hem: a bone of %s was not read' % (who, spec['bones']))
+    if got['sets']:
+        res = json.loads(unreal.HeroDynamicsTools.set_vertex_offset_weights(
+            mesh, [int(s) for s in got['sets']], [float(w) for w in got['weights']]))
+        if not res.get('ok'):
+            raise RuntimeError('%s: garment hem weights not set: %s' % (who, res.get('error')))
+    return got
+
+
+def apply_turn(mesh, turn, who=''):
+    """The plate turn's garment part (cloth_belt.turn_spec) on the component: its particles' animation targets offset
+    every solver step (UHeroDynamicsTools.SetClothParticleOffsets, a pre-solve callback on the running Chaos cloth;
+    no asset edited). Call it after the cloth is set up and simulating, on the game thread. Returns the tool's report
+    with the angle, the plate tip's move and each piece's bend span, or None without a turn. Refused (raises) when the
+    tool refuses: a drawn vertex the moved particles carry keeps part of its own skin and would tear."""
+    if not turn:
+        return None
+    assets = turn.get('assets') or {}
+    if len(assets) != 1:
+        raise RuntimeError('%s: a plate turn moves one clothing asset per component, got %s' % (who, sorted(assets)))
+    (asset, a), = assets.items()
+    got = json.loads(unreal.HeroDynamicsTools.set_cloth_particle_offsets(
+        mesh, asset, [int(i) for i in a['particles']], [unreal.Vector(*o) for o in a['offsets']],
+        [unreal.Vector(*r) for r in a['rotations']]))
+    if not got.get('ok'):
+        raise RuntimeError('%s: plate turn not set: %s' % (who, got.get('error')))
+    return dict(got, theta_deg=turn.get('theta_deg'), tip_cm=turn.get('tip_cm'),
+                span_cm={k: p.get('span_cm') for k, p in (turn.get('pieces') or {}).items()})
+
+
+def apply_ride(mesh, ride, assets, who=''):
+    """The cloth ride (mocap_review.cloth_spec 'ride': {'assets', 'bodies'}) on the component: each named clothing
+    asset's targets kept out of its collision bodies beyond their reference-pose overlap
+    (UHeroDynamicsTools.SetClothSurfaceRide, a pre-solve callback). `assets`: the mesh's clothing asset names
+    (SetClothCollision's report). Call it after the cloth is set up and simulating, and after apply_turn (the ride must
+    run after the turn's offsets). Returns {asset: the tool's report}, or None without a ride; raises when a tool
+    refuses."""
+    if not ride:
+        return None
+    import dyn_behaviours
+    bodies = unreal.load_asset(ride['bodies'])
+    if bodies is None:
+        raise RuntimeError('%s: cloth ride: no physics asset %s' % (who, ride['bodies']))
+    out = {}
+    lim = ride.get('held_limit')
+    if lim and not hasattr(unreal.HeroDynamicsTools, 'set_cloth_surface_ride_limit'):
+        raise RuntimeError('%s: the ride\'s held limit needs UHeroDynamicsTools.SetClothSurfaceRideLimit: rebuild the '
+                           'plugin' % who)
+    held_only = ride.get('push_free') is False
+    if held_only and not hasattr(unreal.HeroDynamicsTools, 'set_cloth_surface_ride_free'):
+        raise RuntimeError('%s: riding the held rows only needs UHeroDynamicsTools.SetClothSurfaceRideFree: rebuild the '
+                           'plugin' % who)
+    for name in dyn_behaviours.ride_targets(ride['assets'], assets):
+        got = json.loads(unreal.HeroDynamicsTools.set_cloth_surface_ride(mesh, name, bodies, True))
+        if not got.get('ok'):
+            raise RuntimeError('%s: cloth ride not set on %s: %s' % (who, name, got.get('error')))
+        if lim:
+            # the held rows' offset limited in speed and acceleration, floored (dyn_behaviours.ride_limit)
+            set_ = json.loads(unreal.HeroDynamicsTools.set_cloth_surface_ride_limit(
+                mesh, name, float(lim['speed_cm_s']), float(lim['accel_cm_s2']), float(lim['floor_cm']),
+                bool(lim['anticipate']), True))
+            if not set_.get('ok'):
+                raise RuntimeError('%s: cloth ride limit not set on %s: %s' % (who, name, set_.get('error')))
+            got = dict(got, held_limit=set_)
+        if held_only:
+            # the held rows only: the free targets left on the skin (dyn_behaviours.ride_free)
+            set_ = json.loads(unreal.HeroDynamicsTools.set_cloth_surface_ride_free(mesh, name, False))
+            if not set_.get('ok'):
+                raise RuntimeError('%s: cloth ride free targets not set on %s: %s' % (who, name, set_.get('error')))
+            got = dict(got, push_free=set_.get('push_free'))
+        out[name] = got
+    return out
+
+
+def cloth_collision_bodies(skeletal_mesh):
+    """Each clothing asset's own collision bodies as the solver maps them (UHeroDynamicsTools.ClothCollisionBodies):
+    {'ok', 'mesh', 'assets': [{'name', 'physics_asset', 'bodies', 'mapped_bodies', 'shapes', 'mapped_shapes', ...}]}.
+    Raises when the tool refuses."""
+    got = json.loads(unreal.HeroDynamicsTools.cloth_collision_bodies(skeletal_mesh))
+    if not got.get('ok'):
+        raise RuntimeError('cloth collision bodies: %s' % got.get('error'))
+    return got
+
+
+def apply_cloth_collision(comp, plan, collision_asset, who=''):
+    """A body's cloth collision on its component, as the plan says (dyn_behaviours.cloth_collision_plan): the hero's
+    cloth collision bodies (`collision_asset`) added as a collision source unless every clothing asset collides through
+    them as its own physics asset; the mesh's own readback proves which. Raises when the readback contradicts the plan
+    (dyn_behaviours.own_bodies_mismatch). Returns {'path', 'source_added', 'readback', 'lines'} and prints the
+    CLOTH_COLLISION lines."""
+    import dyn_behaviours
+    back = cloth_collision_bodies(comp.get_skeletal_mesh_asset())
+    gaps = dyn_behaviours.own_bodies_mismatch(plan, back, collision_asset)
+    if gaps:
+        raise RuntimeError('%s: cloth collision path %s not as built: %s' % (who, plan['path'], '; '.join(gaps)))
+    added = bool(plan['add_source'] and collision_asset)
+    if added:
+        pa = unreal.load_asset(collision_asset)
+        if pa is None:
+            raise RuntimeError('%s: no cloth collision bodies %s' % (who, collision_asset))
+        comp.add_cloth_collision_source(comp, pa)
+    lines = dyn_behaviours.cloth_collision_lines(who, plan, back, added)
+    for line in lines:
+        print(line)
+    return {'path': plan['path'], 'source_added': added, 'readback': back, 'lines': lines}
+
+
+def apply_cloth_spec(comp, cloth, who=''):
+    """A body's mesh cloth set up as a cloth spec says (mocap_review.cloth_spec, plus the host's 'collision' plan and
+    any 'strap_config' / 'falloff'): the collision bodies (as planned, or as a plain source), continuous collision with
+    the solver substeps, the garment, each strap asset's own settings, the anim drive falloff, the belt's flare, the
+    plate yield and turn, then the cloth ride. One set-up for every driver that shows a hero's cloth (the mocap review,
+    the site contract take), so they cannot drift. Returns what was set, for the driver's record: {'cloth_collision'?,
+    'strap_config'?, 'falloff'?, 'cloth', 'offsets', 'yield'?, 'turn'?, 'ride'?}. Raises when a tool refuses."""
+    import importlib
+    # reloaded, as the drivers did: an edit to it takes effect on the next take, not the next editor session
+    dyn_behaviours = importlib.reload(importlib.import_module('dyn_behaviours'))
+    out = {}
+    source = cloth.get('collision_asset')     # an experiment can leave the hero's bodies out
+    if cloth.get('collision'):
+        # the host's plan (dyn_behaviours.cloth_collision_plan): the bodies as a source, or as the clothing assets' own
+        # bone-mapped physics asset, proven by the mesh's readback
+        out['cloth_collision'] = apply_cloth_collision(comp, cloth['collision'], source, who)
+        source = source if out['cloth_collision']['source_added'] else None
+    elif source:
+        comp.add_cloth_collision_source(comp, unreal.load_asset(source))
+    got = json.loads(unreal.HeroDynamicsTools.set_cloth_collision(comp, bool(cloth.get('ccd', True)),
+                                                                  int(cloth['substeps'])))
+    if not got.get('ok'):
+        raise RuntimeError('cloth collision not set on %s: %s' % (who, got.get('error')))
+    g = apply_garment(comp, got['assets'], cloth['garment'], who)   # the report: a friction keeps CCD
+    if cloth.get('strap_config'):              # each strap asset's own settings (strap_cloth.strap_config)
+        want = cloth['strap_config']
+        lost = [a for a in want if a not in got['assets']]
+        if lost:                            # a rung that reaches no strap must not be recorded as run
+            raise RuntimeError('strap config: no clothing interactor for %s' % lost)
+        # after the garment's: the interactor's commands run in the order queued (its Sync); a collision key left out
+        # keeps the garment's value, not the asset's (collision_after)
+        now = collision_after(got['assets'], cloth['garment'])
+        out['strap_config'] = {a: apply_garment(comp, {a: now[a]}, c, who) for a, c in sorted(want.items())}
+    if cloth.get('falloff'):                  # the anim drive range over each painted map (cloth_falloff)
+        want = cloth['falloff']
+        lost = [a for a in want if a not in got['assets']]
+        if lost:
+            raise RuntimeError('cloth falloff: no clothing interactor for %s' % lost)
+        now = collision_after(got['assets'], cloth['garment'])
+        out['falloff'] = {a: apply_garment(comp, {a: now[a]}, c, who) for a, c in sorted(want.items())}
+    # what was SENT, the garment's values over the asset's (the report's friction is the asset's own)
+    out['cloth'] = dyn_behaviours.applied_cloth(got['assets'], g, bool(cloth.get('ccd', True)), got.get('substeps'),
+                                                source)
+    # the belt's flare: a render-only offset of its vertices (secondary.belt_flare), after the set-up
+    out['offsets'] = apply_offsets(comp, cloth.get('offsets'), who)
+    # the plate yield's further angle rungs (rung 0 is the flare just set), drawn per tick by the driver
+    if cloth.get('yield'):
+        out['yield'] = apply_yield(comp, cloth['yield'], who)
+        # this tick's angle too: the frame drawn after set-up is the pose's, not the turn's alone
+        out['yield']['first'] = yield_tick(comp, cloth['yield'], None, who)
+    # the plate turn's garment part (cloth_belt: its particles' targets offset each solver step)
+    if cloth.get('turn'):
+        out['turn'] = apply_turn(comp, cloth['turn'], who)
+    # the cloth ride (targets kept out of the collision bodies), registered after the turn. NOTE: a multicast delegate
+    # broadcasts in reverse order of adding (MulticastDelegateBase.h 299), so the ride runs BEFORE the turn's offsets on
+    # the same solver, not after; UE promises no order at all (DelegateSignatureImpl.inl 1083). Known, not changed
+    # here: it moves Grux_APEX's turned edge.
+    if cloth.get('ride'):
+        out['ride'] = apply_ride(comp, cloth['ride'], list(got['assets']), who)
+    return out
+
+
+def ride_status(mesh, reset_peaks=False):
+    """What each cloth ride callback has done on the component (UHeroDynamicsTools.ClothSurfaceRideStatus); with
+    reset_peaks the held-row limit's peaks start again after this read."""
+    return json.loads(unreal.HeroDynamicsTools.cloth_surface_ride_status(mesh, bool(reset_peaks)))
+
+
+def turn_status(mesh):
+    """What the plate turn's callback has done on the component (UHeroDynamicsTools.ClothParticleOffsetsStatus)."""
+    return json.loads(unreal.HeroDynamicsTools.cloth_particle_offsets_status(mesh))
+
+
 def sample_bone_rotations(mesh, bones):
     """{bone: world-space rotation quaternion} for `bones`, sampled on one tick."""
     return {b: bone_transform(mesh, b).rotation for b in bones}
@@ -467,7 +834,10 @@ def quat_angle_deg(a, b):
     not the angle BETWEEN two, and the abs() is what makes q and -q (the same orientation, opposite
     sign) read as 0 rather than 360."""
     dot = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w
-    return math.degrees(2.0 * math.acos(max(-1.0, min(1.0, abs(dot)))))
+    # |conj(b) a| vector part, cross form: well-conditioned near 0 where acos(|dot|) turns 1e-8 into 0.01 deg
+    cx, cy, cz = (a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
+    vx, vy, vz = (b.w * a.x - a.w * b.x + cx, b.w * a.y - a.w * b.y + cy, b.w * a.z - a.w * b.z + cz)
+    return math.degrees(2.0 * math.atan2(math.sqrt(vx * vx + vy * vy + vz * vz), abs(dot)))
 
 
 def alternating_pairs_deltas(hist, bones):

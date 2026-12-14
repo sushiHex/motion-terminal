@@ -1,0 +1,448 @@
+{
+ "bodies": {
+  "ParagonAurora": {
+   "bake_problems": [],
+   "band_deg": 5.0,
+   "end_effectors": {
+    "foot_l": 0.0001,
+    "foot_r": 0.0001,
+    "hand_l": 0.0002,
+    "hand_r": 0.0001
+   },
+   "fk_rotation_modes": {
+    "LeftLeg": "ONE_TO_ONE",
+    "Neck": "ONE_TO_ONE",
+    "RightLeg": "ONE_TO_ONE",
+    "Spine": "ONE_TO_ONE"
+   },
+   "frames": 316,
+   "passed": true,
+   "problems": [],
+   "root_height_cm": {
+    "max_abs": 0.0,
+    "passed": true
+   },
+   "segments": {
+    "calf_l->foot_l": 0.0001,
+    "calf_r->foot_r": 0.0001,
+    "clavicle_l->upperarm_l": 0.0001,
+    "clavicle_r->upperarm_r": 0.0001,
+    "lowerarm_l->hand_l": 0.0001,
+    "lowerarm_r->hand_r": 0.6731,
+    "neck->head": 1.8244,
+    "spine_first->spine_last": 0.7361,
+    "thigh_l->calf_l": 0.0001,
+    "thigh_r->calf_r": 0.0001,
+    "upperarm_l->lowerarm_l": 0.0001,
+    "upperarm_r->lowerarm_r": 0.0002
+   },
+   "source_chains": [
+    [
+     "Spine",
+     "lowerback",
+     "thorax"
+    ],
+    [
+     "Neck",
+     "lowerneck",
+     "upperneck"
+    ],
+    [
+     "Head",
+     "head",
+     "head"
+    ],
+    [
+     "LeftClavicle",
+     "lclavicle",
+     "lclavicle"
+    ],
+    [
+     "LeftArm",
+     "lhumerus",
+     "lhand"
+    ],
+    [
+     "LeftLeg",
+     "lfemur",
+     "ltoes"
+    ],
+    [
+     "RightClavicle",
+     "rclavicle",
+     "rclavicle"
+    ],
+    [
+     "RightArm",
+     "rhumerus",
+     "rhand"
+    ],
+    [
+     "RightLeg",
+     "rfemur",
+     "rtoes"
+    ]
+   ],
+   "source_import": {
+    "canon_sha256": "f777898fcce06027e10827a6eb9307908372a7aba96674802944fedfa3aa68c3",
+    "fbx_sha256": "71ec27eb1019221ca9ad526368d50e796ffd36303930d5bdaf63559faa8e1973",
+    "import_offset_rotation": [
+     0.0,
+     0.0,
+     90.0
+    ],
+    "passed": true
+   },
+   "source_pelvis_lift_cm": 88.81707763671875,
+   "target_ground_offset_cm": -5.9128647610932905,
+   "target_offsets": 205,
+   "travel": {
+    "pelvis": 0.0
+   }
+  },
+  "ParagonGrux": {
+   "bake_problems": [],
+   "band_deg": 5.0,
+   "end_effectors": {
+    "foot_l": 0.0001,
+    "foot_r": 0.0001,
+    "hand_l": 0.0001,
+    "hand_r": 0.0001
+   },
+   "fk_rotation_modes": {
+    "LeftLeg": "ONE_TO_ONE",
+    "RightLeg": "ONE_TO_ONE",
+    "Spine": "ONE_TO_ONE"
+   },
+   "frames": 316,
+   "passed": true,
+   "problems": [],
+   "root_height_cm": {
+    "max_abs": 0.0,
+    "passed": true
+   },
+   "segments": {
+    "calf_l->foot_l": 0.0001,
+    "calf_r->foot_r": 0.0001,
+    "clavicle_l->upperarm_l": 0.0001,
+    "clavicle_r->upperarm_r": 0.0001,
+    "lowerarm_l->hand_l": 0.0001,
+    "lowerarm_r->hand_r": 0.0001,
+    "neck->head": 0.9123,
+    "spine_first->spine_last": 0.3016,
+    "thigh_l->calf_l": 0.0001,
+    "thigh_r->calf_r": 0.0001,
+    "upperarm_l->lowerarm_l": 0.0001,
+    "upperarm_r->lowerarm_r": 0.0002
+   },
+   "source_chains": [
+    [
+     "Spine",
+     "lowerback",
+     "thorax"
+    ],
+    [
+     "Neck",
+     "lowerneck",
+     "upperneck"
+    ],
+    [
+     "Head",
+     "head",
+     "head"
+    ],
+    [
+     "LeftClavicle",
+     "lclavicle",
+     "lclavicle"
+    ],
+    [
+     "LeftArm",
+     "lhumerus",
+     "lhand"
+    ],
+    [
+     "LeftLeg",
+     "lfemur",
+     "lfoot"
+    ],
+    [
+     "RightClavicle",
+     "rclavicle",
+     "rclavicle"
+    ],
+    [
+     "RightArm",
+     "rhumerus",
+     "rhand"
+    ],
+    [
+     "RightLeg",
+     "rfemur",
+     "rfoot"
+    ]
+   ],
+   "source_import": {
+    "canon_sha256": "f777898fcce06027e10827a6eb9307908372a7aba96674802944fedfa3aa68c3",
+    "fbx_sha256": "71ec27eb1019221ca9ad526368d50e796ffd36303930d5bdaf63559faa8e1973",
+    "import_offset_rotation": [
+     0.0,
+     0.0,
+     90.0
+    ],
+    "passed": true
+   },
+   "source_pelvis_lift_cm": 88.81707763671875,
+   "target_ground_offset_cm": -5.325937910442981,
+   "target_offsets": 176,
+   "travel": {
+    "pelvis": 0.0
+   }
+  }
+ },
+ "engine": "UE 5.9",
+ "measured": "2026-11-18",
+ "method": "Scripts/mocap_retarget_run.py: the verified FBX imported again turned +90 deg (bodies face +Y, canonical +X), compared with the take turned the same way; per body a CMU source IK rig, a retargeter with a source pose lifting the hips to standing height and a target pose swinging each segment onto the source direction, the guarded bake, then mocap_retarget.motion_check on every frame",
+ "proven_off": {
+  "every_chain_interpolated": {
+   "ParagonGrux": {
+    "calf_l->foot_l": 5.3524,
+    "calf_r->foot_r": 7.2776
+   },
+   "note": "Grux, FK chains all INTERPOLATED (before chain_rotation_modes): the knee takes a blend of source shin and foot rotations"
+  },
+  "root_motion_copied_from_the_cmu_hips": {
+   "note": "Root Motion op at its defaults (copy the source root and its height): the CMU root is the hips, so the bodies' root bone rode at hip height (before ROOT_MOTION)",
+   "root_z_cm": 88.9
+  },
+  "source_leg_to_toes_on_a_body_without_balls": {
+   "ParagonGrux": {
+    "foot_l": 26.7289,
+    "foot_r": 32.1829
+   },
+   "note": "Grux, the source leg chain running on to the toes (before source_roles): the feet take a blend of source foot and toe rotations"
+  },
+  "target_pose_not_grounded": {
+   "ParagonAurora": {
+    "float_max_cm": 25.06,
+    "pose_soles_cm": [
+     7.93,
+     16.81
+    ],
+    "slide_max_cm": 9.91
+   },
+   "ParagonGrux": {
+    "float_max_cm": 17.98,
+    "pose_soles_cm": [
+     5.33,
+     5.33
+    ],
+    "slide_max_cm": 4.85
+   },
+   "note": "target retarget pose without ground_offset, feet aligned to the CMU ankle-to-toes vector: its soles stood 8-17 cm (Aurora) and 5 cm (Grux) up, so the pelvis scale lifted the bodies; evaluated foot float in the contact windows (max ground_max_cm)"
+  },
+  "zero_offsets": {
+   "ParagonAurora": {
+    "bake_problems": [],
+    "band_deg": 5.0,
+    "end_effectors": {
+     "foot_l": 0.0001,
+     "foot_r": 0.0001,
+     "hand_l": 0.0001,
+     "hand_r": 0.0001
+    },
+    "fk_rotation_modes": {
+     "LeftLeg": "ONE_TO_ONE",
+     "Neck": "ONE_TO_ONE",
+     "RightLeg": "ONE_TO_ONE",
+     "Spine": "ONE_TO_ONE"
+    },
+    "frames": 316,
+    "passed": false,
+    "problems": [],
+    "root_height_cm": {
+     "max_abs": 0.0,
+     "passed": true
+    },
+    "segments": {
+     "calf_l->foot_l": 20.9767,
+     "calf_r->foot_r": 20.9767,
+     "clavicle_l->upperarm_l": 16.0119,
+     "clavicle_r->upperarm_r": 20.9143,
+     "lowerarm_l->hand_l": 60.2928,
+     "lowerarm_r->hand_r": 60.3727,
+     "neck->head": 12.9281,
+     "spine_first->spine_last": 6.6894,
+     "thigh_l->calf_l": 18.6788,
+     "thigh_r->calf_r": 18.6788,
+     "upperarm_l->lowerarm_l": 58.6151,
+     "upperarm_r->lowerarm_r": 58.615
+    },
+    "source_chains": [
+     [
+      "Spine",
+      "lowerback",
+      "thorax"
+     ],
+     [
+      "Neck",
+      "lowerneck",
+      "upperneck"
+     ],
+     [
+      "Head",
+      "head",
+      "head"
+     ],
+     [
+      "LeftClavicle",
+      "lclavicle",
+      "lclavicle"
+     ],
+     [
+      "LeftArm",
+      "lhumerus",
+      "lhand"
+     ],
+     [
+      "LeftLeg",
+      "lfemur",
+      "ltoes"
+     ],
+     [
+      "RightClavicle",
+      "rclavicle",
+      "rclavicle"
+     ],
+     [
+      "RightArm",
+      "rhumerus",
+      "rhand"
+     ],
+     [
+      "RightLeg",
+      "rfemur",
+      "rtoes"
+     ]
+    ],
+    "source_import": {
+     "canon_sha256": "f777898fcce06027e10827a6eb9307908372a7aba96674802944fedfa3aa68c3",
+     "fbx_sha256": "71ec27eb1019221ca9ad526368d50e796ffd36303930d5bdaf63559faa8e1973",
+     "import_offset_rotation": [
+      0.0,
+      0.0,
+      90.0
+     ],
+     "passed": true
+    },
+    "source_pelvis_lift_cm": 88.81707763671875,
+    "target_ground_offset_cm": 0.09803794047403436,
+    "target_offsets": 0,
+    "travel": {
+     "pelvis": 0.0
+    }
+   },
+   "ParagonGrux": {
+    "bake_problems": [],
+    "band_deg": 5.0,
+    "end_effectors": {
+     "foot_l": 0.0001,
+     "foot_r": 0.0001,
+     "hand_l": 0.0001,
+     "hand_r": 0.0001
+    },
+    "fk_rotation_modes": {
+     "LeftLeg": "ONE_TO_ONE",
+     "RightLeg": "ONE_TO_ONE",
+     "Spine": "ONE_TO_ONE"
+    },
+    "frames": 316,
+    "passed": false,
+    "problems": [],
+    "root_height_cm": {
+     "max_abs": 0.0,
+     "passed": true
+    },
+    "segments": {
+     "calf_l->foot_l": 17.6654,
+     "calf_r->foot_r": 17.6654,
+     "clavicle_l->upperarm_l": 29.3054,
+     "clavicle_r->upperarm_r": 34.5691,
+     "lowerarm_l->hand_l": 62.7459,
+     "lowerarm_r->hand_r": 62.7459,
+     "neck->head": 66.0893,
+     "spine_first->spine_last": 14.578,
+     "thigh_l->calf_l": 15.4646,
+     "thigh_r->calf_r": 15.4646,
+     "upperarm_l->lowerarm_l": 67.8586,
+     "upperarm_r->lowerarm_r": 67.8586
+    },
+    "source_chains": [
+     [
+      "Spine",
+      "lowerback",
+      "thorax"
+     ],
+     [
+      "Neck",
+      "lowerneck",
+      "upperneck"
+     ],
+     [
+      "Head",
+      "head",
+      "head"
+     ],
+     [
+      "LeftClavicle",
+      "lclavicle",
+      "lclavicle"
+     ],
+     [
+      "LeftArm",
+      "lhumerus",
+      "lhand"
+     ],
+     [
+      "LeftLeg",
+      "lfemur",
+      "lfoot"
+     ],
+     [
+      "RightClavicle",
+      "rclavicle",
+      "rclavicle"
+     ],
+     [
+      "RightArm",
+      "rhumerus",
+      "rhand"
+     ],
+     [
+      "RightLeg",
+      "rfemur",
+      "rfoot"
+     ]
+    ],
+    "source_import": {
+     "canon_sha256": "f777898fcce06027e10827a6eb9307908372a7aba96674802944fedfa3aa68c3",
+     "fbx_sha256": "71ec27eb1019221ca9ad526368d50e796ffd36303930d5bdaf63559faa8e1973",
+     "import_offset_rotation": [
+      0.0,
+      0.0,
+      90.0
+     ],
+     "passed": true
+    },
+    "source_pelvis_lift_cm": 88.81707763671875,
+    "target_ground_offset_cm": 0.70781523822561,
+    "target_offsets": 0,
+    "travel": {
+     "pelvis": 0.0
+    }
+   }
+  }
+ },
+ "schema": 1,
+ "take": "CMU 07_01 (316 samples)"
+}

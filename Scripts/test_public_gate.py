@@ -1,11 +1,11 @@
 """The public gate (Scripts/public_gate.py): its rules, and the repository passing them."""
 import os
-import subprocess
 import tempfile
 import unittest
 from unittest import mock
 
 import public_gate as pg
+import quiet_subprocess
 
 _TMP = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)   # every throwaway repo lives here, removed at exit
 
@@ -13,7 +13,7 @@ _TMP = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)   # every throwaw
 def _repo(files):
     """A throwaway git repo holding files ({path: text}); returns its root."""
     root = tempfile.mkdtemp(dir=_TMP.name)
-    subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
+    quiet_subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
     for rel, body in files.items():
         path = os.path.join(root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)

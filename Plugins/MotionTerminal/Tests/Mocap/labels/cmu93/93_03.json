@@ -1,0 +1,19 @@
+{
+ "batch": "cmu93",
+ "clip": "93_03",
+ "status": "confirmed: accepted as drafted by sushiHex, 2026-11-18 (no contact sheet)",
+ "labelled_by": "draft from the canonical take's foot and toe joint height and horizontal speed (planted where both stay low); to be confirmed by a person on a contact sheet (design section 5)",
+ "contacts": [
+  {"foot": "l", "landmark": "both", "source_frames": [3, 48], "phases": [{"landmark": "ball", "source_frames": [3, 30]}, {"landmark": "both", "source_frames": [31, 48]}]},
+  {"foot": "r", "landmark": "both", "source_frames": [3, 72], "phases": [{"landmark": "ball", "source_frames": [3, 47]}, {"landmark": "both", "source_frames": [48, 61]}, {"landmark": "ball", "source_frames": [62, 72]}]},
+  {"foot": "l", "landmark": "both", "source_frames": [80, 90], "phases": [{"landmark": "ball", "source_frames": [80, 90]}]},
+  {"foot": "r", "landmark": "both", "source_frames": [102, 132], "phases": [{"landmark": "ball", "source_frames": [102, 132]}]},
+  {"foot": "l", "landmark": "both", "source_frames": [145, 212], "phases": [{"landmark": "ball", "source_frames": [145, 199]}, {"landmark": "both", "source_frames": [200, 212]}]},
+  {"foot": "r", "landmark": "both", "source_frames": [218, 240], "phases": [{"landmark": "both", "source_frames": [218, 229]}, {"landmark": "ball", "source_frames": [230, 240]}]},
+  {"foot": "r", "landmark": "both", "source_frames": [276, 292], "phases": [{"landmark": "ball", "source_frames": [276, 292]}]},
+  {"foot": "l", "landmark": "both", "source_frames": [302, 440], "phases": [{"landmark": "ball", "source_frames": [302, 379]}, {"landmark": "both", "source_frames": [380, 387]}, {"landmark": "ball", "source_frames": [388, 408]}, {"landmark": "both", "source_frames": [409, 440]}]},
+  {"foot": "r", "landmark": "both", "source_frames": [384, 440], "phases": [{"landmark": "ball", "source_frames": [384, 393]}, {"landmark": "both", "source_frames": [394, 440]}]}
+ ],
+ "airborne": [],
+ "phases_status": "draft: heel/ball split from the revision-2 take's landmark heights and speeds, heel/ball down = clearance <= 1 cm and horizontal speed <= 20 cm/s (over +-2 frames), runs under 8 frames merged; to be confirmed by a person"
+}

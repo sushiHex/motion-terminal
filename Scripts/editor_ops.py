@@ -22,6 +22,7 @@ import uuid
 
 import unreal_mcp
 
+IO = {'seconds': 0.0, 'calls': 0}      # run_file's running total: what a step's editor share is read from (a delta)
 SESSION_TOOLS = 'MotionTerminal.EditorSessionTools'
 UNSAVED = {'fail': 'FAIL', 'save': 'SAVE', 'discard': 'DISCARD'}   # unreal.LevelEditorUnsavedChangesPolicy
 POLL_S = 0.5
@@ -70,13 +71,18 @@ class EditorOps:
         """send(), sent again while the editor refuses it as busy (NotRun: it did not run) until NOT_RUN_WAIT_S have
         passed; then that refusal propagates. Any other outcome is returned or raised as it came."""
         deadline = clock() + (NOT_RUN_WAIT_S if wait_s is None else wait_s)
-        while True:
-            try:
-                return send()
-            except unreal_mcp.NotRun:
-                if clock() >= deadline:
-                    raise
-                sleep(NOT_RUN_RETRY_S)
+        began = time.perf_counter()
+        try:
+            while True:
+                try:
+                    return send()
+                except unreal_mcp.NotRun:
+                    if clock() >= deadline:
+                        raise
+                    sleep(NOT_RUN_RETRY_S)
+        finally:
+            IO['seconds'] += time.perf_counter() - began      # the host's time on the editor, retries included
+            IO['calls'] += 1
 
     def py(self, script, timeout=None):
         """Run Python in the editor; returns the script's final expression, decoded (unreal_mcp.ToolResult.value:

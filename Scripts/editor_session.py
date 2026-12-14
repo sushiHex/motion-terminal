@@ -2,11 +2,18 @@
 
     python Scripts/editor_session.py start      # launch lean (no hardware ray tracing), wait until its MCP server answers
     python Scripts/editor_session.py start --full   # the project's own rendering, for a final look on a free GPU
+    python Scripts/editor_session.py start --visible   # with its windows, to work in it by hand (with or without --full)
     python Scripts/editor_session.py stop       # quit, refusing while anything is unsaved
 
 start launches -unattended: the engine checks it before raising a native message box no tool can answer (the
 "Wait for ZenServer?" prompt, ZenServerInterface.cpp:2400, can block a session for hours), and the
 local ZenServer outlives the editor (Config/DefaultEngine.ini [Zen.AutoLaunch]), so a relaunch finds it running.
+
+The editor opens no window and never takes the keyboard focus (HEADLESS): -RenderOffScreen gives it the engine's null
+platform application (WindowsPlatformApplicationMisc.cpp CreateApplication), so it renders on the GPU as usual with no
+OS window at all, no splash (LaunchEngineLoop.cpp skips it), and no window for an MRQ render either (its PIE executor
+renders offscreen when the editor does). --visible keeps the windows, without -RenderOffScreen: it starts minimised and
+not activated (quiet_subprocess window='background'), with -nosplash, so it waits on the taskbar until it is opened.
 stop never kills the process: it asks the editor to quit, and only when no package is dirty (it lists them instead).
 
 The editor is heavy: avoid running it alongside other GPU-heavy work, and keep the machine usable while it runs.
@@ -24,11 +31,11 @@ GPU work, which pages GPU memory through system memory and stalls the desktop co
 """
 import os
 import socket
-import subprocess
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_subprocess  # noqa: E402
 import unreal_mcp  # noqa: E402
 import wait_for_editor  # noqa: E402
 
@@ -65,15 +72,23 @@ BELOW_NORMAL = 0x00004000   # BELOW_NORMAL_PRIORITY_CLASS: children inherit it (
 # noise: mean difference 0.84/255, the cloth's own).
 LEAN = ['-ini:Engine:[/Script/Engine.RendererSettings]:r.RayTracing=False,'
         '[ConsoleVariables]:r.Shadow.Virtual.MaxPhysicalPages=2048', '-MTLean']
+HEADLESS = ['-RenderOffScreen']     # no OS window at all (module docstring); --visible drops it
+VISIBLE = ['-nosplash']             # --visible: no splash window during the load
+
+
+def launch_args(full=False, visible=False):
+    """UnrealEditor.exe's arguments after the executable."""
+    return ([UPROJECT, '-unattended'] + MCP_SERVER + ([] if full else LEAN)
+            + (VISIBLE if visible else HEADLESS))
 
 
 def gpu_free_mb():
     """Free memory on GPU 0 in MB (nvidia-smi), or None when it cannot be read."""
     try:
-        out = subprocess.run(['nvidia-smi', '--query-gpu=memory.free', '--format=csv,noheader,nounits', '-i', '0'],
-                             capture_output=True, text=True, timeout=10)
+        out = quiet_subprocess.run(['nvidia-smi', '--query-gpu=memory.free', '--format=csv,noheader,nounits',
+                                    '-i', '0'], capture_output=True, text=True, timeout=10)
         return int(out.stdout.strip().splitlines()[0])
-    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+    except (OSError, ValueError, IndexError, quiet_subprocess.SubprocessError):
         return None
 
 
@@ -140,7 +155,8 @@ def yield_cpu():
 
 
 def _running():
-    out = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq UnrealEditor.exe', '/NH'], capture_output=True, text=True)
+    out = quiet_subprocess.run(['tasklist', '/FI', 'IMAGENAME eq UnrealEditor.exe', '/NH'], capture_output=True,
+                               text=True)
     if out.returncode != 0:     # a failed query is not "not running"
         raise SystemExit('EDITOR_SESSION tasklist failed: %s' % (out.stderr or out.stdout).strip())
     return 'UnrealEditor.exe' in out.stdout
@@ -180,15 +196,20 @@ def _listening():
         return False
 
 
-def start(full=False):
+def start(full=False, visible=False):
     if _running():
         raise SystemExit('EDITOR_SESSION an editor is already running: stop it first')
     free = gpu_free_mb()
     if free is not None and free < EDITOR_VRAM_MB + VRAM_HEADROOM_MB:
         raise SystemExit('EDITOR_SESSION the GPU has %d MB free; the editor needs ~%d MB plus %d MB headroom. Free some '
                          'GPU memory or wait' % (free, EDITOR_VRAM_MB, VRAM_HEADROOM_MB))
-    proc = subprocess.Popen([editor_exe(), UPROJECT, '-unattended'] + MCP_SERVER + ([] if full else LEAN), close_fds=True,
-                            creationflags=BELOW_NORMAL if os.name == 'nt' else 0)
+    # Its streams are DEVNULL, not this process's: the editor outlives this call, and a caller capturing this
+    # script's output would otherwise wait for the editor's exit (it writes its own log under Saved/Logs).
+    proc = quiet_subprocess.Popen([editor_exe()] + launch_args(full, visible), close_fds=True,
+                                  stdin=quiet_subprocess.DEVNULL, stdout=quiet_subprocess.DEVNULL,
+                                  stderr=quiet_subprocess.DEVNULL,
+                                  creationflags=BELOW_NORMAL if os.name == 'nt' else 0,
+                                  window='background' if visible else 'hidden')
     try:
         leave_cores(proc.pid)       # at once: before it starts its workers and shader compilers
     except OSError as e:            # said loudly, but the editor is up either way (as yield_gpu)
@@ -206,7 +227,12 @@ def start(full=False):
         yield_gpu(proc.pid)         # once up: Windows refuses it on a process with no GPU device yet (0xc000000d)
     except OSError as e:            # a courtesy to the desktop, not a precondition: the editor is up either way
         print('EDITOR_SESSION warning: GPU priority not lowered (%s)' % e)
-    print('EDITOR_SESSION up in %d s (%s)' % (time.time() - began, 'full' if full else 'lean: no hardware ray tracing'))
+    print('EDITOR_SESSION up in %d s (%s, %s)' % (time.time() - began, 'full' if full else 'lean: no hardware ray tracing',
+                                                  'visible: minimised on the taskbar' if visible else 'no window'))
+
+
+# (actor tag, the unreal attribute its drive sets True when the level was clean before it placed anything)
+DRIVE_TAGS = (('MT_KDD', '_MT_KDD_LEVEL_WAS_CLEAN'), ('MT_SiteContract', '_MT_SITE_CONTRACT_LEVEL_WAS_CLEAN'))
 
 
 def stop():
@@ -216,7 +242,8 @@ def stop():
     # A drive stopped mid-run (for example, closed to free resources) leaves PIE up and its placed pawns
     # (tagged MT_KDD) in the level: PIE is ended and the drive's own cleanup is done for it, as its `clear` does: the
     # tagged pawns removed, the level saved only when the drive recorded it clean before placing them
-    # (_MT_KDD_LEVEL_WAS_CLEAN). Anything still dirty after that is someone's unsaved work, and stop refuses.
+    # (_MT_KDD_LEVEL_WAS_CLEAN). The contract take (pie_site_contract_drive, tag MT_SiteContract) is cleaned the same
+    # way. Anything still dirty after that is someone's unsaved work, and stop refuses.
     _py("import json\nimport unreal\n"
         "les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)\n"
         "json.dumps(bool(les.is_in_play_in_editor() and (les.editor_request_end_play() or True)))\n")
@@ -224,10 +251,11 @@ def stop():
     dirty = _py(
         "import json\nimport unreal\n"
         "sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)\n"
-        "drive = [a for a in sub.get_all_level_actors() if unreal.Name('MT_KDD') in a.tags]\n"
-        "[sub.destroy_actor(a) for a in drive]\n"
-        "if drive and getattr(unreal, '_MT_KDD_LEVEL_WAS_CLEAN', False):\n"
-        "    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()\n"
+        "for tag, clean in %r:\n" % (DRIVE_TAGS,) +
+        "    drive = [a for a in sub.get_all_level_actors() if unreal.Name(tag) in a.tags]\n"
+        "    [sub.destroy_actor(a) for a in drive]\n"
+        "    if drive and getattr(unreal, clean, False):\n"
+        "        unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()\n"
         "json.dumps([p.get_name() for p in unreal.EditorLoadingAndSavingUtils.get_dirty_content_packages()] + "
         "[p.get_name() for p in unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages()])\n")
     if not isinstance(dirty, list):
@@ -248,6 +276,6 @@ def stop():
 
 if __name__ == '__main__':
     if sys.argv[1] == 'start':
-        start(full='--full' in sys.argv[2:])
+        start(full='--full' in sys.argv[2:], visible='--visible' in sys.argv[2:])
     else:
         {'stop': stop}[sys.argv[1]]()

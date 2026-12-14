@@ -1,5 +1,5 @@
 {
-	"schemaVersion": 2,
+	"schemaVersion": 3,
 	"animBlueprint": "/Game/MT/Aurora/ABP_MT_AuroraDynamics.ABP_MT_AuroraDynamics",
 	"targetSkeleton": "/Game/ParagonAurora/Characters/Heroes/Aurora/Meshes/Aurora_Skeleton.Aurora_Skeleton",
 	"graphs": [
@@ -16,11 +16,13 @@
 				},
 				{
 					"class": "AnimGraphNode_ControlRig",
-					"title": "Control Rig"
+					"title": "Control Rig",
+					"rig": "(BlueprintRigClass=\"/Script/ControlRig.ControlRigBlueprintGeneratedClass'/Game/MT/Aurora/CR_MT_AuroraDynamics.CR_MT_AuroraDynamics_C'\")"
 				},
 				{
 					"class": "AnimGraphNode_ControlRig",
-					"title": "Control Rig"
+					"title": "Control Rig",
+					"rig": "(BlueprintRigClass=\"/Script/ControlRig.ControlRigBlueprintGeneratedClass'/Game/MT/Aurora/CR_MT_AuroraLegReach.CR_MT_AuroraLegReach_C'\")"
 				},
 				{
 					"class": "AnimGraphNode_CopyBone",

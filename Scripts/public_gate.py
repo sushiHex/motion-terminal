@@ -22,8 +22,10 @@ an asset can embed the path it was imported from.
 import fnmatch
 import os
 import re
-import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_subprocess  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRIVATE_DIR = 'private'
@@ -45,8 +47,8 @@ CITATION_EXEMPT = re.compile(r'(^|/)test_[^/]*\.py$')
 
 def files(repo=REPO):
     """Repo-relative paths of everything git would commit, outside the private folder."""
-    out = subprocess.run(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=repo,
-                         capture_output=True, check=True).stdout.decode('utf-8')
+    out = quiet_subprocess.run(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=repo,
+                               capture_output=True, check=True).stdout.decode('utf-8')
     return sorted(p for p in out.split('\0') if p and not p.startswith(PRIVATE_DIR + '/')
                   and os.path.isfile(os.path.join(repo, p)))
 

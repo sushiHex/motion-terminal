@@ -1,5 +1,5 @@
 {
-	"schemaVersion": 2,
+	"schemaVersion": 3,
 	"animBlueprint": "/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed.ABP_Unarmed",
 	"targetSkeleton": "/Game/Characters/Mannequins/Meshes/SK_Mannequin.SK_Mannequin",
 	"graphs": [
@@ -8,7 +8,8 @@
 			"nodes": [
 				{
 					"class": "AnimGraphNode_ControlRig",
-					"title": "Control Rig"
+					"title": "Control Rig",
+					"rig": "(BlueprintRigClass=\"/Script/ControlRig.ControlRigBlueprintGeneratedClass'/Game/Characters/Mannequins/Rigs/CR_Mannequin_FootIK.CR_Mannequin_FootIK_C'\")"
 				},
 				{
 					"class": "AnimGraphNode_Root",

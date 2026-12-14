@@ -4,6 +4,32 @@
    "baked": false,
    "baked_deg": 0.0,
    "bones": [
+    "hoody_pullstring_l_01",
+    "hoody_pullstring_l_02",
+    "hoody_pullstring_l_03"
+   ],
+   "mixed": [],
+   "preset": "accessory",
+   "root": "hoody_pullstring_l_01",
+   "verts": 169
+  },
+  {
+   "baked": false,
+   "baked_deg": 0.0,
+   "bones": [
+    "hoody_pullstring_r_01",
+    "hoody_pullstring_r_02",
+    "hoody_pullstring_r_03"
+   ],
+   "mixed": [],
+   "preset": "accessory",
+   "root": "hoody_pullstring_r_01",
+   "verts": 169
+  },
+  {
+   "baked": false,
+   "baked_deg": 0.0,
+   "bones": [
     "hair_strand1_01",
     "hair_strand1_02",
     "hair_strand1_03",
@@ -48,32 +74,6 @@
    "baked": false,
    "baked_deg": 0.0,
    "bones": [
-    "hoody_pullstring_l_01",
-    "hoody_pullstring_l_02",
-    "hoody_pullstring_l_03"
-   ],
-   "mixed": [],
-   "preset": null,
-   "root": "hoody_pullstring_l_01",
-   "verts": 169
-  },
-  {
-   "baked": false,
-   "baked_deg": 0.0,
-   "bones": [
-    "hoody_pullstring_r_01",
-    "hoody_pullstring_r_02",
-    "hoody_pullstring_r_03"
-   ],
-   "mixed": [],
-   "preset": null,
-   "root": "hoody_pullstring_r_01",
-   "verts": 169
-  },
-  {
-   "baked": false,
-   "baked_deg": 0.0,
-   "bones": [
     "teddy_bear_head",
     "teddy_bear_zipper_head"
    ],
@@ -84,136 +84,1761 @@
   }
  ],
  "colliders": {
+  "body_empty": {},
+  "body_fit": {
+   "hips": {
+    "carried_in_surface": [],
+    "containment": {
+     "+1": {
+      "bins": [
+       93,
+       0,
+       0,
+       0
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 93,
+      "worst_outside_cm": 0.0
+     },
+     "-1": {
+      "bins": [
+       0,
+       0,
+       0,
+       61
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 61,
+      "worst_outside_cm": 0.0
+     }
+    },
+    "fit": "trunk",
+    "fitted_containment": {
+     "+1": {
+      "bins": [
+       93,
+       0,
+       0,
+       0
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 93,
+      "worst_outside_cm": 0.0
+     },
+     "-1": {
+      "bins": [
+       0,
+       0,
+       0,
+       61
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 61,
+      "worst_outside_cm": 0.0
+     }
+    },
+    "fitted_reach_cm": {
+     "+1": 22.26,
+     "-1": 22.26,
+     "forward": 14.17
+    },
+    "reach_cm": {
+     "+1": 19.51,
+     "-1": 17.76,
+     "forward": 14.17
+    },
+    "reason": null,
+    "rejected": {
+     "one": "radius 11.74 (farthest lateral point + margin) loses 406 of the 1810 points the fitted shape holds"
+    },
+    "shape": "ends"
+   },
+   "torso_spine_01": {
+    "carried_in_surface": [],
+    "containment": null,
+    "fit": "fitted",
+    "fitted_containment": {
+     "+1": {
+      "bins": [
+       21,
+       154,
+       114,
+       24
+      ],
+      "outside": 64,
+      "outside_bins": [
+       11,
+       47,
+       6,
+       0
+      ],
+      "samples": 313,
+      "worst_outside_cm": 0.78
+     },
+     "-1": {
+      "bins": [
+       57,
+       132,
+       118,
+       26
+      ],
+      "outside": 72,
+      "outside_bins": [
+       29,
+       37,
+       6,
+       0
+      ],
+      "samples": 333,
+      "worst_outside_cm": 0.83
+     }
+    },
+    "fitted_reach_cm": {
+     "+1": 13.14,
+     "-1": 13.14,
+     "forward": 13.53
+    },
+    "reach_cm": null,
+    "reason": "no shape that contains its lateral surface and everything the fitted shape holds is narrower than the fitted shape",
+    "rejected": {
+     "one": "reaches further than the fitted shape (+1 13.97 > 13.14, -1 13.97 > 13.14, forward 14.37 > 13.53); not 0.25 cm narrower on either side",
+     "sides": "reaches further than the fitted shape (+1 14.00 > 13.14, -1 14.00 > 13.14, forward 13.89 > 13.53); not 0.25 cm narrower on either side"
+    },
+    "shape": null
+   },
+   "torso_spine_02": {
+    "carried_in_surface": [],
+    "containment": null,
+    "fit": "fitted",
+    "fitted_containment": {
+     "+1": {
+      "bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 0,
+      "worst_outside_cm": 0.0
+     },
+     "-1": {
+      "bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 0,
+      "worst_outside_cm": 0.0
+     }
+    },
+    "fitted_reach_cm": {
+     "+1": 9.65,
+     "-1": 9.65,
+     "forward": 10.26
+    },
+    "reach_cm": null,
+    "reason": "too few surface points in the lateral sector (+1: 0, -1: 0; need 20 a side)",
+    "rejected": {},
+    "shape": null
+   },
+   "torso_spine_03": {
+    "carried_in_surface": [],
+    "containment": {
+     "+1": {
+      "bins": [
+       401,
+       4,
+       0,
+       0
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 405,
+      "worst_outside_cm": 0.0
+     },
+     "-1": {
+      "bins": [
+       401,
+       4,
+       2,
+       2
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 409,
+      "worst_outside_cm": 0.0
+     }
+    },
+    "fit": "trunk",
+    "fitted_containment": {
+     "+1": {
+      "bins": [
+       401,
+       4,
+       0,
+       0
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 405,
+      "worst_outside_cm": 0.0
+     },
+     "-1": {
+      "bins": [
+       401,
+       4,
+       2,
+       2
+      ],
+      "outside": 0,
+      "outside_bins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "samples": 409,
+      "worst_outside_cm": 0.0
+     }
+    },
+    "fitted_reach_cm": {
+     "+1": 26.11,
+     "-1": 26.11,
+     "forward": 28.3
+    },
+    "reach_cm": {
+     "+1": 16.79,
+     "-1": 16.79,
+     "forward": 18.98
+    },
+    "reason": null,
+    "rejected": {
+     "sides": "valid, not chosen: 34.00 cm side to side, one 33.58"
+    },
+    "shape": "one"
+   },
+   "waist": {
+    "carried_in_surface": [],
+    "containment": null,
+    "fit": "fitted",
+    "fitted_containment": {
+     "+1": {
+      "bins": [
+       34,
+       76,
+       114,
+       108
+      ],
+      "outside": 101,
+      "outside_bins": [
+       18,
+       49,
+       34,
+       0
+      ],
+      "samples": 332,
+      "worst_outside_cm": 2.44
+     },
+     "-1": {
+      "bins": [
+       4,
+       67,
+       161,
+       159
+      ],
+      "outside": 43,
+      "outside_bins": [
+       1,
+       11,
+       31,
+       0
+      ],
+      "samples": 391,
+      "worst_outside_cm": 1.23
+     }
+    },
+    "fitted_reach_cm": {
+     "+1": 16.18,
+     "-1": 16.18,
+     "forward": 16.77
+    },
+    "reach_cm": null,
+    "reason": "no shape that contains its lateral surface and everything the fitted shape holds is narrower than the fitted shape",
+    "rejected": {
+     "one": "reaches further than the fitted shape (+1 18.62 > 16.18, -1 18.62 > 16.18, forward 19.21 > 16.77); not 0.25 cm narrower on either side",
+     "sides": "reaches further than the fitted shape (+1 18.75 > 16.18, -1 17.75 > 16.18, forward 18.84 > 16.77); not 0.25 cm narrower on either side"
+    },
+    "shape": null
+   }
+  },
+  "body_missing": {},
+  "body_segments": [
+   "hips",
+   "waist",
+   "torso_spine_01",
+   "torso_spine_02",
+   "torso_spine_03",
+   "neck",
+   "upperarm_l",
+   "lowerarm_l",
+   "thigh_l",
+   "calf_l",
+   "upperarm_r",
+   "lowerarm_r",
+   "thigh_r",
+   "calf_r",
+   "head"
+  ],
+  "body_shapes": [
+   {
+    "a_cs": [
+     5.336,
+     -3.047,
+     100.746
+    ],
+    "b_cs": [
+     -3.586,
+     -3.047,
+     100.746
+    ],
+    "fit": "trunk",
+    "local": {
+     "length_cm": 8.92,
+     "radius_cm": 14.17,
+     "rotation_xyzw": [
+      -0.0,
+      -0.0,
+      0.001817,
+      -0.999999
+     ],
+     "translation": [
+      2.2562,
+      -0.109,
+      -0.875
+     ]
+    },
+    "name": "hips",
+    "owner": "pelvis",
+    "radius_cm": 14.17,
+    "role": "body",
+    "segment": "hips",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -2.946,
+     98.489
+    ],
+    "b_cs": [
+     0.0,
+     -1.769,
+     109.732
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 11.3,
+     "radius_cm": 16.18,
+     "rotation_xyzw": [
+      0.524525,
+      -0.474209,
+      0.474209,
+      -0.524525
+     ],
+     "translation": [
+      5.6232,
+      0.5683,
+      0.0
+     ]
+    },
+    "name": "waist",
+    "owner": "pelvis",
+    "radius_cm": 16.18,
+    "role": "body",
+    "segment": "waist",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -1.769,
+     109.732
+    ],
+    "b_cs": [
+     0.0,
+     -0.982,
+     120.546
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 10.84,
+     "radius_cm": 13.14,
+     "rotation_xyzw": [
+      -0.524038,
+      0.474747,
+      -0.474747,
+      0.524038
+     ],
+     "translation": [
+      5.3946,
+      0.5339,
+      0.0
+     ]
+    },
+    "name": "torso_spine_01",
+    "owner": "spine_01",
+    "radius_cm": 13.14,
+    "role": "body",
+    "segment": "torso_spine_01",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -0.982,
+     120.546
+    ],
+    "b_cs": [
+     0.0,
+     -2.199,
+     134.068
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 13.58,
+     "radius_cm": 9.65,
+     "rotation_xyzw": [
+      0.506754,
+      -0.493153,
+      0.493153,
+      -0.506754
+     ],
+     "translation": [
+      6.7855,
+      0.1842,
+      0.0
+     ]
+    },
+    "name": "torso_spine_02",
+    "owner": "spine_02",
+    "radius_cm": 9.65,
+    "role": "body",
+    "segment": "torso_spine_02",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -2.199,
+     134.068
+    ],
+    "b_cs": [
+     0.0,
+     -6.572,
+     149.64
+    ],
+    "fit": "trunk",
+    "local": {
+     "length_cm": 16.17,
+     "radius_cm": 16.79,
+     "rotation_xyzw": [
+      -0.472205,
+      0.526329,
+      -0.526329,
+      0.472205
+     ],
+     "translation": [
+      8.04,
+      -0.8742,
+      0.0
+     ]
+    },
+    "name": "torso_spine_03",
+    "owner": "spine_03",
+    "radius_cm": 16.79,
+    "role": "body",
+    "segment": "torso_spine_03",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -6.572,
+     149.64
+    ],
+    "b_cs": [
+     0.0,
+     -3.857,
+     159.559
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 10.28,
+     "radius_cm": 6.72,
+     "rotation_xyzw": [
+      0.505557,
+      -0.494382,
+      0.494382,
+      -0.505557
+     ],
+     "translation": [
+      5.1406,
+      0.115,
+      0.0
+     ]
+    },
+    "name": "neck",
+    "owner": "neck_01",
+    "radius_cm": 6.72,
+    "role": "body",
+    "segment": "neck",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     12.448,
+     -7.3,
+     145.137
+    ],
+    "b_cs": [
+     26.7,
+     -7.578,
+     121.917
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 27.25,
+     "radius_cm": 6.0,
+     "rotation_xyzw": [
+      0.490681,
+      0.508152,
+      0.498051,
+      0.502949
+     ],
+     "translation": [
+      13.6219,
+      0.1713,
+      0.0283
+     ]
+    },
+    "name": "upperarm_l",
+    "owner": "upperarm_l",
+    "radius_cm": 6.0,
+    "role": "body",
+    "segment": "upperarm_l",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     26.7,
+     -7.578,
+     121.917
+    ],
+    "b_cs": [
+     39.952,
+     -1.884,
+     103.498
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 23.39,
+     "radius_cm": 4.93,
+     "rotation_xyzw": [
+      -0.507659,
+      -0.468549,
+      -0.563863,
+      -0.452552
+     ],
+     "translation": [
+      11.6576,
+      0.8065,
+      0.532
+     ]
+    },
+    "name": "lowerarm_l",
+    "owner": "lowerarm_l",
+    "radius_cm": 4.93,
+    "role": "body",
+    "segment": "lowerarm_l",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     8.086,
+     -3.047,
+     100.746
+    ],
+    "b_cs": [
+     8.845,
+     -6.417,
+     54.59
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 46.29,
+     "radius_cm": 12.7,
+     "rotation_xyzw": [
+      0.48808,
+      0.511785,
+      -0.486332,
+      -0.513161
+     ],
+     "translation": [
+      -23.1425,
+      0.0727,
+      -0.0067
+     ]
+    },
+    "name": "thigh_l",
+    "owner": "thigh_l",
+    "radius_cm": 12.7,
+    "role": "body",
+    "segment": "thigh_l",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     8.845,
+     -6.417,
+     54.59
+    ],
+    "b_cs": [
+     9.264,
+     -8.933,
+     11.38
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 43.29,
+     "radius_cm": 10.22,
+     "rotation_xyzw": [
+      -0.494874,
+      -0.507989,
+      0.479021,
+      0.517288
+     ],
+     "translation": [
+      -21.6354,
+      0.5478,
+      -0.128
+     ]
+    },
+    "name": "calf_l",
+    "owner": "calf_l",
+    "radius_cm": 10.22,
+    "role": "body",
+    "segment": "calf_l",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -12.447,
+     -7.336,
+     145.137
+    ],
+    "b_cs": [
+     -26.699,
+     -7.614,
+     121.918
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 27.25,
+     "radius_cm": 5.91,
+     "rotation_xyzw": [
+      -0.498056,
+      0.502954,
+      0.490676,
+      -0.508147
+     ],
+     "translation": [
+      -13.6219,
+      -0.1711,
+      -0.0282
+     ]
+    },
+    "name": "upperarm_r",
+    "owner": "upperarm_r",
+    "radius_cm": 5.91,
+    "role": "body",
+    "segment": "upperarm_r",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -26.699,
+     -7.614,
+     121.918
+    ],
+    "b_cs": [
+     -39.951,
+     -1.92,
+     103.498
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 23.4,
+     "radius_cm": 4.64,
+     "rotation_xyzw": [
+      0.563852,
+      -0.452552,
+      -0.507666,
+      0.468555
+     ],
+     "translation": [
+      -11.6575,
+      -0.8063,
+      -0.532
+     ]
+    },
+    "name": "lowerarm_r",
+    "owner": "lowerarm_r",
+    "radius_cm": 4.64,
+    "role": "body",
+    "segment": "lowerarm_r",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -8.086,
+     -3.047,
+     100.746
+    ],
+    "b_cs": [
+     -8.845,
+     -6.417,
+     54.59
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 46.29,
+     "radius_cm": 12.17,
+     "rotation_xyzw": [
+      -0.486332,
+      0.513161,
+      -0.48808,
+      0.511785
+     ],
+     "translation": [
+      23.1427,
+      -0.0727,
+      0.0067
+     ]
+    },
+    "name": "thigh_r",
+    "owner": "thigh_r",
+    "radius_cm": 12.17,
+    "role": "body",
+    "segment": "thigh_r",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -8.845,
+     -6.417,
+     54.59
+    ],
+    "b_cs": [
+     -9.264,
+     -8.933,
+     11.379
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 43.29,
+     "radius_cm": 10.22,
+     "rotation_xyzw": [
+      0.479021,
+      -0.517288,
+      0.494874,
+      -0.507989
+     ],
+     "translation": [
+      21.6359,
+      -0.5478,
+      0.128
+     ]
+    },
+    "name": "calf_r",
+    "owner": "calf_r",
+    "radius_cm": 10.22,
+    "role": "body",
+    "segment": "calf_r",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     -1.057,
+     -0.42,
+     166.031
+    ],
+    "b_cs": [
+     -1.057,
+     -0.42,
+     166.031
+    ],
+    "fit": "fitted",
+    "local": {
+     "length_cm": 0.0,
+     "radius_cm": 12.57,
+     "rotation_xyzw": [
+      0.008154,
+      -0.70706,
+      -0.008154,
+      -0.70706
+     ],
+     "translation": [
+      6.3908,
+      3.5854,
+      1.057
+     ]
+    },
+    "name": "head",
+    "owner": "head",
+    "radius_cm": 12.57,
+    "role": "body",
+    "segment": "head",
+    "type": "capsule"
+   }
+  ],
   "chain_half_width_cm": {
+   "breast_l": null,
+   "breast_r": null,
    "hair_strand1_01": 13.03,
    "hair_strand2_01": 13.61,
-   "teddy_bear_tail_01": 3.56
+   "heart_box": 5.75,
+   "hoody_hood": 18.03,
+   "hoody_pullstring_l_01": 3.38,
+   "hoody_pullstring_r_01": 3.38,
+   "laces_l": 5.79,
+   "laces_r": 5.79,
+   "necklass_long": 14.78,
+   "pendant": 1.2,
+   "teddy_bear_l_arm": 7.32,
+   "teddy_bear_l_leg": 7.36,
+   "teddy_bear_l_wing": 8.37,
+   "teddy_bear_r_arm": 7.28,
+   "teddy_bear_r_leg": 7.38,
+   "teddy_bear_tail_01": 3.56,
+   "teddy_bear_zipper_body": 2.15,
+   "zipper_l": 2.87,
+   "zipper_r": 2.87
   },
+  "chain_links": [
+   {
+    "chains": [
+     "hair_strand1_01",
+     "hair_strand2_01"
+    ],
+    "clearance_cm": -5.88,
+    "contact": {
+     "helpers": {
+      "hair_strand1_01": [
+       5,
+       3,
+       3,
+       2
+      ],
+      "hair_strand2_01": [
+       2,
+       3,
+       4,
+       3
+      ]
+     },
+     "radius_cm": 3.5
+    },
+    "damping_ratio": 1.0,
+    "pairs": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "strength_hz": 1.4
+   }
+  ],
   "chains": {
+   "breast_l": {
+    "behaviour": "soft_tissue",
+    "collides_with": [],
+    "group": "soft_tissue",
+    "kind": "flap",
+    "particle_radius_cm": 4.54,
+    "reach_cm": 22.73,
+    "tails": [
+     {
+      "bone": "breast_l",
+      "length_cm": 18.18,
+      "local": [
+       1.378,
+       18.088,
+       1.223
+      ],
+      "null": "MT_tail_breast_l"
+     }
+    ]
+   },
+   "breast_r": {
+    "behaviour": "soft_tissue",
+    "collides_with": [],
+    "group": "soft_tissue",
+    "kind": "flap",
+    "particle_radius_cm": 4.54,
+    "reach_cm": 22.9,
+    "tails": [
+     {
+      "bone": "breast_r",
+      "length_cm": 18.32,
+      "local": [
+       -0.799,
+       -18.255,
+       -1.288
+      ],
+      "null": "MT_tail_breast_r"
+     }
+    ]
+   },
    "hair_strand1_01": {
+    "behaviour": "hair_swing",
     "collides_with": [
      "calf_l",
      "calf_r",
+     "hand_l",
+     "hand_r",
      "head",
      "hips",
      "lowerarm_l",
      "lowerarm_r",
      "neck",
      "rest_hair_strand1_01_torso_spine_03",
-     "rest_hair_strand1_01_upperarm_l",
      "thigh_l",
      "thigh_r",
      "torso_spine_01",
      "torso_spine_02",
-     "upperarm_r"
+     "upperarm_l",
+     "upperarm_r",
+     "waist"
     ],
-    "particle_radius_cm": 5.0,
-    "reach_cm": 78.02
+    "faces": {},
+    "kind": "chain",
+    "link_radius_cm": [
+     8.04,
+     10.72,
+     10.33,
+     9.48
+    ],
+    "particle_radius_cm": 1.5,
+    "reach_cm": 91.73,
+    "tails": [
+     {
+      "bone": "hair_strand1_04",
+      "length_cm": 13.71,
+      "local": [
+       2.115,
+       -13.545,
+       0.0
+      ],
+      "null": "MT_tail_hair_strand1_04"
+     }
+    ]
    },
    "hair_strand2_01": {
+    "behaviour": "hair_swing",
     "collides_with": [
      "calf_l",
      "calf_r",
+     "hand_l",
+     "hand_r",
      "hips",
      "lowerarm_l",
      "lowerarm_r",
+     "neck",
      "rest_hair_strand2_01_head",
-     "rest_hair_strand2_01_neck",
      "rest_hair_strand2_01_torso_spine_03",
      "thigh_l",
      "thigh_r",
      "torso_spine_01",
      "torso_spine_02",
      "upperarm_l",
-     "upperarm_r"
+     "upperarm_r",
+     "waist"
     ],
-    "particle_radius_cm": 5.0,
-    "reach_cm": 71.01
+    "faces": {},
+    "kind": "chain",
+    "link_radius_cm": [
+     8.44,
+     8.4,
+     11.46,
+     11.8
+    ],
+    "particle_radius_cm": 1.5,
+    "reach_cm": 91.82,
+    "tails": [
+     {
+      "bone": "hair_strand2_04",
+      "length_cm": 20.81,
+      "local": [
+       0.0,
+       -20.623,
+       -2.754
+      ],
+      "null": "MT_tail_hair_strand2_04"
+     }
+    ]
+   },
+   "necklass_long": {
+    "behaviour": "trinket",
+    "collides_with": [
+     "hand_l",
+     "hand_r",
+     "head",
+     "hips",
+     "lowerarm_l",
+     "lowerarm_r",
+     "neck",
+     "rest_flaps_trinket_calf_l",
+     "rest_flaps_trinket_calf_r",
+     "rest_flaps_trinket_torso_spine_01",
+     "rest_flaps_trinket_torso_spine_02",
+     "rest_flaps_trinket_torso_spine_03",
+     "thigh_l",
+     "thigh_r",
+     "upperarm_l",
+     "upperarm_r",
+     "waist"
+    ],
+    "group": "trinket",
+    "kind": "flap",
+    "particle_radius_cm": 1.0,
+    "reach_cm": 32.66,
+    "tails": [
+     {
+      "bone": "necklass_long",
+      "length_cm": 17.88,
+      "local": [
+       -0.055,
+       0.293,
+       -17.874
+      ],
+      "null": "MT_tail_necklass_long"
+     }
+    ]
+   },
+   "teddy_bear_l_arm": {
+    "behaviour": "trinket",
+    "collides_with": [
+     "hand_l",
+     "hand_r",
+     "head",
+     "hips",
+     "lowerarm_l",
+     "lowerarm_r",
+     "neck",
+     "rest_flaps_trinket_calf_l",
+     "rest_flaps_trinket_calf_r",
+     "rest_flaps_trinket_torso_spine_01",
+     "rest_flaps_trinket_torso_spine_02",
+     "rest_flaps_trinket_torso_spine_03",
+     "thigh_l",
+     "thigh_r",
+     "upperarm_l",
+     "upperarm_r",
+     "waist"
+    ],
+    "group": "trinket",
+    "kind": "flap",
+    "particle_radius_cm": 1.0,
+    "reach_cm": 14.99,
+    "tails": [
+     {
+      "bone": "teddy_bear_l_arm",
+      "length_cm": 7.67,
+      "local": [
+       4.0,
+       -1.975,
+       -6.233
+      ],
+      "null": "MT_tail_teddy_bear_l_arm"
+     }
+    ]
+   },
+   "teddy_bear_l_leg": {
+    "behaviour": "trinket",
+    "collides_with": [
+     "hand_l",
+     "hand_r",
+     "head",
+     "hips",
+     "lowerarm_l",
+     "lowerarm_r",
+     "neck",
+     "rest_flaps_trinket_calf_l",
+     "rest_flaps_trinket_calf_r",
+     "rest_flaps_trinket_torso_spine_01",
+     "rest_flaps_trinket_torso_spine_02",
+     "rest_flaps_trinket_torso_spine_03",
+     "thigh_l",
+     "thigh_r",
+     "upperarm_l",
+     "upperarm_r",
+     "waist"
+    ],
+    "group": "trinket",
+    "kind": "flap",
+    "particle_radius_cm": 1.0,
+    "reach_cm": 15.11,
+    "tails": [
+     {
+      "bone": "teddy_bear_l_leg",
+      "length_cm": 7.75,
+      "local": [
+       -0.098,
+       -7.71,
+       0.735
+      ],
+      "null": "MT_tail_teddy_bear_l_leg"
+     }
+    ]
+   },
+   "teddy_bear_r_arm": {
+    "behaviour": "trinket",
+    "collides_with": [
+     "hand_l",
+     "hand_r",
+     "head",
+     "hips",
+     "lowerarm_l",
+     "lowerarm_r",
+     "neck",
+     "rest_flaps_trinket_calf_l",
+     "rest_flaps_trinket_calf_r",
+     "rest_flaps_trinket_torso_spine_01",
+     "rest_flaps_trinket_torso_spine_02",
+     "rest_flaps_trinket_torso_spine_03",
+     "thigh_l",
+     "thigh_r",
+     "upperarm_l",
+     "upperarm_r",
+     "waist"
+    ],
+    "group": "trinket",
+    "kind": "flap",
+    "particle_radius_cm": 1.0,
+    "reach_cm": 14.9,
+    "tails": [
+     {
+      "bone": "teddy_bear_r_arm",
+      "length_cm": 7.62,
+      "local": [
+       -3.909,
+       1.971,
+       6.239
+      ],
+      "null": "MT_tail_teddy_bear_r_arm"
+     }
+    ]
+   },
+   "teddy_bear_r_leg": {
+    "behaviour": "trinket",
+    "collides_with": [
+     "hand_l",
+     "hand_r",
+     "head",
+     "hips",
+     "lowerarm_l",
+     "lowerarm_r",
+     "neck",
+     "rest_flaps_trinket_calf_l",
+     "rest_flaps_trinket_calf_r",
+     "rest_flaps_trinket_torso_spine_01",
+     "rest_flaps_trinket_torso_spine_02",
+     "rest_flaps_trinket_torso_spine_03",
+     "thigh_l",
+     "thigh_r",
+     "upperarm_l",
+     "upperarm_r",
+     "waist"
+    ],
+    "group": "trinket",
+    "kind": "flap",
+    "particle_radius_cm": 1.0,
+    "reach_cm": 15.14,
+    "tails": [
+     {
+      "bone": "teddy_bear_r_leg",
+      "length_cm": 7.76,
+      "local": [
+       0.203,
+       7.723,
+       -0.734
+      ],
+      "null": "MT_tail_teddy_bear_r_leg"
+     }
+    ]
    },
    "teddy_bear_tail_01": {
+    "behaviour": "hanging_cord",
     "collides_with": [
      "calf_l",
      "calf_r",
+     "hand_l",
+     "hand_r",
      "lowerarm_l",
      "lowerarm_r",
      "rest_teddy_bear_tail_01_hips",
-     "rest_teddy_bear_tail_01_thigh_r",
      "rest_teddy_bear_tail_01_torso_spine_01",
      "rest_teddy_bear_tail_01_torso_spine_03",
+     "rest_teddy_bear_tail_01_waist",
      "thigh_l",
+     "thigh_r",
      "torso_spine_02",
      "upperarm_l",
      "upperarm_r"
     ],
-    "particle_radius_cm": 5.0,
-    "reach_cm": 16.32
+    "faces": {},
+    "kind": "chain",
+    "particle_radius_cm": 1.77,
+    "reach_cm": 14.88,
+    "tails": []
+   },
+   "teddy_bear_zipper_body": {
+    "behaviour": "trinket",
+    "collides_with": [
+     "hand_l",
+     "hand_r",
+     "head",
+     "hips",
+     "lowerarm_l",
+     "lowerarm_r",
+     "neck",
+     "rest_flaps_trinket_calf_l",
+     "rest_flaps_trinket_calf_r",
+     "rest_flaps_trinket_torso_spine_01",
+     "rest_flaps_trinket_torso_spine_02",
+     "rest_flaps_trinket_torso_spine_03",
+     "thigh_l",
+     "thigh_r",
+     "upperarm_l",
+     "upperarm_r",
+     "waist"
+    ],
+    "group": "trinket",
+    "kind": "flap",
+    "particle_radius_cm": 1.0,
+    "reach_cm": 4.4,
+    "tails": [
+     {
+      "bone": "teddy_bear_zipper_body",
+      "length_cm": 2.25,
+      "local": [
+       -0.603,
+       -0.385,
+       -2.131
+      ],
+      "null": "MT_tail_teddy_bear_zipper_body"
+     }
+    ]
+   },
+   "zipper_l": {
+    "behaviour": "trinket",
+    "collides_with": [
+     "hand_l",
+     "hand_r",
+     "head",
+     "hips",
+     "lowerarm_l",
+     "lowerarm_r",
+     "neck",
+     "rest_flaps_trinket_calf_l",
+     "rest_flaps_trinket_torso_spine_01",
+     "rest_flaps_trinket_torso_spine_02",
+     "rest_flaps_trinket_torso_spine_03",
+     "thigh_l",
+     "upperarm_l",
+     "upperarm_r",
+     "waist"
+    ],
+    "group": "trinket",
+    "kind": "flap",
+    "particle_radius_cm": 1.0,
+    "reach_cm": 5.8,
+    "tails": [
+     {
+      "bone": "zipper_l",
+      "length_cm": 2.93,
+      "local": [
+       -0.065,
+       -1.008,
+       -2.751
+      ],
+      "null": "MT_tail_zipper_l"
+     }
+    ]
+   },
+   "zipper_r": {
+    "behaviour": "trinket",
+    "collides_with": [
+     "hand_l",
+     "hand_r",
+     "head",
+     "hips",
+     "lowerarm_l",
+     "lowerarm_r",
+     "neck",
+     "rest_flaps_trinket_calf_r",
+     "rest_flaps_trinket_torso_spine_01",
+     "rest_flaps_trinket_torso_spine_02",
+     "rest_flaps_trinket_torso_spine_03",
+     "thigh_r",
+     "upperarm_l",
+     "upperarm_r",
+     "waist"
+    ],
+    "group": "trinket",
+    "kind": "flap",
+    "particle_radius_cm": 1.0,
+    "reach_cm": 5.8,
+    "tails": [
+     {
+      "bone": "zipper_r",
+      "length_cm": 2.93,
+      "local": [
+       0.065,
+       1.008,
+       2.751
+      ],
+      "null": "MT_tail_zipper_r"
+     }
+    ]
    }
   },
   "fitted": {
    "calf_l": {
-    "radius_cm": 9.26,
-    "radius_p50_cm": 4.74,
-    "samples": 1049
+    "radius_cm": 9.22,
+    "radius_p50_cm": 5.65,
+    "samples": 600,
+    "skin": {
+     "bands": 6,
+     "far": [
+      9.339,
+      -11.292,
+      11.518
+     ],
+     "near": [
+      8.169,
+      -9.485,
+      54.762
+     ],
+     "radius_cm": [
+      7.97,
+      6.62
+     ]
+    }
    },
    "calf_r": {
-    "radius_cm": 9.26,
-    "radius_p50_cm": 4.74,
-    "samples": 1049
+    "radius_cm": 9.22,
+    "radius_p50_cm": 5.65,
+    "samples": 600,
+    "skin": {
+     "bands": 6,
+     "far": [
+      -9.339,
+      -11.292,
+      11.518
+     ],
+     "near": [
+      -8.169,
+      -9.485,
+      54.762
+     ],
+     "radius_cm": [
+      7.97,
+      6.62
+     ]
+    }
+   },
+   "hand_l": {
+    "radius_cm": 5.74,
+    "radius_p50_cm": 3.92,
+    "samples": 410,
+    "skin": {
+     "bands": 6,
+     "far": [
+      42.223,
+      0.207,
+      96.892
+     ],
+     "near": [
+      39.228,
+      -2.09,
+      102.78
+     ],
+     "radius_cm": [
+      4.04,
+      5.67
+     ]
+    }
+   },
+   "hand_r": {
+    "radius_cm": 5.75,
+    "radius_p50_cm": 3.9,
+    "samples": 407,
+    "skin": {
+     "bands": 6,
+     "far": [
+      -42.206,
+      0.159,
+      96.873
+     ],
+     "near": [
+      -39.246,
+      -2.068,
+      102.824
+     ],
+     "radius_cm": [
+      4.01,
+      5.71
+     ]
+    }
    },
    "hips": {
     "radius_cm": 13.17,
     "radius_p50_cm": 10.25,
-    "samples": 762
+    "samples": 762,
+    "skin": null
    },
    "lowerarm_l": {
     "radius_cm": 3.93,
     "radius_p50_cm": 2.6,
-    "samples": 542
+    "samples": 542,
+    "skin": {
+     "bands": 6,
+     "far": [
+      40.072,
+      -2.114,
+      103.514
+     ],
+     "near": [
+      25.711,
+      -8.119,
+      121.039
+     ],
+     "radius_cm": [
+      4.31,
+      2.58
+     ]
+    }
    },
    "lowerarm_r": {
     "radius_cm": 3.64,
     "radius_p50_cm": 2.88,
-    "samples": 1003
+    "samples": 1003,
+    "skin": {
+     "bands": 6,
+     "far": [
+      -40.054,
+      -2.187,
+      103.49
+     ],
+     "near": [
+      -25.71,
+      -8.097,
+      121.057
+     ],
+     "radius_cm": [
+      4.11,
+      3.27
+     ]
+    }
    },
    "neck": {
     "radius_cm": 5.72,
     "radius_p50_cm": 5.05,
-    "samples": 651
+    "samples": 651,
+    "skin": {
+     "bands": 4,
+     "far": [
+      -0.327,
+      -5.704,
+      160.065
+     ],
+     "near": [
+      0.157,
+      -7.019,
+      149.762
+     ],
+     "radius_cm": [
+      7.88,
+      6.43
+     ]
+    }
    },
    "thigh_l": {
     "radius_cm": 11.7,
     "radius_p50_cm": 8.76,
-    "samples": 572
+    "samples": 572,
+    "skin": {
+     "bands": 6,
+     "far": [
+      8.806,
+      -6.573,
+      54.601
+     ],
+     "near": [
+      6.804,
+      -4.818,
+      100.854
+     ],
+     "radius_cm": [
+      16.35,
+      8.8
+     ]
+    }
    },
    "thigh_r": {
     "radius_cm": 11.17,
     "radius_p50_cm": 8.73,
-    "samples": 557
+    "samples": 557,
+    "skin": {
+     "bands": 6,
+     "far": [
+      -8.624,
+      -6.668,
+      54.605
+     ],
+     "near": [
+      -7.555,
+      -4.043,
+      100.81
+     ],
+     "radius_cm": [
+      16.54,
+      8.31
+     ]
+    }
    },
    "torso_spine_01": {
     "radius_cm": 12.14,
     "radius_p50_cm": 9.83,
-    "samples": 1027
+    "samples": 1027,
+    "skin": {
+     "bands": 6,
+     "far": [
+      -0.02,
+      -3.607,
+      120.738
+     ],
+     "near": [
+      0.007,
+      -2.931,
+      109.817
+     ],
+     "radius_cm": [
+      12.28,
+      13.66
+     ]
+    }
    },
    "torso_spine_02": {
     "radius_cm": 8.65,
     "radius_p50_cm": 8.42,
-    "samples": 30
+    "samples": 30,
+    "skin": null
    },
    "torso_spine_03": {
-    "radius_cm": 25.1,
-    "radius_p50_cm": 23.05,
-    "samples": 3108
+    "radius_cm": 25.11,
+    "radius_p50_cm": 23.31,
+    "samples": 2946,
+    "skin": {
+     "bands": 3,
+     "far": [
+      0.862,
+      -15.361,
+      147.172
+     ],
+     "near": [
+      -0.459,
+      -9.556,
+      132.002
+     ],
+     "radius_cm": [
+      18.3,
+      16.69
+     ]
+    }
    },
    "upperarm_l": {
     "radius_cm": 5.0,
     "radius_p50_cm": 4.17,
-    "samples": 628
+    "samples": 628,
+    "skin": {
+     "bands": 6,
+     "far": [
+      25.771,
+      -7.451,
+      121.345
+     ],
+     "near": [
+      11.945,
+      -7.781,
+      144.834
+     ],
+     "radius_cm": [
+      6.47,
+      3.38
+     ]
+    }
    },
    "upperarm_r": {
     "radius_cm": 4.91,
     "radius_p50_cm": 4.15,
-    "samples": 567
+    "samples": 567,
+    "skin": {
+     "bands": 6,
+     "far": [
+      -25.746,
+      -7.484,
+      121.331
+     ],
+     "near": [
+      -11.941,
+      -7.852,
+      144.833
+     ],
+     "radius_cm": [
+      6.54,
+      3.19
+     ]
+    }
+   },
+   "waist": {
+    "radius_cm": 15.18,
+    "radius_p50_cm": 11.6,
+    "samples": 1196,
+    "skin": {
+     "bands": 6,
+     "far": [
+      -0.412,
+      -3.724,
+      109.937
+     ],
+     "near": [
+      0.976,
+      -6.196,
+      98.83
+     ],
+     "radius_cm": [
+      16.61,
+      15.27
+     ]
+    }
    }
   },
   "margin_cm": 1.0,
@@ -247,6 +1872,38 @@
     "name": "hips",
     "owner": "pelvis",
     "radius_cm": 14.17,
+    "role": "body",
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -2.946,
+     98.489
+    ],
+    "b_cs": [
+     0.0,
+     -1.769,
+     109.732
+    ],
+    "local": {
+     "length_cm": 11.3,
+     "radius_cm": 16.18,
+     "rotation_xyzw": [
+      0.524525,
+      -0.474209,
+      0.474209,
+      -0.524525
+     ],
+     "translation": [
+      5.6232,
+      0.5683,
+      0.0
+     ]
+    },
+    "name": "waist",
+    "owner": "pelvis",
+    "radius_cm": 16.18,
     "role": "body",
     "type": "capsule"
    },
@@ -455,7 +2112,7 @@
     ],
     "local": {
      "length_cm": 43.29,
-     "radius_cm": 10.26,
+     "radius_cm": 10.22,
      "rotation_xyzw": [
       -0.494874,
       -0.507989,
@@ -470,7 +2127,7 @@
     },
     "name": "calf_l",
     "owner": "calf_l",
-    "radius_cm": 10.26,
+    "radius_cm": 10.22,
     "role": "body",
     "type": "capsule"
    },
@@ -583,7 +2240,7 @@
     ],
     "local": {
      "length_cm": 43.29,
-     "radius_cm": 10.26,
+     "radius_cm": 10.22,
      "rotation_xyzw": [
       0.479021,
       -0.517288,
@@ -598,7 +2255,7 @@
     },
     "name": "calf_r",
     "owner": "calf_r",
-    "radius_cm": 10.26,
+    "radius_cm": 10.22,
     "role": "body",
     "type": "capsule"
    },
@@ -648,7 +2305,7 @@
     "for_chain": "hair_strand1_01",
     "local": {
      "length_cm": 16.17,
-     "radius_cm": 12.39,
+     "radius_cm": 15.89,
      "rotation_xyzw": [
       -0.472205,
       0.526329,
@@ -663,43 +2320,9 @@
     },
     "name": "rest_hair_strand1_01_torso_spine_03",
     "owner": "spine_03",
-    "radius_cm": 12.39,
+    "radius_cm": 15.89,
     "role": "rest",
-    "shrunk_from_cm": 26.1,
-    "type": "capsule"
-   },
-   {
-    "a_cs": [
-     12.448,
-     -7.3,
-     145.137
-    ],
-    "b_cs": [
-     26.7,
-     -7.578,
-     121.917
-    ],
-    "for_chain": "hair_strand1_01",
-    "local": {
-     "length_cm": 27.25,
-     "radius_cm": 4.37,
-     "rotation_xyzw": [
-      0.490681,
-      0.508152,
-      0.498051,
-      0.502949
-     ],
-     "translation": [
-      13.6219,
-      0.1713,
-      0.0283
-     ]
-    },
-    "name": "rest_hair_strand1_01_upperarm_l",
-    "owner": "upperarm_l",
-    "radius_cm": 4.37,
-    "role": "rest",
-    "shrunk_from_cm": 6.0,
+    "shrunk_from_cm": 26.11,
     "type": "capsule"
    },
    {
@@ -716,7 +2339,7 @@
     "for_chain": "hair_strand2_01",
     "local": {
      "length_cm": 16.17,
-     "radius_cm": 9.73,
+     "radius_cm": 13.23,
      "rotation_xyzw": [
       -0.472205,
       0.526329,
@@ -731,43 +2354,9 @@
     },
     "name": "rest_hair_strand2_01_torso_spine_03",
     "owner": "spine_03",
-    "radius_cm": 9.73,
+    "radius_cm": 13.23,
     "role": "rest",
-    "shrunk_from_cm": 26.1,
-    "type": "capsule"
-   },
-   {
-    "a_cs": [
-     0.0,
-     -6.572,
-     149.64
-    ],
-    "b_cs": [
-     0.0,
-     -3.857,
-     159.559
-    ],
-    "for_chain": "hair_strand2_01",
-    "local": {
-     "length_cm": 10.28,
-     "radius_cm": 4.22,
-     "rotation_xyzw": [
-      0.505557,
-      -0.494382,
-      0.494382,
-      -0.505557
-     ],
-     "translation": [
-      5.1406,
-      0.115,
-      0.0
-     ]
-    },
-    "name": "rest_hair_strand2_01_neck",
-    "owner": "neck_01",
-    "radius_cm": 4.22,
-    "role": "rest",
-    "shrunk_from_cm": 6.72,
+    "shrunk_from_cm": 26.11,
     "type": "capsule"
    },
    {
@@ -784,7 +2373,7 @@
     "for_chain": "hair_strand2_01",
     "local": {
      "length_cm": 0.0,
-     "radius_cm": 4.93,
+     "radius_cm": 8.43,
      "rotation_xyzw": [
       0.008154,
       -0.70706,
@@ -799,9 +2388,111 @@
     },
     "name": "rest_hair_strand2_01_head",
     "owner": "head",
-    "radius_cm": 4.93,
+    "radius_cm": 8.43,
     "role": "rest",
     "shrunk_from_cm": 12.57,
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -1.769,
+     109.732
+    ],
+    "b_cs": [
+     0.0,
+     -0.982,
+     120.546
+    ],
+    "for_chain": "flaps_trinket",
+    "local": {
+     "length_cm": 10.84,
+     "radius_cm": 6.39,
+     "rotation_xyzw": [
+      -0.524038,
+      0.474747,
+      -0.474747,
+      0.524038
+     ],
+     "translation": [
+      5.3946,
+      0.5339,
+      0.0
+     ]
+    },
+    "name": "rest_flaps_trinket_torso_spine_01",
+    "owner": "spine_01",
+    "radius_cm": 6.39,
+    "role": "rest",
+    "shrunk_from_cm": 13.14,
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -0.982,
+     120.546
+    ],
+    "b_cs": [
+     0.0,
+     -2.199,
+     134.068
+    ],
+    "for_chain": "flaps_trinket",
+    "local": {
+     "length_cm": 13.58,
+     "radius_cm": 3.78,
+     "rotation_xyzw": [
+      0.506754,
+      -0.493153,
+      0.493153,
+      -0.506754
+     ],
+     "translation": [
+      6.7855,
+      0.1842,
+      0.0
+     ]
+    },
+    "name": "rest_flaps_trinket_torso_spine_02",
+    "owner": "spine_02",
+    "radius_cm": 3.78,
+    "role": "rest",
+    "shrunk_from_cm": 9.65,
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -2.199,
+     134.068
+    ],
+    "b_cs": [
+     0.0,
+     -6.572,
+     149.64
+    ],
+    "for_chain": "flaps_trinket",
+    "local": {
+     "length_cm": 16.17,
+     "radius_cm": 5.31,
+     "rotation_xyzw": [
+      -0.472205,
+      0.526329,
+      -0.526329,
+      0.472205
+     ],
+     "translation": [
+      8.04,
+      -0.8742,
+      0.0
+     ]
+    },
+    "name": "rest_flaps_trinket_torso_spine_03",
+    "owner": "spine_03",
+    "radius_cm": 5.31,
+    "role": "rest",
+    "shrunk_from_cm": 26.11,
     "type": "capsule"
    },
    {
@@ -818,7 +2509,7 @@
     "for_chain": "teddy_bear_tail_01",
     "local": {
      "length_cm": 16.17,
-     "radius_cm": 9.89,
+     "radius_cm": 13.12,
      "rotation_xyzw": [
       -0.0,
       -0.0,
@@ -833,9 +2524,43 @@
     },
     "name": "rest_teddy_bear_tail_01_hips",
     "owner": "pelvis",
-    "radius_cm": 9.89,
+    "radius_cm": 13.12,
     "role": "rest",
     "shrunk_from_cm": 14.17,
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
+     0.0,
+     -2.946,
+     98.489
+    ],
+    "b_cs": [
+     0.0,
+     -1.769,
+     109.732
+    ],
+    "for_chain": "teddy_bear_tail_01",
+    "local": {
+     "length_cm": 11.3,
+     "radius_cm": 10.68,
+     "rotation_xyzw": [
+      0.524525,
+      -0.474209,
+      0.474209,
+      -0.524525
+     ],
+     "translation": [
+      5.6232,
+      0.5683,
+      0.0
+     ]
+    },
+    "name": "rest_teddy_bear_tail_01_waist",
+    "owner": "pelvis",
+    "radius_cm": 10.68,
+    "role": "rest",
+    "shrunk_from_cm": 16.18,
     "type": "capsule"
    },
    {
@@ -852,7 +2577,7 @@
     "for_chain": "teddy_bear_tail_01",
     "local": {
      "length_cm": 10.84,
-     "radius_cm": 7.4,
+     "radius_cm": 10.63,
      "rotation_xyzw": [
       -0.524038,
       0.474747,
@@ -867,7 +2592,7 @@
     },
     "name": "rest_teddy_bear_tail_01_torso_spine_01",
     "owner": "spine_01",
-    "radius_cm": 7.4,
+    "radius_cm": 10.63,
     "role": "rest",
     "shrunk_from_cm": 13.14,
     "type": "capsule"
@@ -886,7 +2611,7 @@
     "for_chain": "teddy_bear_tail_01",
     "local": {
      "length_cm": 16.17,
-     "radius_cm": 19.17,
+     "radius_cm": 22.4,
      "rotation_xyzw": [
       -0.472205,
       0.526329,
@@ -901,57 +2626,231 @@
     },
     "name": "rest_teddy_bear_tail_01_torso_spine_03",
     "owner": "spine_03",
-    "radius_cm": 19.17,
+    "radius_cm": 22.4,
     "role": "rest",
-    "shrunk_from_cm": 26.1,
+    "shrunk_from_cm": 26.11,
     "type": "capsule"
    },
    {
     "a_cs": [
-     -8.086,
-     -3.047,
-     100.746
+     8.845,
+     -6.417,
+     54.59
     ],
     "b_cs": [
+     9.264,
+     -8.933,
+     11.38
+    ],
+    "for_chain": "flaps_trinket",
+    "local": {
+     "length_cm": 43.29,
+     "radius_cm": 7.06,
+     "rotation_xyzw": [
+      -0.494874,
+      -0.507989,
+      0.479021,
+      0.517288
+     ],
+     "translation": [
+      -21.6354,
+      0.5478,
+      -0.128
+     ]
+    },
+    "name": "rest_flaps_trinket_calf_l",
+    "owner": "calf_l",
+    "radius_cm": 7.06,
+    "role": "rest",
+    "shrunk_from_cm": 10.22,
+    "type": "capsule"
+   },
+   {
+    "a_cs": [
      -8.845,
      -6.417,
      54.59
     ],
-    "for_chain": "teddy_bear_tail_01",
+    "b_cs": [
+     -9.264,
+     -8.933,
+     11.379
+    ],
+    "for_chain": "flaps_trinket",
     "local": {
-     "length_cm": 46.29,
-     "radius_cm": 10.76,
+     "length_cm": 43.29,
+     "radius_cm": 7.06,
      "rotation_xyzw": [
-      -0.486332,
-      0.513161,
-      -0.48808,
-      0.511785
+      0.479021,
+      -0.517288,
+      0.494874,
+      -0.507989
      ],
      "translation": [
-      23.1427,
-      -0.0727,
-      0.0067
+      21.6359,
+      -0.5478,
+      0.128
      ]
     },
-    "name": "rest_teddy_bear_tail_01_thigh_r",
-    "owner": "thigh_r",
-    "radius_cm": 10.76,
+    "name": "rest_flaps_trinket_calf_r",
+    "owner": "calf_r",
+    "radius_cm": 7.06,
     "role": "rest",
-    "shrunk_from_cm": 12.17,
+    "shrunk_from_cm": 10.22,
     "type": "capsule"
+   },
+   {
+    "axes_cs": [
+     [
+      0.619084,
+      0.321203,
+      -0.716634
+     ],
+     [
+      -0.5529,
+      0.826313,
+      -0.107275
+     ],
+     [
+      0.557707,
+      0.462639,
+      0.68915
+     ]
+    ],
+    "centre_cs": [
+     41.857,
+     0.116,
+     96.594
+    ],
+    "extents_cm": [
+     12.53,
+     10.82,
+     8.54
+    ],
+    "local": {
+     "extents_cm": [
+      12.53,
+      10.82,
+      8.54
+     ],
+     "rotation_xyzw": [
+      -0.849943,
+      -0.061845,
+      0.0696,
+      0.518582
+     ],
+     "translation": [
+      7.2019,
+      -1.8265,
+      -0.3064
+     ]
+    },
+    "name": "hand_l",
+    "owner": "hand_l",
+    "role": "hand",
+    "type": "box"
+   },
+   {
+    "axes_cs": [
+     [
+      -0.619078,
+      0.321207,
+      -0.716637
+     ],
+     [
+      0.551589,
+      0.827399,
+      -0.105646
+     ],
+     [
+      0.55901,
+      -0.460692,
+      -0.689399
+     ]
+    ],
+    "centre_cs": [
+     -41.867,
+     0.122,
+     96.584
+    ],
+    "extents_cm": [
+     12.5,
+     10.82,
+     8.53
+    ],
+    "local": {
+     "extents_cm": [
+      12.5,
+      10.82,
+      8.53
+     ],
+     "rotation_xyzw": [
+      -0.061759,
+      0.849332,
+      0.519582,
+      -0.069674
+     ],
+     "translation": [
+      -7.2266,
+      1.8191,
+      0.3425
+     ]
+    },
+    "name": "hand_r",
+    "owner": "hand_r",
+    "role": "hand",
+    "type": "box"
    }
   ]
  },
+ "held_props": [],
  "other_bodies": [],
- "override_count": 0,
- "overrides": {},
+ "override_count": 3,
+ "overrides": {
+  "secondary.behaviours.hair_strand1_01": {
+   "by": "tuning",
+   "value": "hair_swing",
+   "why": "round 22 (#105, Charleston: 'her hair is also still too stiff during the charleston'): hair_swing, the whole strand swings, graded root to tip, with a firm stop at the tip. Round 21 (hair_loose_tips) held the root segment to 1.3 deg mean off the bake by its 8.7 Hz spring; moving segments now spring 4.0 / 3.0 / 2.2 / 1.6 Hz within 18 / 25 / 34 / 40 deg held at 9 / 9 / 12 / 15 Hz (was 8.7 / 5.3 / 2.4 / 1.4 Hz, 9 / 13.5 / 29 / 45 deg at 7.5 / 6 / 3.75 / 1.5 Hz). Predicted by an offline model of the solver, unmeasured in a render"
+  },
+  "secondary.behaviours.hair_strand2_01": {
+   "by": "tuning",
+   "value": "hair_swing",
+   "why": "round 22 (#105, Charleston: 'her hair is also still too stiff during the charleston'): hair_swing, the whole strand swings, graded root to tip, with a firm stop at the tip. Round 21 (hair_loose_tips) held the root segment to 1.9 deg mean off the bake by its 8.7 Hz spring and let its 03-04 segment fold to 112 deg; moving segments now spring 4.0 / 3.0 / 2.2 / 1.6 Hz within 18 / 25 / 34 / 40 deg held at 9 / 9 / 12 / 15 Hz (was 8.7 / 5.3 / 2.4 / 1.4 Hz, 9 / 13.5 / 29 / 45 deg at 7.5 / 6 / 3.75 / 1.5 Hz). Predicted by an offline model of the solver, unmeasured in a render"
+  },
+  "secondary.garment_hem": {
+   "by": "tuning",
+   "value": {
+    "clear_cm": 1.5,
+    "garment_slots": [
+     "m06_leather_skirt"
+    ]
+   },
+   "why": "#107: the walk's leg split draws the inner thigh skin through the shorts; a pose-driven corrective of the shorts (garment_hem.py). Unmeasured in a render"
+  }
+ },
  "primary": {
   "mesh": "/Game/ParagonPhase/Characters/Heroes/Phase/Meshes/Phase_GDC",
   "meshes_under_root": 3,
   "rule": "skeleton targeted by 1 AnimBP(s), 161 sequence(s); shallowest of 3 mesh(es) on it",
   "skeleton": "/Game/ParagonPhase/Characters/Heroes/Phase/Meshes/phase_Skeleton"
  },
- "reasons": [],
+ "reasons": [
+  "hair_strand1_01 link radii [8.04, 10.72, 10.33, 9.48] cm: the 80th percentile distance of the vertices each bone dominates from its link",
+  "hair_strand2_01 link radii [8.44, 8.4, 11.46, 11.8] cm: the 80th percentile distance of the vertices each bone dominates from its link",
+  "flap heart_box dropped: painted onto its host (0 of 202 vertices its own)",
+  "flap hoody_hood dropped: painted onto its host (0 of 169 vertices its own)",
+  "chain hoody_pullstring_l_01 not simulated: does not hang below its pivot (tip 52 deg from straight down)",
+  "chain hoody_pullstring_r_01 not simulated: does not hang below its pivot (tip 52 deg from straight down)",
+  "flap laces_l not simulated: lies inside calf_l (its tip 2.1 cm from the axis, no rest copy fits)",
+  "flap laces_r not simulated: lies inside calf_r (its tip 2.1 cm from the axis, no rest copy fits)",
+  "flap pendant not simulated: does not hang below its pivot (tip 111 deg from straight down)",
+  "flap teddy_bear_l_wing not simulated: does not hang below its pivot (tip 112 deg from straight down)",
+  "teddy_bear_tail_01 link radii not used: every link short enough",
+  "hair_strand1_01 and hair_strand2_01 linked softly (1.4 Hz, damping ratio 1.0) at the joints whose link volumes touch in the reference pose (closest approach -5.88 cm): [[1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [2, 4], [3, 1], [3, 2], [3, 3], [3, 4], [4, 2], [4, 3], [4, 4]]; kept from passing through each other by contact helpers of 3.5 cm radius ([5, 3, 3, 2] per segment of hair_strand1_01, [2, 3, 4, 3] of hair_strand2_01)",
+  "body shape torso_spine_01 keeps its fitted shape: no shape that contains its lateral surface and everything the fitted shape holds is narrower than the fitted shape",
+  "body shape torso_spine_02 keeps its fitted shape: too few surface points in the lateral sector (+1: 0, -1: 0; need 20 a side)",
+  "body shape waist keeps its fitted shape: no shape that contains its lateral surface and everything the fitted shape holds is narrower than the fitted shape"
+ ],
  "rig": "ParagonPhase",
  "roles": {
   "ball_l": "ball_l",
@@ -986,20 +2885,220 @@
   "ok": true
  },
  "schema": 1,
+ "secondary": {
+  "behaviours": {
+   "hair_strand1_01": "hair_swing",
+   "hair_strand2_01": "hair_swing"
+  },
+  "garment_hem": {
+   "clear_cm": 1.5,
+   "garment_slots": [
+    "m06_leather_skirt"
+   ]
+  },
+  "hair_cloth": {
+   "chains": [
+    "hair_strand1_01",
+    "hair_strand2_01"
+   ],
+   "enabled": true,
+   "why": "w30: on the Charleston the hair sheets' outer edges pass into the sleeves (47 frames past 2 cm, up to ~6 cm) while the chains' centre lines stay clear; both sheets as one Chaos Cloth asset on top of the chains, only the outer edge band free, colliding with the arm and hand bodies (hair_cloth.py). w30 render (side band 4 cm, CCD on): 27 frames past 2 cm in an arm against 37 for the chain alone, every one a held particle (the hem, or just inside the band), and free particles held up to 34 cm off their targets by continuous collision; repainted with the hem free and a 7 cm band, CCD off for this asset (hair_cloth.CCD). Offline from the w30 data the new paint frees every particle that was in an arm; unmeasured in a render"
+  },
+  "parts": [
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "breast_l"
+    ],
+    "id": "breast_l",
+    "kind": "flap",
+    "parent": "spine_03",
+    "preset": "soft",
+    "root": "breast_l",
+    "tip": "breast_l",
+    "topology": "single"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "breast_r"
+    ],
+    "id": "breast_r",
+    "kind": "flap",
+    "parent": "spine_03",
+    "preset": "soft",
+    "root": "breast_r",
+    "tip": "breast_r",
+    "topology": "single"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "hair_strand1_01",
+     "hair_strand1_02",
+     "hair_strand1_03",
+     "hair_strand1_04"
+    ],
+    "id": "hair_strand1_01",
+    "kind": "chain",
+    "parent": "head",
+    "preset": "hair",
+    "root": "hair_strand1_01",
+    "tip": "hair_strand1_04",
+    "topology": "linear"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "hair_strand2_01",
+     "hair_strand2_02",
+     "hair_strand2_03",
+     "hair_strand2_04"
+    ],
+    "id": "hair_strand2_01",
+    "kind": "chain",
+    "parent": "head",
+    "preset": "hair",
+    "root": "hair_strand2_01",
+    "tip": "hair_strand2_04",
+    "topology": "linear"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "necklass_long"
+    ],
+    "id": "necklass_long",
+    "kind": "flap",
+    "parent": "spine_03",
+    "preset": "accessory",
+    "root": "necklass_long",
+    "tip": "necklass_long",
+    "topology": "single"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "teddy_bear_l_arm"
+    ],
+    "id": "teddy_bear_l_arm",
+    "kind": "flap",
+    "parent": "teddy_bear_root",
+    "preset": "accessory",
+    "root": "teddy_bear_l_arm",
+    "tip": "teddy_bear_l_arm",
+    "topology": "single"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "teddy_bear_l_leg"
+    ],
+    "id": "teddy_bear_l_leg",
+    "kind": "flap",
+    "parent": "teddy_bear_root",
+    "preset": "accessory",
+    "root": "teddy_bear_l_leg",
+    "tip": "teddy_bear_l_leg",
+    "topology": "single"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "teddy_bear_r_arm"
+    ],
+    "id": "teddy_bear_r_arm",
+    "kind": "flap",
+    "parent": "teddy_bear_root",
+    "preset": "accessory",
+    "root": "teddy_bear_r_arm",
+    "tip": "teddy_bear_r_arm",
+    "topology": "single"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "teddy_bear_r_leg"
+    ],
+    "id": "teddy_bear_r_leg",
+    "kind": "flap",
+    "parent": "teddy_bear_root",
+    "preset": "accessory",
+    "root": "teddy_bear_r_leg",
+    "tip": "teddy_bear_r_leg",
+    "topology": "single"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "teddy_bear_tail_01",
+     "teddy_bear_tail_02",
+     "teddy_bear_tail_03",
+     "teddy_bear_tail_04"
+    ],
+    "id": "teddy_bear_tail_01",
+    "kind": "chain",
+    "parent": "teddy_bear_root",
+    "preset": "tail",
+    "root": "teddy_bear_tail_01",
+    "tip": "teddy_bear_tail_04",
+    "topology": "linear"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "teddy_bear_zipper_body"
+    ],
+    "id": "teddy_bear_zipper_body",
+    "kind": "flap",
+    "parent": "teddy_bear_root",
+    "preset": "accessory",
+    "root": "teddy_bear_zipper_body",
+    "tip": "teddy_bear_zipper_body",
+    "topology": "single"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "zipper_l"
+    ],
+    "id": "zipper_l",
+    "kind": "flap",
+    "parent": "calf_l",
+    "preset": "accessory",
+    "root": "zipper_l",
+    "tip": "zipper_l",
+    "topology": "single"
+   },
+   {
+    "backend": "cr_dynamics",
+    "bones": [
+     "zipper_r"
+    ],
+    "id": "zipper_r",
+    "kind": "flap",
+    "parent": "calf_r",
+    "preset": "accessory",
+    "root": "zipper_r",
+    "tip": "zipper_r",
+    "topology": "single"
+   }
+  ]
+ },
  "single_bone_flaps": [
   {
    "bone": "heart_box",
-   "preset": null,
+   "preset": "accessory",
    "verts": 203
   },
   {
    "bone": "breast_l",
-   "preset": null,
+   "preset": "soft",
    "verts": 343
   },
   {
    "bone": "breast_r",
-   "preset": null,
+   "preset": "soft",
    "verts": 363
   },
   {
@@ -1009,62 +3108,62 @@
   },
   {
    "bone": "necklass_long",
-   "preset": null,
+   "preset": "accessory",
    "verts": 295
   },
   {
    "bone": "pendant",
-   "preset": null,
+   "preset": "accessory",
    "verts": 577
   },
   {
    "bone": "teddy_bear_l_arm",
-   "preset": null,
+   "preset": "accessory",
    "verts": 196
   },
   {
    "bone": "teddy_bear_l_leg",
-   "preset": null,
+   "preset": "accessory",
    "verts": 191
   },
   {
    "bone": "teddy_bear_l_wing",
-   "preset": null,
+   "preset": "accessory",
    "verts": 475
   },
   {
    "bone": "teddy_bear_r_arm",
-   "preset": null,
+   "preset": "accessory",
    "verts": 196
   },
   {
    "bone": "teddy_bear_r_leg",
-   "preset": null,
+   "preset": "accessory",
    "verts": 191
   },
   {
    "bone": "teddy_bear_zipper_body",
-   "preset": null,
+   "preset": "accessory",
    "verts": 48
   },
   {
    "bone": "laces_l",
-   "preset": null,
+   "preset": "accessory",
    "verts": 401
   },
   {
    "bone": "zipper_l",
-   "preset": null,
+   "preset": "accessory",
    "verts": 48
   },
   {
    "bone": "laces_r",
-   "preset": null,
+   "preset": "accessory",
    "verts": 401
   },
   {
    "bone": "zipper_r",
-   "preset": null,
+   "preset": "accessory",
    "verts": 48
   }
  ],
@@ -1129,5 +3228,2361 @@
   "physics_constraints": 5,
   "post_process_abp": null,
   "sequences": 161
- }
+ },
+ "twist_helpers": [
+  {
+   "axis_bone": "hand_r",
+   "bone": "bracelet1",
+   "declined": "rides: the helper turns under 1 deg within clips: it rides lowerarm_r, no key",
+   "fit": {
+    "additive_bases": [
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Land_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_Q_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Cast_MSA",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery",
+      "<AdditiveBasePoseType.ABPT_REF_POSE: 1>",
+      null
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Intro_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Pull_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Throw_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive"
+     ]
+    ],
+    "ambiguous_clips": [],
+    "clips_excited": 28,
+    "clips_skipped": {
+     "additive": 71,
+     "no_helper_track": 1
+    },
+    "clips_with_tracks": 89,
+    "helper_response_p95_deg": 0.0,
+    "ill_conditioned": 0,
+    "intercept_deg": -0.0,
+    "retarget_sources": [
+     "None"
+    ],
+    "roll_range_deg": 19.516,
+    "samples": 2937,
+    "swing_p95_deg": 0.0
+   },
+   "parent": "lowerarm_r",
+   "path": [
+    "bracelet1"
+   ],
+   "retain": null
+  },
+  {
+   "axis_bone": "hand_r",
+   "bone": "bracelet2",
+   "declined": "rides: the helper turns under 1 deg within clips: it rides lowerarm_r, no key",
+   "fit": {
+    "additive_bases": [
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Land_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_Q_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Cast_MSA",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery",
+      "<AdditiveBasePoseType.ABPT_REF_POSE: 1>",
+      null
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Intro_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Pull_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Throw_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive"
+     ]
+    ],
+    "ambiguous_clips": [],
+    "clips_excited": 28,
+    "clips_skipped": {
+     "additive": 71,
+     "no_helper_track": 1
+    },
+    "clips_with_tracks": 89,
+    "helper_response_p95_deg": 0.0,
+    "ill_conditioned": 0,
+    "intercept_deg": -0.0,
+    "retarget_sources": [
+     "None"
+    ],
+    "roll_range_deg": 19.516,
+    "samples": 2937,
+    "swing_p95_deg": 0.0
+   },
+   "parent": "lowerarm_r",
+   "path": [
+    "bracelet2"
+   ],
+   "retain": null
+  },
+  {
+   "axis_bone": "hand_l",
+   "bone": "lowerarm_twist_01_l",
+   "declined": "weak: r -0.027, under 0.8",
+   "fit": {
+    "additive_bases": [
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Land_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_Q_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Cast_MSA",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery",
+      "<AdditiveBasePoseType.ABPT_REF_POSE: 1>",
+      null
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Intro_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Pull_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Throw_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive"
+     ]
+    ],
+    "ambiguous_clips": [],
+    "clips_excited": 12,
+    "clips_skipped": {
+     "additive": 71
+    },
+    "clips_with_tracks": 90,
+    "helper_response_p95_deg": 18.788,
+    "ill_conditioned": 0,
+    "intercept_deg": 1.688,
+    "kept": 395,
+    "kept_clips": 12,
+    "kept_roll_range_deg": 28.795,
+    "method": "within_clip_line",
+    "r": -0.02707,
+    "residual_rms_deg": 10.0304,
+    "retarget_sources": [
+     "None"
+    ],
+    "roll_range_deg": 7.302,
+    "samples": 2970,
+    "slope": -0.04533,
+    "swing_p95_deg": 1.818
+   },
+   "parent": "lowerarm_l",
+   "path": [
+    "lowerarm_twist_01_l"
+   ],
+   "retain": null
+  },
+  {
+   "axis_bone": "hand_r",
+   "bone": "lowerarm_twist_01_r",
+   "declined": "little_roll: after trimming the roll covers 17.6 deg, under 20",
+   "fit": {
+    "additive_bases": [
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Land_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_Q_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Cast_MSA",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery",
+      "<AdditiveBasePoseType.ABPT_REF_POSE: 1>",
+      null
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Intro_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Pull_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Throw_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive"
+     ]
+    ],
+    "ambiguous_clips": [],
+    "clips_excited": 28,
+    "clips_skipped": {
+     "additive": 71
+    },
+    "clips_with_tracks": 90,
+    "helper_response_p95_deg": 14.043,
+    "ill_conditioned": 0,
+    "intercept_deg": -4.8127,
+    "kept": 913,
+    "kept_clips": 28,
+    "kept_roll_range_deg": 17.646,
+    "method": "within_clip_line",
+    "r": -0.07001,
+    "residual_rms_deg": 7.0638,
+    "retarget_sources": [
+     "None"
+    ],
+    "roll_range_deg": 19.515,
+    "samples": 2970,
+    "slope": -0.07733,
+    "swing_p95_deg": 2.716
+   },
+   "parent": "lowerarm_r",
+   "path": [
+    "lowerarm_twist_01_r"
+   ],
+   "retain": null
+  },
+  {
+   "axis_bone": "lowerarm_l",
+   "bone": "upperarm_twist_01_l",
+   "fit": {
+    "additive_bases": [
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Land_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_Q_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Cast_MSA",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery",
+      "<AdditiveBasePoseType.ABPT_REF_POSE: 1>",
+      null
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Intro_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Pull_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Throw_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive"
+     ]
+    ],
+    "ambiguous_clips": [],
+    "clips_excited": 77,
+    "clips_skipped": {
+     "additive": 71
+    },
+    "clips_with_tracks": 90,
+    "driver": "parent",
+    "driver_r": {
+     "clavicle": 0.0547,
+     "forearm": -0.00015,
+     "hand": -0.02419,
+     "parent": -0.92421
+    },
+    "fold_slopes": [
+     -0.77319,
+     -0.84126
+    ],
+    "helper_response_p95_deg": 30.82,
+    "ill_conditioned": 0,
+    "intercept_deg": -3.1649,
+    "kept": 2382,
+    "kept_clips": 77,
+    "kept_roll_range_deg": 75.9,
+    "method": "within_clip_line",
+    "r": -0.92421,
+    "residual_rms_deg": 5.1707,
+    "retarget_sources": [
+     "None"
+    ],
+    "roll_range_deg": 100.543,
+    "samples": 2970,
+    "slope": -0.80881,
+    "swing_p95_deg": 0.774
+   },
+   "parent": "upperarm_l",
+   "path": [
+    "upperarm_twist_01_l"
+   ],
+   "retain": 0.1912
+  },
+  {
+   "axis_bone": "lowerarm_r",
+   "bone": "upperarm_twist_01_r",
+   "fit": {
+    "additive_bases": [
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_E_Land_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_Q_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Ability_R_Alt_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Attack_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RBU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_SCALED: 2>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/Idle_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_LU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RC",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RD",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_RU",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/AimOffset/R_Ability_AO_CC"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Cast_MSA",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Bwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Fwd"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Left"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/HitReact_Right"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery",
+      "<AdditiveBasePoseType.ABPT_REF_POSE: 1>",
+      null
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Jump_Recovery_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_InMotion_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_A_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_B_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_C_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Fast_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Medium_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Primary_Attack_D_Slow_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Intro_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Pull_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/RMB_Throw_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/Idle"
+     ],
+     [
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive",
+      "<AdditiveBasePoseType.ABPT_ANIM_FRAME: 3>",
+      "/Game/ParagonPhase/Characters/Heroes/Phase/Animations/R_Ability_Loop_Additive"
+     ]
+    ],
+    "ambiguous_clips": [],
+    "clips_excited": 76,
+    "clips_skipped": {
+     "additive": 71
+    },
+    "clips_with_tracks": 90,
+    "driver": "parent",
+    "driver_r": {
+     "clavicle": 0.06527,
+     "forearm": 0.04215,
+     "hand": 0.01241,
+     "parent": -0.92959
+    },
+    "fold_slopes": [
+     -0.77601,
+     -0.81252
+    ],
+    "helper_response_p95_deg": 37.597,
+    "ill_conditioned": 0,
+    "intercept_deg": -4.7366,
+    "kept": 2252,
+    "kept_clips": 76,
+    "kept_roll_range_deg": 69.303,
+    "method": "within_clip_line",
+    "r": -0.92959,
+    "residual_rms_deg": 4.8987,
+    "retarget_sources": [
+     "None"
+    ],
+    "roll_range_deg": 92.841,
+    "samples": 2970,
+    "slope": -0.79252,
+    "swing_p95_deg": 0.747
+   },
+   "parent": "upperarm_r",
+   "path": [
+    "upperarm_twist_01_r"
+   ],
+   "retain": 0.2075
+  }
+ ]
 }

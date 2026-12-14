@@ -33,6 +33,48 @@ def _mt_drive():
     return importlib.reload(importlib.import_module('mt_drive'))
 
 
+def _time_probe():
+    """The engine's time state before/after a reset (URenderSessionTools::GetEngineTimeState) as a dict, or None when
+    the binary predates the probe or the read fails."""
+    probe = getattr(unreal.RenderSessionTools, 'get_engine_time_state', None)
+    if probe is None:
+        return None
+    try:
+        return json.loads(probe())
+    except Exception:
+        return None
+
+
+def time_reset_line(where, before, after, reply):
+    """The single grep-able line for one render exit: `TIME_STATE_RESET changed=<true|false> where=... before=...
+    after=...`. `changed` is the reset's own answer (it cleared a leftover custom time step or turned the fixed time
+    step off); a state that was never read prints as None, so an unread state cannot pass for a clean one."""
+    changed = 'true' if reply.get('changed') else 'false'
+    return 'TIME_STATE_RESET changed=%s where=%s before=%s after=%s reply=%s' % (changed, where, before, after, reply)
+
+
+def reset_engine_time(where):
+    """Puts the engine's time back after a render (URenderSessionTools::ResetEngineTimeState: a Movie Render Queue
+    custom time step still installed, or the fixed time step still on, would leave the next play world without delta
+    time, #78). Returns the reply ({'changed', 'cleared_custom_time_step', 'cleared_fixed_time_step'}) and logs one
+    TIME_STATE_RESET line per call, changed or not (a warning when it changed something), also kept as
+    unreal._MT_TIME_RESET; None on a binary built before the function existed. A failing call is logged and
+    returned as {'error': ...}, never raised: it runs in render callbacks that must finish their own cleanup."""
+    reset = getattr(unreal.RenderSessionTools, 'reset_engine_time_state', None)
+    if reset is None:
+        return None
+    before = _time_probe()
+    try:
+        got = json.loads(reset())
+    except Exception as e:
+        unreal.log_warning('MT engine time reset after %s failed: %r' % (where, e))
+        return {'error': repr(e)}
+    line = time_reset_line(where, before, _time_probe(), got)
+    unreal._MT_TIME_RESET = line
+    (unreal.log_warning if got.get('changed') else unreal.log)(line)
+    return got
+
+
 def _norm_dir(path):
     """Canonical form for comparing two directory paths on this platform.
 
@@ -192,6 +234,11 @@ def render_shot(level, sequence, out_dir, start, end, driver_path=None,
         aa.spatial_sample_count, aa.temporal_sample_count = q['aa']
         aa.override_anti_aliasing = True
         aa.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE   # the accumulated samples ARE the AA
+    if q.get('warmup_from_cut'):
+        # the engine warm-up evaluates the camera cut's range before the output range (a cut keyed to start before
+        # frame 0) instead of holding the first frame: real motion for whatever simulates (MoviePipeline.cpp:975-988)
+        aa = cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
+        aa.use_camera_cut_for_warm_up = True
     if q.get('cvars'):
         cv = cfg.find_or_add_setting_by_class(unreal.MoviePipelineConsoleVariableSetting)
         for name, value in sorted(q['cvars'].items()):
@@ -215,6 +262,7 @@ def render_shot(level, sequence, out_dir, start, end, driver_path=None,
         # door silently open after every render — a duplicated key in the one place whose whole job is
         # not duplicating keys.
         mt.disarm_capture_evidence()
+        reset_engine_time('render finished')
         unreal.log('MT RENDER FINISHED %s success=%s' % (job_name, success))
 
     def _err(exe, pipeline, is_fatal, msg):
@@ -233,14 +281,21 @@ def render_shot(level, sequence, out_dir, start, end, driver_path=None,
             unreal._MT_RENDER_ERROR = str(msg)
             unreal._MT_DRIVE_GEN = int(getattr(unreal, '_MT_DRIVE_GEN', 0)) + 1000
             mt.disarm_capture_evidence()
+            reset_engine_time('fatal render error')
 
     try:
         ex = unreal.MoviePipelinePIEExecutor()
+        # No window: by default the executor opens a preview window over the desktop for the whole render (and a
+        # pre-PIE failure raises a dialog); offscreen it opens neither (MoviePipelinePIEExecutor.cpp, the same path
+        # an editor started with -RenderOffScreen takes). MRQ renders its frames itself either way: the play
+        # world's viewport is not drawn during a render (MoviePipeline.cpp bDisableWorldRendering).
+        ex.set_is_rendering_offscreen(True)
         ex.on_executor_finished_delegate.add_callable(_fin)
         ex.on_executor_errored_delegate.add_callable(_err)
         unreal._MT_EXECUTOR = ex                               # prevent GC
         sub.render_queue_with_executor_instance(ex)
     except Exception:
         unreal.RenderSessionTools.set_editor_viewports_realtime(True)   # a render that never started paused nothing
+        reset_engine_time('render start failure')
         raise
     unreal.log('MT render kicked: %s %s..%s -> %s' % (job_name, start, end, out_dir))

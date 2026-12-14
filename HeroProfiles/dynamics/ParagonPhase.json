@@ -1,0 +1,8 @@
+{
+ "solver_settings": {
+  "values": {
+   "Settings.PositionThresholdForReset": 20000.0
+  },
+  "why": "The default position reset (a particle 225 cm from the component origin) fires on every mocap frame where the root-motion body is more than 2.25 m from its start, so the hair strands and the tail would be the unsimulated bake for part of a walk (the same witness curve, MT_DynPosReset, as the other heroes with a dynamics rig). The threshold becomes 200 m; teleport and kinematic-speed resets still catch a real jump. Not measured on this hero's own OFF arm yet: it is the value two other heroes needed for the same travel, set so the mocap review warns of nothing it can already predict. The main solver keeps the inherited three constraint passes (round 22): the hair strands' dense helper chains run on a solver of their own with the passes they need (Scripts/dyn_dense.py SOLVER_SETTINGS), which takes these settings too."
+ }
+}

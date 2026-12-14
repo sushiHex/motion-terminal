@@ -645,11 +645,19 @@ def cloth_collision_spec(profile, ref_tms=None):
     roles = profile['roles']
     fitted = (profile.get('colliders') or {}).get('fitted') or {}
     height = profile['scale']['height_cm']
+    # a refit that gives the garment room (cloth_room.py: several tapered capsules per body, each band's radius in its
+    # own piece, an oval split in two, clear of the rows hung from the pinned ones over recorded takes) replaces a role's
+    # body, and may add bodies the roles here have none for (the feet); its elements are explicit in the bone's frame
+    room = ((((profile.get('secondary') or {}).get('cloth_room')) or {}).get('bodies')) or {}
     bodies = []
     for role, aim_role, seg in CLOTH_ROLES:
         bone = roles.get(role)
         aim = roles.get(aim_role)
         aim = aim[0] if isinstance(aim, list) and aim else aim          # the spine role is a chain: its first bone
+        if role in room and bone:
+            bodies.append({'bone': bone, 'role': role, 'physics_type': 'kinematic',
+                           'elements': [dict(e) for e in room[role]['elements']]})
+            continue
         if not (bone and aim):
             continue
         name = seg + '_' + role.split('_')[1] if '_' in role else seg
@@ -664,6 +672,11 @@ def cloth_collision_spec(profile, ref_tms=None):
             share = round(CLOTH_SHARE[seg] * height, 2)
             elem = {'type': 'tapered', 'aim': aim, 'radius_cm': share, 'radius_end_cm': share, 'from': 'share:%s' % seg}
         bodies.append({'bone': bone, 'role': role, 'physics_type': 'kinematic', 'elements': [elem]})
+    known = {r for r, _a, _s in CLOTH_ROLES}
+    for role, body in sorted(room.items()):
+        if role not in known and roles.get(role) == body['bone']:
+            bodies.append({'bone': body['bone'], 'role': role, 'physics_type': 'kinematic',
+                           'elements': [dict(e) for e in body['elements']]})
     if ref_tms is not None:
         resolve_aims(bodies, ref_tms)
     return {'bodies': bodies, 'constraints': [], 'simulated': [], 'kinematic': [b['bone'] for b in bodies],

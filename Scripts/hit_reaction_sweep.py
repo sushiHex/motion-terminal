@@ -10,13 +10,13 @@ the end. Prints one row per candidate and hero, then the candidates that pass on
 """
 import json
 import os
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dyn_hero  # noqa: E402
 import hit_reaction_run  # noqa: E402
+import quiet_subprocess  # noqa: E402
 
 
 def build(rig, override=None):
@@ -25,8 +25,8 @@ def build(rig, override=None):
     env = {k: v for k, v in os.environ.items() if not (k.startswith('KDYN_') and k.endswith('_JSON'))}
     if override:
         env['KDYN_REACTION_JSON'] = json.dumps(override)
-    out = subprocess.run([sys.executable, os.path.join(HERE, 'dynamics_graph.py'), '--hero', rig], env=env,
-                         capture_output=True, text=True)
+    out = quiet_subprocess.run([sys.executable, os.path.join(HERE, 'dynamics_graph.py'), '--hero', rig], env=env,
+                               capture_output=True, text=True)
     if out.returncode != 0:
         raise RuntimeError('build failed: %s' % (out.stdout + out.stderr)[-1500:])
 

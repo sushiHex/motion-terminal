@@ -6,6 +6,7 @@
 #include "AnimDebugTools.h"
 #include "AnimImportTools.h"
 #include "EditorSessionTools.h"
+#include "HeroDynamicsTools.h"
 #include "ToolsetRegistry/UToolsetRegistry.h"
 
 class FMotionTerminalModule : public IModuleInterface
@@ -24,6 +25,8 @@ public:
 	virtual void ShutdownModule() override
 	{
 		UEditorSessionTools::CloseAllStatWindows();
+		UHeroDynamicsTools::RemoveAllClothSurfaceRides();
+		UHeroDynamicsTools::RemoveAllClothParticleOffsets();
 		UToolsetRegistry::UnregisterToolsetClass(UAnimGraphTools::StaticClass());
 		UToolsetRegistry::UnregisterToolsetClass(UAnimDebugTools::StaticClass());
 		UToolsetRegistry::UnregisterToolsetClass(UAnimImportTools::StaticClass());
